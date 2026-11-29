@@ -1,3 +1,47 @@
+# v43z98 — Peringkat di podium lebih jelas (Leaderboard & Leaderboard Survei)
+
+- Peringkat kini tampil sebagai kapsul navy berbingkai emas: label "PERINGKAT" + angka besar dalam medali emas (juara 1 sedikit lebih besar). Kelas menjadi lencana kecil di bawahnya.
+- Medali di atas podium diperbesar. Berlaku di Leaderboard dan Leaderboard Survei.
+
+# v43z97 — Leaderboard Survei: podium lega & tulisan mewah (sama seperti Leaderboard)
+
+- Jarak foto profil dan nama di podium diperlebar; nama, nilai, lencana peringkat/kelas, kotak Karakter-Sulingjar, kartu statistik, serta nama/nilai di tabel memakai tipografi mewah yang sama dengan Leaderboard (v43z96).
+- Hanya tampilan menu Leaderboard Survei.
+
+# v43z96 — Podium Leaderboard lebih lega & tulisan mewah
+
+- Jarak antara foto profil dan nama di podium diperlebar (tidak lagi mepet).
+- Nama, nilai besar, lencana peringkat/kelas, kotak Literasi-Numerasi, kartu statistik, dan nama/nilai di tabel memakai tipografi mewah (gradasi logam, huruf emas pada lencana navy, garis hias di label).
+- Hanya menu Leaderboard tes; Leaderboard Survei tidak berubah.
+
+# v43z95 — Halaman Kelola Ujian sangat elegan & mewah
+
+- Daftar ujian yang tadinya tabel berantakan kini berupa **kartu ujian**: judul + status di atas, kotak ringkasan (Token, Token aktif untuk, Durasi, Maks. pelanggaran, Jadwal Mulai → Selesai), dan tombol aksi tertata di sisi kanan.
+- Warna aksen mengikuti status: zamrud = berlangsung, emas = akan datang, perak = selesai, mawar = nonaktif. Token tampil sebagai lencana navy-emas.
+- Semua tombol & fungsi tidak berubah (Aktifkan/Nonaktifkan, Anti Curang, Token Tampil, Token Kelas, Token Siswa, Ubah, Hapus).
+
+# v43z94 — Pratinjau soal menampilkan jawaban (tabel + tanda ✔)
+
+- Di Pratinjau Soal (kartu Bank Soal & Kelola Soal), soal **Jodohkan / Benar-Salah / Setuju-Tidak Setuju** kini tampil sebagai tabel seperti soal asli, dengan sel jawaban yang benar ditandai ✔ hijau. Soal Essay menampilkan kata kuncinya.
+- Hanya pratinjau guru; layar ujian siswa tidak berubah.
+
+# v43z93 — Halaman Kelola Soal & Tambah Soal lebih rapi, elegan, mewah
+
+- Tombol **Kembali** kini berlabel jelas (pil navy dengan lingkaran emas), bukan panah kecil.
+- Teks panjang dirapikan: deskripsi kartu dipersingkat dan penjelasan impor/gambar/paket survei dipindah ke **panduan lipat** (isi tetap lengkap).
+- Kartu aksi sejajar dengan tombol rata di bawah, siluet cahaya & garis emas; judul modal Tambah Soal dirapikan.
+
+# v43z92 — Kartu Bank Soal elegan & mewah + warna status pemakaian
+
+- Kartu Bank Soal diberi siluet cahaya (pendar sudut, garis emas di tepi atas, kilau yang menyapu saat disorot).
+- Warna & lencana status: **hijau zamrud "Sedang digunakan"** (ada ujian berlangsung), **biru safir "Soal baru"** (belum pernah dipakai ujian), **abu perak "Selesai digunakan"** (ujian sudah lewat).
+- Hanya tampilan kartu; fitur lain tidak berubah.
+
+# v43z91 — Penanda "⚠ Belum ada Sulingjar / Survei Karakter" di kartu Bank Soal
+
+- Kartu mapel **Literasi** yang belum punya paket **Sulingjar**, atau mapel **Numerasi** yang belum punya paket **Survei Karakter**, kini diberi lencana kuning ⚠ supaya guru tahu soalnya belum lengkap.
+- Lencana hilang otomatis setelah paket survei ditambahkan di Kelola Soal. Fitur lain tidak berubah.
+
 # v43z90 — Token ujian bisa diaktifkan untuk siswa terpilih (siswa susulan)
 
 - **Fitur baru:** di Kelola Ujian, tiap ujian punya tombol **👤 Token Siswa** (di samping Token Kelas). Guru mencentang siswa (ada kolom cari, filter kelas, Pilih semua, Kosongkan), lalu **Simpan**. Contoh: siswa A terlambat karena sakit -> centang A saja.

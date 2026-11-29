@@ -1922,3 +1922,68 @@ details.tm-det > summary { cursor: pointer; font-weight: 700; font-size: .88rem;
   #guru-portal .main .menu-hero .subtitle { font-size: .82rem; line-height: 1.5; }
   #guru-portal .main .menu-hero-medali { width: 48px; height: 48px; font-size: 1.15rem; border-width: 2px; box-shadow: 0 0 0 3px rgba(255,214,102,.28), 0 10px 16px -8px rgba(0,0,0,.55); }
 }
+
+
+/* ============================================================================
+   v43z92 — KARTU BANK SOAL: elegan & mewah (siluet cahaya) + warna status pemakaian
+   Hijau zamrud = sedang digunakan · Biru safir = soal baru · Abu perak = selesai digunakan
+   ============================================================================ */
+.mapel-card { --mc-tone: #2f7de1; --mc-emas: #f2c35b; overflow: hidden; isolation: isolate; transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease; }
+.mapel-card.mc-baru { --mc-tone: #2f7de1; }
+.mapel-card.mc-pakai { --mc-tone: #17a673; }
+.mapel-card.mc-selesai { --mc-tone: #8b94a8; }
+.mapel-card.mc-baru, .mapel-card.mc-pakai, .mapel-card.mc-selesai {
+  border-color: color-mix(in srgb, var(--mc-tone) 38%, var(--c-line));
+  box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--mc-tone) 55%, transparent), 0 1px 0 rgba(255,255,255,.7) inset;
+}
+/* lapisan siluet cahaya: pendar di sudut kanan atas, garis emas di tepi atas, kilau diagonal */
+.mapel-card.mc-baru::before, .mapel-card.mc-pakai::before, .mapel-card.mc-selesai::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+  background:
+    linear-gradient(90deg, var(--mc-tone), var(--mc-emas) 55%, transparent) 0 0 / 100% 3px no-repeat,
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--mc-tone) 24%, transparent), transparent 62%),
+    linear-gradient(115deg, transparent 38%, rgba(255,255,255,.55) 50%, transparent 62%);
+}
+.mapel-card.mc-baru::after, .mapel-card.mc-pakai::after, .mapel-card.mc-selesai::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 38%; z-index: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.65), transparent);
+  transform: translateX(0) skewX(-18deg); opacity: 0; transition: transform .9s ease, opacity .4s ease;
+}
+.mapel-card.mc-baru:hover::after, .mapel-card.mc-pakai:hover::after, .mapel-card.mc-selesai:hover::after { transform: translateX(520%) skewX(-18deg); opacity: 1; }
+.mapel-card.mc-baru:hover, .mapel-card.mc-pakai:hover, .mapel-card.mc-selesai:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -16px color-mix(in srgb, var(--mc-tone) 65%, transparent), 0 1px 0 rgba(255,255,255,.7) inset; }
+.mapel-card.mc-baru > *:not(.mapel-card-hapus), .mapel-card.mc-pakai > *:not(.mapel-card-hapus), .mapel-card.mc-selesai > *:not(.mapel-card-hapus) { position: relative; z-index: 1; }
+.mapel-card.mc-baru .mapel-card-hapus, .mapel-card.mc-pakai .mapel-card-hapus, .mapel-card.mc-selesai .mapel-card-hapus { z-index: 2; }
+.mapel-card.mc-baru .mapel-card-ico, .mapel-card.mc-pakai .mapel-card-ico, .mapel-card.mc-selesai .mapel-card-ico {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mc-tone) 22%, var(--c-surface)), 0 6px 14px -4px color-mix(in srgb, var(--mc-tone) 60%, transparent);
+}
+.mapel-card.mc-selesai .mapel-card-ico { filter: grayscale(.5) saturate(.8); }
+.mapel-card.mc-selesai .mapel-card-judul { color: color-mix(in srgb, var(--c-text) 78%, var(--mc-tone)); }
+/* lencana status pemakaian */
+.mc-chip { display: inline-flex; align-items: center; gap: .32rem; padding: .18rem .6rem; border-radius: 999px; font-size: .7rem; font-weight: 800; letter-spacing: .02em;
+  background: color-mix(in srgb, var(--mc-tone) 14%, var(--c-surface)); color: color-mix(in srgb, var(--mc-tone) 72%, #1b2559);
+  border: 1px solid color-mix(in srgb, var(--mc-tone) 40%, transparent); }
+.mc-chip::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--mc-tone); flex: none; }
+.mc-chip.mc-live::before { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mc-tone) 60%, transparent); animation: mcDenyut 1.8s ease-out infinite; }
+.mc-chip.mc-spark::before { border-radius: 2px; transform: rotate(45deg); background: linear-gradient(135deg, var(--mc-tone), var(--mc-emas)); }
+.mc-chip.mc-check::before { background: none; width: auto; height: auto; content: "✓"; font-size: .72rem; line-height: 1; }
+@keyframes mcDenyut { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mc-tone) 60%, transparent); } 80%, 100% { box-shadow: 0 0 0 .45rem transparent; } }
+@media (prefers-reduced-motion: reduce) { .mapel-card, .mapel-card::after { transition: none !important; } .mc-chip.mc-live::before { animation: none; } }
+
+
+/* ============================================================================
+   v43z94 — PRATINJAU SOAL (guru): tabel pernyataan x pilihan dengan jawaban benar ditandai ✔
+   ============================================================================ */
+.pj-wrap { overflow-x: auto; margin: .4rem 0 .2rem; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c-primary) 25%, var(--c-line)); background: var(--c-surface); }
+.pj-tbl { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.pj-tbl th { text-align: left; padding: .65rem .85rem; font-size: .76rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--c-muted);
+  background: color-mix(in srgb, var(--c-primary) 7%, var(--c-surface)); border-bottom: 1px solid var(--c-line); }
+.pj-tbl td { padding: .7rem .85rem; border-top: 1px solid var(--c-line); vertical-align: middle; line-height: 1.5; }
+.pj-tbl tbody tr:first-child td { border-top: none; }
+.pj-tbl .pj-kol { text-align: center; width: 6.5rem; white-space: nowrap; }
+.pj-tbl td.pj-benar { background: var(--c-ok-bg); }
+.pj-tanda { display: inline-flex; align-items: center; justify-content: center; width: 1.55rem; height: 1.55rem; border-radius: 50%; font-size: .85rem; font-weight: 900; line-height: 1;
+  background: var(--c-success); color: #fff; box-shadow: 0 3px 8px -3px color-mix(in srgb, var(--c-success) 70%, transparent); }
+.pj-kosong { display: inline-block; width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c-text) 22%, var(--c-surface)); }
+.pj-belum { color: var(--c-danger); font-size: .8rem; font-weight: 600; }
+.pj-legenda { display: flex; align-items: center; gap: .45rem; margin-top: .45rem; font-size: .78rem; color: var(--c-muted); }
+.pj-legenda .pj-tanda { width: 1.25rem; height: 1.25rem; font-size: .7rem; }

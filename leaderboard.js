@@ -490,7 +490,8 @@ const Leaderboard = (function () {
         <div class="lb-pod-medal"><i class="fa-solid ${ikon}"></i></div>
         <div class="lb-pod-av${av.cls}" data-ini="${esc(av.ini)}">${av.html}</div>
         <div class="lb-pod-nama" title="${esc(r.nama)}">${esc(r.nama)}</div>
-        <span class="lb-pod-kelas">Peringkat ${r.rank} • ${esc(r.kelas)}</span>
+        <div class="lb-pod-rank" aria-label="Peringkat ${r.rank}"><span class="lb-pr-label">Peringkat</span><b class="lb-pr-no">${r.rank}</b></div>
+        <span class="lb-pod-kelas">Kelas ${esc(r.kelas)}</span>
         <div class="lb-pod-nilai">${fmt(r.akhir)}<small>Nilai Akhir</small></div>
         <div class="lb-pod-mini"><span>Literasi<b>${fmt(r.lit)}</b></span><span>Numerasi<b>${fmt(r.num)}</b></span></div>
       </div>`;

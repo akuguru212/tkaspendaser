@@ -1445,6 +1445,18 @@ const Survei = (function () {
       .map(j => `<span class="badge umum" title="Paket survei tersimpan di Bank Soal kategori ini">${j === 'karakter' ? '＋ Survei Karakter' : '＋ Sulingjar'}</span>`).join('');
   }
 
+  // Penanda kartu Bank Soal yang BELUM LENGKAP: mapel berjudul "Literasi" wajib punya paket Sulingjar,
+  // mapel berjudul "Numerasi" wajib punya paket Survei Karakter. Bila belum ada -> lencana peringatan ⚠.
+  function badgeBelumLengkap(kategori) {
+    if (typeof state === 'undefined' || !state.guru || !state.guru.paketSurvei) return ''; // data paket belum termuat: jangan beri tanda keliru
+    const t = String(kategori || '').toLowerCase();
+    const butuh = [];
+    if (t.indexOf('literasi') >= 0) butuh.push('sulingjar');
+    if (t.indexOf('numerasi') >= 0) butuh.push('karakter');
+    return butuh.filter(j => { const p = paketKategori(kategori, j); return !(p && ringkasPaket(p, j)); })
+      .map(j => `<span class="badge warn" title="Soal belum lengkap: paket ${j === 'karakter' ? 'Survei Karakter' : 'Sulingjar'} belum ditambahkan. Buka Kelola Soal untuk menambahkannya.">⚠ Belum ada ${j === 'karakter' ? 'Survei Karakter' : 'Sulingjar'}</span>`).join('');
+  }
+
   // Dua kartu di halaman Kelola Soal (di samping Tambah Manual / Import Excel / Import Word)
   function renderKartuKategori() {
     const box = $('paket-survei-cards'); if (!box || typeof state === 'undefined') return;
@@ -1452,8 +1464,8 @@ const Survei = (function () {
     box.innerHTML = ['karakter', 'sulingjar'].map(j => {
       const p = paketKategori(kat, j); const r = p ? ringkasPaket(p, j) : null;
       const status = r
-        ? `<span style="color:var(--c-success,#198754);font-weight:600">✔ Tersimpan</span> — ${r.butir} butir · ${r.dim} dimensi · ${r.hal} halaman${p.diubah ? ' · diubah ' + esc(tglPendek(p.diubah)) : ''}. Ikut otomatis saat ujian kategori ini.`
-        : `Belum ada paket — latihan memakai butir bawaan (${JENIS[j].butir.length} butir). Upload Word atau klik Edit untuk menyesuaikan.`;
+        ? `<span class="pk-ok">✔ Tersimpan</span><span class="pk-meta">${r.butir} butir · ${r.dim} dimensi · ${r.hal} hal${p.diubah ? ' · ' + esc(tglPendek(p.diubah)) : ''}</span>`
+        : `<span class="pk-kosong">Belum ada paket</span><span class="pk-meta">Memakai ${JENIS[j].butir.length} butir bawaan</span>`;
       return `<div class="aksi-card paket-survei-card" onclick="document.getElementById('paket-file-${j}').click()">
         <div class="aksi-card-ico">${IKON_PAKET[j]}</div>
         <div class="aksi-card-judul">${esc(JENIS[j].nama)} <small style="font-weight:500">(${SUBJUDUL[j]})</small></div>
@@ -1638,7 +1650,7 @@ const Survei = (function () {
   const _bukaDetailSiswa = ExamEngine.bukaDetailJawaban;
   ExamEngine.bukaDetailJawaban = async function () { await _bukaDetailSiswa.call(ExamEngine); try { await siapkanDetailSiswa(); } catch (e) { } };
 
-  return { saranDim, toggleRagu, jenisUntukUjian, setUntukUjian, cariPaket, muatPaket, badgePaket, renderKartuKategori, bukaKategoriKelola, imporKeKategori, hapusPaket, bukaEditor, tutupEditor, edTambah, edHapus, edGeser, edAturHalaman, edBawaan, edSimpan, mulai, skala, pilih, pilihId, geser, lompat, lompatButir, kirim, jenisUntukUjian, bangunSet, hitung, periksaKualitas, kategoriIndeks, kategoriKesungguhan, JENIS, guruMuat, guruRender, guruUnduh,
+  return { saranDim, toggleRagu, jenisUntukUjian, setUntukUjian, cariPaket, muatPaket, badgePaket, badgeBelumLengkap, renderKartuKategori, bukaKategoriKelola, imporKeKategori, hapusPaket, bukaEditor, tutupEditor, edTambah, edHapus, edGeser, edAturHalaman, edBawaan, edSimpan, mulai, skala, pilih, pilihId, geser, lompat, lompatButir, kirim, jenisUntukUjian, bangunSet, hitung, periksaKualitas, kategoriIndeks, kategoriKesungguhan, JENIS, guruMuat, guruRender, guruUnduh,
     modeDetail, gabungKeRekap, selRekap, ringkasSurvei, setDraft, draftJson, statusForm, pakaiBawaan, unduhTemplate, htmlPembahasan, bukaDetail, tutupDetail, pindahDetail, cetakDetail, cetakDetailBanyak };
 })();
 

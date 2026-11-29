@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="anbk.css?v=71">
 <link rel="stylesheet" href="mobile.css?v=18">
-<link rel="stylesheet" href="tombol.css?v=3">
+<link rel="stylesheet" href="tombol.css?v=5">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -254,7 +254,7 @@
       <!-- ============ ARSIP LEVEL A: GRID KATEGORI YANG DIARSIPKAN (lintas Mapel) ============ -->
       <div id="arsip-soal-view" class="hidden">
         <div class="kelola-soal-header">
-          <button class="secondary icon" title="Kembali" onclick="Guru.kembaliKeGridMapel()">←</button>
+          <button class="secondary btn-kembali-mewah" title="Kembali ke Bank Soal" onclick="Guru.kembaliKeGridMapel()"><span class="bk-panah" aria-hidden="true">←</span><span class="bk-teks">Kembali</span></button>
           <div class="kelola-soal-header-judul">
             <h2 style="margin:0">Arsip Soal</h2>
             <span class="subtitle" style="display:block;margin:0">Kategori/Mapel yang dihapus dari Bank Soal muncul di sini sebagai kartu tersendiri — klik kartunya untuk melihat semua soal di dalamnya, atau kembalikan/hapus permanen sekaligus 1 kategori penuh.</span>
@@ -268,7 +268,7 @@
       <!-- ============ ARSIP LEVEL B: DAFTAR SOAL DALAM 1 KATEGORI ARSIP ============ -->
       <div id="arsip-kategori-view" class="hidden">
         <div class="kelola-soal-header">
-          <button class="secondary icon" title="Kembali ke Arsip" onclick="Guru.kembaliKeArsipGrid()">←</button>
+          <button class="secondary btn-kembali-mewah" title="Kembali ke Arsip" onclick="Guru.kembaliKeArsipGrid()"><span class="bk-panah" aria-hidden="true">←</span><span class="bk-teks">Kembali</span></button>
           <div class="kelola-soal-header-judul">
             <h2 id="arsip-kategori-judul" style="margin:0">Kategori</h2>
             <span class="subtitle" style="display:block;margin:0">Soal yang diarsipkan dari kategori ini. Kembalikan satu per satu, atau sekaligus lewat tombol di atas.</span>
@@ -286,7 +286,7 @@
       <!-- ============ LEVEL B: KELOLA SOAL (1 Mapel) ============ -->
       <div id="kelola-soal-view" class="hidden">
         <div class="kelola-soal-header">
-          <button class="secondary icon" title="Kembali" onclick="Guru.kembaliKeGridMapel()">←</button>
+          <button class="secondary btn-kembali-mewah" title="Kembali ke Bank Soal" onclick="Guru.kembaliKeGridMapel()"><span class="bk-panah" aria-hidden="true">←</span><span class="bk-teks">Kembali</span></button>
           <div class="kelola-soal-header-judul">
             <h2 id="kelola-soal-judul" style="margin:0">Mapel</h2>
           </div>
@@ -309,7 +309,7 @@
             <div class="aksi-card" onclick="document.getElementById('input-import-soal').click()">
               <div class="aksi-card-ico">📄</div>
               <div class="aksi-card-judul">Import dari Excel (.xlsx)</div>
-              <div class="aksi-card-desc">Isi tabel: 1 baris = 1 soal, tinggal isi Opsi A/B/C/D &amp; kolom Kunci pakai huruf.</div>
+              <div class="aksi-card-desc">1 baris = 1 soal. Opsi A–D dan kunci pakai huruf.</div>
               <div class="aksi-card-aksi-row">
                 <button type="button" class="secondary small" onclick="event.stopPropagation();Guru.unduhTemplateSoal()">⬇ Unduh Template</button>
                 <label class="secondary small aksi-card-pilih-gambar" onclick="event.stopPropagation()">
@@ -322,7 +322,7 @@
             <div class="aksi-card" onclick="document.getElementById('input-import-soal-docx').click()">
               <div class="aksi-card-ico">📄</div>
               <div class="aksi-card-judul">Import dari Word (.docx)</div>
-              <div class="aksi-card-desc">Format tabel sama seperti template Excel — gambar yang ditempel langsung di kolom "Gambar"/Pertanyaan/Opsi otomatis terdeteksi &amp; terunggah, tanpa perlu pilih file terpisah.</div>
+              <div class="aksi-card-desc">Format tabel sama seperti Excel. Gambar di dalam tabel terdeteksi otomatis.</div>
               <div class="aksi-card-aksi-row">
                 <button type="button" class="secondary small" onclick="event.stopPropagation();Guru.unduhTemplateSoalDocx()">⬇ Unduh Template</button>
                 <label class="secondary small aksi-card-pilih-gambar" onclick="event.stopPropagation()">
@@ -335,28 +335,33 @@
             <!-- Paket survei (Survei Karakter / Sulingjar) menyatu dengan soal kategori ini -->
             <div id="paket-survei-cards" style="display:contents"></div>
           </div>
-          <p class="subtitle" style="margin-top:.8rem">
+          <details class="kelola-panduan">
+            <summary><span class="kp-ikon">📘</span><span>Panduan impor soal, gambar &amp; paket survei</span><span class="kp-hint">klik untuk membuka</span></summary>
+            <div class="kelola-panduan-isi">
+          <p class="subtitle">
             <strong>Paket survei:</strong> Survei Karakter (untuk paket <em>Numerasi</em>) dan Survei Lingkungan Belajar / Sulingjar
             (untuk paket <em>Literasi</em>) disimpan di Bank Soal bersama soal kategori ini, jadi tidak perlu diunggah ulang
             setiap membuat ujian. Pakai <strong>Unduh Template</strong> → isi → <strong>Upload</strong>, atau langsung
             <strong>Edit Butir</strong> di sini. Ujian dengan pilihan survei <em>Otomatis</em> memakainya sendiri.
           </p>
-          <p class="subtitle" style="margin-top:.8rem">
+          <p class="subtitle">
             <strong>Kategori:</strong> semua soal yang diimpor dari halaman ini otomatis masuk ke mapel yang sedang dibuka — isi kolom "Kategori" di file tidak perlu diisi (diabaikan).
           </p>
-          <p class="subtitle" style="margin-top:.4rem">
+          <p class="subtitle">
             <strong>Soal bergambar (Excel):</strong> di kolom "Gambar" pada tabel, cukup ketik nama file gambarnya saja
             (mis. <code>soal1.jpg</code>) — lalu sebelum klik kartu Import, klik dulu <strong>"🖼 Gambar Pendukung"</strong>
             di kartu yang sama &amp; pilih semua file gambar terkait sekaligus (boleh banyak file). Sistem otomatis
             mencocokkan berdasarkan nama file. Boleh juga langsung isi kolom "Gambar" dengan link gambar publik.
           </p>
-          <p class="subtitle" style="margin-top:.4rem">
+          <p class="subtitle">
             <strong>Soal bergambar (Word):</strong> tempel/sisipkan gambarnya LANGSUNG di dalam sel tabel Word
             (kolom "Gambar", atau bahkan di tengah teks Pertanyaan/Opsi) — saat diimpor, gambar tersebut otomatis
             terdeteksi &amp; terunggah sendiri, tidak perlu lagi mengetik nama file atau memilih file gambar terpisah.
             Tombol "🖼 Gambar Pendukung" di kartu Word tetap bisa dipakai sebagai cara alternatif (cocok nama file)
             kalau kamu lebih suka begitu.
           </p>
+            </div>
+          </details>
 
 
           <div class="toolbar" style="margin-top:1.2rem">
@@ -583,13 +588,13 @@
       <div class="panel">
         <div class="toolbar">
           <select id="ht-ujian" onchange="HasilTes.muat()" style="max-width:360px"></select>
-          <button type="button" class="secondary btn-segarkan" onclick="HasilTes.muat()"><i class="fa-solid fa-rotate"></i> Segarkan</button>
-          <button type="button" class="secondary" onclick="HasilTes.unduhExcel()" title="Unduh Excel sesuai filter">⬇ Unduh Excel</button>
-          <button type="button" class="secondary" onclick="HasilTes.cetakBanyak('kelas')" title="PDF detail semua siswa pada kelas yang dipilih di filter kelas"><i class="fa-solid fa-file-pdf"></i> PDF Detail (per kelas)</button>
-          <button type="button" class="secondary" onclick="HasilTes.cetakBanyak('semua')" title="PDF detail seluruh siswa dari semua kelas"><i class="fa-solid fa-file-pdf"></i> PDF Detail (semua siswa)</button>
-          <button type="button" class="secondary" onclick="HasilTes.unduhZip('kelas')" title="ZIP berisi satu PDF per siswa untuk kelas yang dipilih (mudah dibagikan lewat WhatsApp)"><i class="fa-solid fa-file-zipper"></i> ZIP per siswa (kelas)</button>
-          <button type="button" class="secondary" onclick="HasilTes.unduhZip('semua')" title="ZIP berisi satu PDF per siswa untuk seluruh siswa"><i class="fa-solid fa-file-zipper"></i> ZIP per siswa (semua)</button>
-          <button type="button" class="secondary" onclick="HasilTes.kelompokRemedial()" title="Daftar siswa remedial per materi + kelompok belajar yang bisa dicetak"><i class="fa-solid fa-people-group"></i> Kelompok Remedial</button>
+          <button type="button" class="secondary btn-segarkan btn-aksi-lembut" onclick="HasilTes.muat()"><i class="fa-solid fa-rotate"></i> Segarkan</button>
+          <button type="button" class="secondary btn-unduh" onclick="HasilTes.unduhExcel()" title="Unduh Excel sesuai filter"><i class="fa-solid fa-file-excel"></i> Unduh Excel</button>
+          <button type="button" class="secondary btn-unduh" onclick="HasilTes.cetakBanyak('kelas')" title="PDF detail semua siswa pada kelas yang dipilih di filter kelas"><i class="fa-solid fa-file-pdf"></i> PDF Detail (per kelas)</button>
+          <button type="button" class="secondary btn-unduh" onclick="HasilTes.cetakBanyak('semua')" title="PDF detail seluruh siswa dari semua kelas"><i class="fa-solid fa-file-pdf"></i> PDF Detail (semua siswa)</button>
+          <button type="button" class="secondary btn-unduh" onclick="HasilTes.unduhZip('kelas')" title="ZIP berisi satu PDF per siswa untuk kelas yang dipilih (mudah dibagikan lewat WhatsApp)"><i class="fa-solid fa-file-zipper"></i> ZIP per siswa (kelas)</button>
+          <button type="button" class="secondary btn-unduh" onclick="HasilTes.unduhZip('semua')" title="ZIP berisi satu PDF per siswa untuk seluruh siswa"><i class="fa-solid fa-file-zipper"></i> ZIP per siswa (semua)</button>
+          <button type="button" class="secondary btn-unduh" onclick="HasilTes.kelompokRemedial()" title="Daftar siswa remedial per materi + kelompok belajar yang bisa dicetak"><i class="fa-solid fa-people-group"></i> Kelompok Remedial</button>
         </div>
         <div class="filter-bar">
           <input type="search" id="ht-cari" placeholder="🔍 Cari nama siswa..." oninput="HasilTes.render()" autocomplete="off">
@@ -1813,7 +1818,7 @@
 <script src="portal-siswa.js?v=10"></script>
 <script src="tombol-kembali.js?v=6"></script>
 <script src="foto-profil.js?v=3"></script>
-<script src="tombol.js?v=1"></script>
+<script src="tombol.js?v=3"></script>
 <script src="pwa.js?v=1"></script>
 </body>
 </html>

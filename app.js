@@ -2391,6 +2391,26 @@ function renderMatika(el) {
   }
 }
 
+// PRATINJAU GURU: soal menjodohkan / benar-salah / setuju-tidak setuju ditampilkan sebagai TABEL
+// (pernyataan x pilihan) dengan sel jawaban yang benar DITANDAI ✔ -- supaya kunci langsung terlihat.
+// Dipakai hanya oleh pratinjau (interaktif:false); layar ujian siswa tidak berubah.
+function tabelKunciJodoh_(soal, kunci) {
+  const kiri = (soal.opsi && soal.opsi.kiri) || [], kol = (soal.opsi && soal.opsi.kanan) || [];
+  const kn = (kunci && typeof kunci === 'object' && !Array.isArray(kunci)) ? kunci : {};
+  const idx = (r) => { const v = kn[r]; return (v === undefined || v === null || v === '' || isNaN(Number(v))) ? -1 : Number(v); };
+  const legenda = '<div class="pj-legenda"><span class="pj-tanda">✔</span> = jawaban yang benar (kunci)</div>';
+  if (kol.length > 4) { // banyak pilihan (menjodohkan biasa): tampil Pernyataan -> Pasangan benar
+    return '<div class="pj-wrap"><table class="pj-tbl"><thead><tr><th>Pernyataan</th><th>Pasangan yang benar</th></tr></thead><tbody>' +
+      kiri.map((t, r) => `<tr><td>${escapeHtml_(t)}</td><td>${idx(r) >= 0 && kol[idx(r)] !== undefined ? '<span class="pj-tanda">✔</span> ' + escapeHtml_(kol[idx(r)]) : '<span class="pj-belum">belum ditetapkan</span>'}</td></tr>`).join('') +
+      '</tbody></table></div>' + legenda;
+  }
+  return '<div class="pj-wrap"><table class="pj-tbl"><thead><tr><th>Pernyataan</th>' + kol.map(k => `<th class="pj-kol">${escapeHtml_(k)}</th>`).join('') + '</tr></thead><tbody>' +
+    kiri.map((t, r) => `<tr><td>${escapeHtml_(t)}</td>` + kol.map((k, c) => idx(r) === c
+      ? '<td class="pj-kol pj-benar"><span class="pj-tanda">✔</span></td>'
+      : '<td class="pj-kol"><span class="pj-kosong"></span></td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>' + legenda;
+}
+
 // Membangun HTML 1 soal (pertanyaan + gambar + opsi/kotak jawaban sesuai
 // tipe). Dipakai OLEH DUA TEMPAT: ExamEngine.renderSoal (layar ujian siswa
 // sungguhan, interaktif = true) dan Pratinjau Soal di Portal Guru (Guru.
@@ -2443,7 +2463,8 @@ function renderKontenSoal(soal, opts) {
     }).join('') + '</div>';
   } else if (soal.tipe === 'menjodohkan') {
     const jwb = jawaban[soal.id] || {};
-    html += (soal.opsi.kiri || []).map((teksKiri, i) => `
+    if (!interaktif && opts.kunciJodoh !== undefined) html += tabelKunciJodoh_(soal, opts.kunciJodoh);
+    else html += (soal.opsi.kiri || []).map((teksKiri, i) => `
       <div class="match-row">
         <div class="kiri">${escapeHtml_(teksKiri)}</div>
         <select ${interaktif ? `onchange="ExamEngine.pilihJodoh('${soal.id}', ${i}, this.value)"` : 'disabled'}>
@@ -4851,17 +4872,31 @@ const Guru = {
     const jumlahArsip = semua.filter(s => (s.status || 'aktif') === 'arsip').length;
     const tombolArsip = document.getElementById('btn-lihat-arsip');
     if (tombolArsip) tombolArsip.textContent = `🗄 Arsip${jumlahArsip ? ' (' + jumlahArsip + ')' : ''}`;
+    // Status pemakaian tiap Mapel (dari daftar ujian): 'pakai' = ada ujian yang sedang berlangsung,
+    // 'selesai' = pernah dipakai & sudah lewat, 'baru' = belum pernah dipakai. '' = daftar ujian belum termuat.
+    const statusPakai_ = (kat) => {
+      const lu = state.guru.ujianList; if (!Array.isArray(lu)) return '';
+      const mirip = lu.filter(u => samaTeks_(u.kategori, kat)).map(u => statusUjian_(u));
+      if (mirip.indexOf('berlangsung') >= 0) return 'pakai';
+      if (mirip.indexOf('selesai') >= 0) return 'selesai';
+      return 'baru';
+    };
+    const CHIP_PAKAI_ = { pakai: ['mc-live', 'Sedang digunakan'], selesai: ['mc-check', 'Selesai digunakan'], baru: ['mc-spark', 'Soal baru'] };
     const kartu = unik.map(k => {
       const meta = ambilMetaMapel_(k);
       const jumlahAktif = peta[k].total - peta[k].arsip;
+      const stp = statusPakai_(k);
+      const chipP = stp ? `<span class="mc-chip ${CHIP_PAKAI_[stp][0]}" title="Status pemakaian soal pada ujian">${CHIP_PAKAI_[stp][1]}</span>` : '';
       return `
-      <div class="mapel-card" style="--mapel-warna:${meta.warna}">
+      <div class="mapel-card${stp ? ' mc-' + stp : ''}" style="--mapel-warna:${meta.warna}">
         <button type="button" class="mapel-card-hapus mapel-card-ubah" title="Ubah nama Mapel ini (mis. Literasi menjadi Literasi 1)" onclick="event.stopPropagation();Guru.ubahNamaKategori('${escapeHtml_(k).replace(/'/g, "\\'")}')">✏️</button>
         <button type="button" class="mapel-card-hapus" title="Arsipkan seluruh soal Mapel ini" onclick="event.stopPropagation();Guru.hapusKategoriSoal('${escapeHtml_(k).replace(/'/g, "\\'")}')">🗑</button>
         <div class="mapel-card-ico">💡</div>
         <div class="mapel-card-badges">
+          ${chipP}
           <span class="badge umum">UMUM</span>
           ${surveiAda_('badgePaket') ? Survei.badgePaket(k) : ''}
+          ${surveiAda_('badgeBelumLengkap') ? Survei.badgeBelumLengkap(k) : ''}
         </div>
         <div class="mapel-card-judul">${escapeHtml_(labelKategori(k))}</div>
         <div class="mapel-card-jumlah">Total Soal: <strong>${jumlahAktif}</strong>${peta[k].arsip ? ` <span class="subtitle" style="display:inline">(+${peta[k].arsip} arsip)</span>` : ''}</div>
@@ -5198,7 +5233,13 @@ const Guru = {
     if (st.ada) infoKunci = `<div class="pratinjau-kunci ok">✔ Kunci jawaban sudah ditetapkan: <strong>${escapeHtml_(st.label)}</strong></div>`;
     else if (st.manual) infoKunci = `<div class="pratinjau-kunci manual">✎ Soal Essay tanpa kata kunci — dikoreksi manual.</div>`;
     else infoKunci = `<div class="pratinjau-kunci no">⚠ Kunci jawaban BELUM ditetapkan — klik Ubah pada soal ini untuk memilihnya.</div>`;
-    return `<div class="question-card" style="margin-bottom:0">${renderKontenSoal(s, { nomor, total, interaktif: false, tandaiKunci: st.indeks })}${infoKunci}</div>`;
+    if (st.ada && s.tipe === 'uraian') { // Essay: tampilkan kata kuncinya agar jawaban yang diharapkan kelihatan
+      const kk = parseKunciJson_(soal.kunci_json); const kata = (kk && Array.isArray(kk.kataKunci)) ? kk.kataKunci.filter(x => String(x).trim()) : [];
+      if (kata.length) infoKunci = `<div class="pratinjau-kunci ok">✔ Kata kunci jawaban: <strong>${kata.map(x => escapeHtml_(String(x).trim())).join('</strong>, <strong>')}</strong></div>`;
+    }
+    const opsiPj = { nomor, total, interaktif: false, tandaiKunci: st.indeks };
+    if (s.tipe === 'menjodohkan') opsiPj.kunciJodoh = parseKunciJson_(soal.kunci_json) || {};
+    return `<div class="question-card" style="margin-bottom:0">${renderKontenSoal(s, opsiPj)}${infoKunci}</div>`;
   },
 
   bukaModalPratinjau(judul, subjudul, bodyHtml) {
@@ -5718,37 +5759,58 @@ const Guru = {
         <div style="margin:.2rem 0 .55rem">Siswa bisa melihat dan salah memasukkan token ujian lain. Nonaktifkan salah satu, atau batasi kelasnya lewat <strong>🔑 Token Kelas</strong>.</div>
         <div style="display:flex;gap:.45rem;flex-wrap:wrap">${bentrok.map(u => `<button type="button" class="secondary small" onclick="Guru.ubahStatusUjian('${u.id}', false)">⏸ Nonaktifkan ${escapeHtml_(u.judul)} (${escapeHtml_(u.token)})</button>`).join('')}</div>
       </div>` : '';
-    cont.innerHTML = banner + `<table class="ledger tabel-ujian"><thead><tr>
-        <th>Judul</th><th>Token</th><th>Token Aktif untuk</th><th>Durasi</th><th>Jadwal</th><th>Maks. Pelanggaran</th><th>Status</th><th></th>
-
-      </tr></thead><tbody>` + res.data.map((u, idx) => {
+    cont.innerHTML = banner + `<div class="uj-daftar">` + res.data.map((u, idx) => {
         const st = statusUjian_(u), mati = st === 'nonaktif';
         const [kls, lbl] = labelStatus[st];
+        const antiOn = antiCurangUjian_(u);
         return `
-        <tr class="ujian-baris ujian-w${idx % 6}${mati ? ' ujian-mati' : ''}">
-          <td><strong>${escapeHtml_(u.judul)}</strong><br><span style="color:var(--c-muted);font-size:.78rem">${labelKategori(u.kategori)}${u.subkategori ? ' • ' + escapeHtml_(u.subkategori) : ''}</span></td>
-          <td style="white-space:nowrap"><code style="font-size:1rem;font-weight:700${mati ? ';text-decoration:line-through' : ''}">${u.token}</code> <button type="button" class="btn-salin-token" title="Salin token" aria-label="Salin token ${u.token}" onclick="event.stopPropagation();salinToken('${u.token}', this)">📋</button>
-            <br><span class="token-siswa-status ${tokenTampilUjian_(u) ? 'tampil' : 'sembunyi'}" title="${tokenTampilUjian_(u) ? 'Token tampil di layar siswa untuk ujian ini' : 'Token disembunyikan dari layar siswa untuk ujian ini'}">${tokenTampilUjian_(u) ? '👁 Tampil di layar siswa' : '🔒 Disembunyikan'}</span></td>
-          <td id="tk-ringkas-${u.id}" style="font-size:.8rem;max-width:170px">${ringkasTokenKelas_(u)}</td>
-          <td>${u.durasi_menit} menit</td>
-          <td style="font-size:.8rem">${formatTanggal(u.mulai)}<br>s/d ${formatTanggal(u.selesai)}</td>
-          <td>${antiCurangUjian_(u) ? u.max_pelanggaran : '<span style="color:var(--c-muted)">—</span>'}<br><span class="token-siswa-status ${antiCurangUjian_(u) ? 'sembunyi' : 'tampil'}" title="${antiCurangUjian_(u) ? 'Fitur anti curang AKTIF untuk ujian ini' : 'Fitur anti curang NONAKTIF untuk ujian ini'}">${antiCurangUjian_(u) ? '🛡 Anti curang aktif' : '⚠ Anti curang nonaktif'}</span></td>
-          <td><span class="badge ${kls}">${lbl}</span></td>
-          <td>
-            <div class="aksi-ujian">
-              ${mati
-                ? `<button type="button" class="ok solid small span2" onclick="Guru.ubahStatusUjian('${u.id}', true)" title="Aktifkan kembali: token bisa dipakai siswa lagi"><i class="fa-solid fa-play"></i> Aktifkan Ujian</button>`
-                : `<button type="button" class="secondary small span2" onclick="Guru.ubahStatusUjian('${u.id}', false)" title="Nonaktifkan: token tidak bisa dipakai & tidak tampil di layar peserta"><i class="fa-solid fa-pause"></i> Nonaktifkan Ujian</button>`}
-              <button type="button" class="secondary small tgl" aria-pressed="${antiCurangUjian_(u) ? 'true' : 'false'}" onclick="Guru.ubahAntiCurang('${u.id}', ${!antiCurangUjian_(u)})" title="${antiCurangUjian_(u) ? 'Anti curang AKTIF (layar penuh, alarm, hitungan pelanggaran). Klik untuk menonaktifkan.' : 'Anti curang NONAKTIF. Klik untuk mengaktifkan.'}"><i class="fa-solid fa-shield-halved"></i><span class="tgl-label">Anti Curang</span><i class="${antiCurangUjian_(u) ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'} tgl-st" aria-hidden="true"></i></button>
-              <button type="button" class="secondary small tgl" aria-pressed="${tokenTampilUjian_(u) ? 'true' : 'false'}" onclick="Guru.ubahTampilToken('${u.id}', ${!tokenTampilUjian_(u)})" title="${tokenTampilUjian_(u) ? 'Token TAMPIL di layar siswa. Klik untuk menyembunyikan (hanya guru/pengawas yang memberi tahu).' : 'Token DISEMBUNYIKAN dari layar siswa. Klik untuk menampilkan.'}"><i class="fa-solid fa-eye"></i><span class="tgl-label">Token Tampil</span><i class="${tokenTampilUjian_(u) ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'} tgl-st" aria-hidden="true"></i></button>
-              <button type="button" class="info small span2" onclick="Guru.bukaTokenKelas('${u.id}')" title="Aktifkan / nonaktifkan token per kelas"><i class="fa-solid fa-key"></i> Token Kelas</button>
-              <button type="button" class="info small span2" onclick="TokenSiswa.buka('${u.id}')" title="Aktifkan token hanya untuk siswa yang dicentang (mis. siswa susulan karena sakit)"><i class="fa-solid fa-user-check"></i> Token Siswa</button>
-              <button type="button" class="secondary small" onclick='Guru.bukaEditUjian("${u.id}")'><i class="fa-solid fa-pen"></i> Ubah</button>
-              <button type="button" class="danger small" onclick="Guru.hapusUjian('${u.id}')"><i class="fa-solid fa-trash-can"></i> Hapus</button>
+        <article class="uj-kartu uj-${st}${mati ? ' ujian-mati' : ''}">
+          <div class="uj-atas">
+            <div class="uj-judul">
+              <h3>${escapeHtml_(u.judul)}</h3>
+              <span class="uj-kat">${labelKategori(u.kategori)}${u.subkategori ? ' • ' + escapeHtml_(u.subkategori) : ''}</span>
             </div>
-          </td>
-        </tr>`;
-      }).join('') + `</tbody></table>`;
+            <span class="badge ${kls} uj-status">${lbl}</span>
+          </div>
+          <div class="uj-meta">
+            <div class="uj-sel">
+              <span class="uj-label">Token</span>
+              <div class="uj-nilai"><code class="uj-token${mati ? ' uj-coret' : ''}">${u.token}</code> <button type="button" class="btn-salin-token" title="Salin token" aria-label="Salin token ${u.token}" onclick="event.stopPropagation();salinToken('${u.token}', this)">📋</button></div>
+              <span class="token-siswa-status ${tokenTampilUjian_(u) ? 'tampil' : 'sembunyi'}" title="${tokenTampilUjian_(u) ? 'Token tampil di layar siswa untuk ujian ini' : 'Token disembunyikan dari layar siswa untuk ujian ini'}">${tokenTampilUjian_(u) ? '👁 Tampil di layar siswa' : '🔒 Disembunyikan'}</span>
+            </div>
+            <div class="uj-sel">
+              <span class="uj-label">Token aktif untuk</span>
+              <div class="uj-nilai uj-kelas" id="tk-ringkas-${u.id}">${ringkasTokenKelas_(u)}</div>
+            </div>
+            <div class="uj-sel">
+              <span class="uj-label">Durasi</span>
+              <div class="uj-nilai"><span class="uj-angka">${u.durasi_menit}</span> menit</div>
+            </div>
+            <div class="uj-sel">
+              <span class="uj-label">Maks. pelanggaran</span>
+              <div class="uj-nilai">${antiOn ? '<span class="uj-angka">' + u.max_pelanggaran + '</span>' : '<span style="color:var(--c-muted)">—</span>'}</div>
+              <span class="token-siswa-status ${antiOn ? 'sembunyi' : 'tampil'}" title="${antiOn ? 'Fitur anti curang AKTIF untuk ujian ini' : 'Fitur anti curang NONAKTIF untuk ujian ini'}">${antiOn ? '🛡 Anti curang aktif' : '⚠ Anti curang nonaktif'}</span>
+            </div>
+            <div class="uj-sel uj-lebar">
+              <span class="uj-label">Jadwal</span>
+              <div class="uj-jadwal"><span><em>Mulai</em>${formatTanggal(u.mulai)}</span><span class="uj-panah" aria-hidden="true">→</span><span><em>Selesai</em>${formatTanggal(u.selesai)}</span></div>
+            </div>
+          </div>
+          <div class="uj-aksi">
+            <div class="aksi-ujian">
+            ${mati
+              ? `<button type="button" class="ok solid small span2" onclick="Guru.ubahStatusUjian('${u.id}', true)" title="Aktifkan kembali: token bisa dipakai siswa lagi"><i class="fa-solid fa-play"></i> Aktifkan Ujian</button>`
+              : `<button type="button" class="secondary small span2" onclick="Guru.ubahStatusUjian('${u.id}', false)" title="Nonaktifkan: token tidak bisa dipakai & tidak tampil di layar peserta"><i class="fa-solid fa-pause"></i> Nonaktifkan Ujian</button>`}
+            <button type="button" class="secondary small tgl" aria-pressed="${antiCurangUjian_(u) ? 'true' : 'false'}" onclick="Guru.ubahAntiCurang('${u.id}', ${!antiCurangUjian_(u)})" title="${antiCurangUjian_(u) ? 'Anti curang AKTIF (layar penuh, alarm, hitungan pelanggaran). Klik untuk menonaktifkan.' : 'Anti curang NONAKTIF. Klik untuk mengaktifkan.'}"><i class="fa-solid fa-shield-halved"></i><span class="tgl-label">Anti Curang</span><i class="${antiCurangUjian_(u) ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'} tgl-st" aria-hidden="true"></i></button>
+            <button type="button" class="secondary small tgl" aria-pressed="${tokenTampilUjian_(u) ? 'true' : 'false'}" onclick="Guru.ubahTampilToken('${u.id}', ${!tokenTampilUjian_(u)})" title="${tokenTampilUjian_(u) ? 'Token TAMPIL di layar siswa. Klik untuk menyembunyikan (hanya guru/pengawas yang memberi tahu).' : 'Token DISEMBUNYIKAN dari layar siswa. Klik untuk menampilkan.'}"><i class="fa-solid fa-eye"></i><span class="tgl-label">Token Tampil</span><i class="${tokenTampilUjian_(u) ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'} tgl-st" aria-hidden="true"></i></button>
+            <button type="button" class="info small span2" onclick="Guru.bukaTokenKelas('${u.id}')" title="Aktifkan / nonaktifkan token per kelas"><i class="fa-solid fa-key"></i> Token Kelas</button>
+            <button type="button" class="info small span2" onclick="TokenSiswa.buka('${u.id}')" title="Aktifkan token hanya untuk siswa yang dicentang (mis. siswa susulan karena sakit)"><i class="fa-solid fa-user-check"></i> Token Siswa</button>
+            <button type="button" class="secondary small" onclick='Guru.bukaEditUjian("${u.id}")'><i class="fa-solid fa-pen"></i> Ubah</button>
+            <button type="button" class="danger small" onclick="Guru.hapusUjian('${u.id}')"><i class="fa-solid fa-trash-can"></i> Hapus</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('') + `</div>`;
   },
 
   // Aktifkan / nonaktifkan fitur anti curang untuk SATU ujian (tidak mempengaruhi ujian lain).

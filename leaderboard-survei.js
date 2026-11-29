@@ -228,7 +228,8 @@ const LeaderboardSurvei = (function () {
         <div class="lb-pod-medal"><i class="fa-solid ${r.rank <= 1 ? 'fa-crown' : 'fa-medal'}"></i></div>
         <div class="lb-pod-av${av.cls}" data-ini="${esc(av.ini || inisial(r.nama))}">${av.html}</div>
         <div class="lb-pod-nama" title="${esc(r.nama)}">${esc(r.nama)}</div>
-        <span class="lb-pod-kelas">Peringkat ${r.rank} • ${esc(r.kelas)}</span>
+        <div class="lb-pod-rank" aria-label="Peringkat ${r.rank}"><span class="lb-pr-label">Peringkat</span><b class="lb-pr-no">${r.rank}</b></div>
+        <span class="lb-pod-kelas">Kelas ${esc(r.kelas)}</span>
         <div class="lb-pod-nilai">${fmt(r.akhir)}<small>Nilai Akhir Survei</small></div>
         <div class="lb-pod-mini"><span>Karakter<b>${fmt(r.kar)}</b></span><span>Sulingjar<b>${fmt(r.sul)}</b></span></div>
       </div>`;
