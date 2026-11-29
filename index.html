@@ -83,31 +83,34 @@
       <p id="login-mode-status" class="anbk-modestatus"></p>
       <!-- Peringatan mode gelap: tampil hanya bila HP memakai mode gelap (browser bawaan sebagian HP menggelapkan paksa halaman web). -->
       <style>
-        #login-peringatan-gelap { position: relative; margin: 1.1rem 0 0; padding: 1rem 1.05rem 1rem 1.05rem; border-radius: 18px; text-align: left; overflow: hidden;
-          background: radial-gradient(ellipse 70% 120% at 100% 0%, rgba(255,214,102,.30), transparent 60%), linear-gradient(160deg, #fffdf5 0%, #fff6d9 100%);
-          border: 1px solid #ecc86a; box-shadow: 0 16px 28px -18px rgba(27,37,89,.55), 0 0 0 3px rgba(242,195,91,.16), inset 0 1px 0 #fff; color: #3d3216; }
-        #login-peringatan-gelap::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, #d9a21b 22%, #fff0b0 50%, #d9a21b 78%, transparent); }
-        #login-peringatan-gelap .pg-kepala { display: flex; align-items: center; gap: .75rem; margin-bottom: .55rem; }
-        #login-peringatan-gelap .pg-ikon { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; color: #ffe08a;
-          background: linear-gradient(145deg, #2b3a8c, #141c47); border: 1px solid #f2c35b; box-shadow: 0 8px 14px -6px rgba(20,28,71,.75), 0 0 0 3px rgba(242,195,91,.28), inset 0 1px 0 rgba(255,255,255,.3); }
-        #login-peringatan-gelap .pg-judul { margin: 0; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; line-height: 1.25;
-          background: linear-gradient(180deg, #1b2559 0%, #3a4aa0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #1b2559; }
-        #login-peringatan-gelap .pg-isi { display: block; font-size: .8rem; line-height: 1.6; color: #4a3f22; }
-        #login-peringatan-gelap .pg-isi b { color: #1b2559; }
-        #login-peringatan-gelap .pg-aksi { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .8rem; }
-        #login-peringatan-gelap .pg-btn { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .6rem .9rem; border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .02em; text-decoration: none; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+        /* Kartu peringatan: latar biru tua + huruf terang & emas (warna padat, tanpa gradasi pada huruf)
+           sehingga tetap jelas di mode terang maupun saat browser menggelapkan halaman. */
+        #login-peringatan-gelap { position: relative; margin: 1.1rem 0 0; padding: 1.05rem 1.1rem 1.05rem; border-radius: 20px; text-align: left; overflow: hidden;
+          background-color: #141c47;
+          background-image: radial-gradient(ellipse 65% 110% at 100% 0%, rgba(255,214,102,.28), transparent 62%), repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 1px, transparent 1px 14px), linear-gradient(155deg, #1b2559 0%, #141c47 60%, #0c1233 100%);
+          border: 1px solid #f2c35b; color: #f4efdc;
+          box-shadow: 0 20px 32px -18px rgba(12,18,51,.9), 0 0 0 3px rgba(242,195,91,.22), inset 0 1px 0 rgba(255,255,255,.22); }
+        #login-peringatan-gelap::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, #d9a21b 20%, #fff0b0 50%, #d9a21b 80%, transparent); }
+        #login-peringatan-gelap .pg-kepala { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+        #login-peringatan-gelap .pg-ikon { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #3a2600;
+          background: radial-gradient(circle at 30% 25%, #fff3bf, #f7d27a 48%, #e0a100 100%); box-shadow: 0 6px 12px -4px rgba(0,0,0,.6), 0 0 0 3px rgba(242,195,91,.3), inset 0 -3px 6px rgba(160,100,0,.35), inset 0 2px 3px rgba(255,255,255,.8); }
+        #login-peringatan-gelap .pg-judul { margin: 0; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.15rem; letter-spacing: .01em; line-height: 1.25; color: #ffe08a; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+        #login-peringatan-gelap .pg-isi { display: block; font-size: .82rem; line-height: 1.65; color: #f4efdc; }
+        #login-peringatan-gelap .pg-isi b { color: #ffd86b; font-weight: 700; }
+        #login-peringatan-gelap .pg-aksi { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
+        #login-peringatan-gelap .pg-btn { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .62rem .9rem; border-radius: 999px; font-size: .82rem; font-weight: 700; letter-spacing: .02em; text-decoration: none; cursor: pointer; transition: transform .15s ease; }
         #login-peringatan-gelap .pg-btn:active { transform: translateY(1px) scale(.99); }
-        #login-peringatan-gelap .pg-utama { color: #ffe08a; background: linear-gradient(135deg, #141c47 0%, #2b3a8c 100%); border: 1px solid #f2c35b; box-shadow: 0 10px 18px -10px rgba(27,37,89,.9), inset 0 1px 0 rgba(255,255,255,.25); }
-        #login-peringatan-gelap .pg-kedua { color: #5a4300; background: linear-gradient(180deg, #ffffff, #fff4cc); border: 1px solid #e0b54a; box-shadow: 0 8px 14px -10px rgba(150,100,0,.6), inset 0 1px 0 #fff; }
-        #login-peringatan-gelap #gelap-info { display: block; margin-top: .5rem; font-size: .74rem; font-weight: 600; color: #7a5a00; }
+        #login-peringatan-gelap .pg-utama { color: #3a2600; background-color: #f3bc1a; background-image: linear-gradient(145deg, #fff3b0, #f3bc1a 62%, #d99a00); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 10px 18px -10px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.8); }
+        #login-peringatan-gelap .pg-kedua { color: #ffe08a; background-color: rgba(255,255,255,.08); border: 1px solid #f2c35b; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+        #login-peringatan-gelap #gelap-info { display: block; margin-top: .55rem; font-size: .76rem; font-weight: 600; color: #ffe08a; }
         #login-peringatan-gelap #gelap-info:empty { display: none; }
       </style>
       <div id="login-peringatan-gelap" class="hidden" role="note">
         <div class="pg-kepala">
           <span class="pg-ikon" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
-          <p class="pg-judul" id="gelap-judul">Mode gelap HP terdeteksi</p>
+          <p class="pg-judul" id="gelap-judul">Tampilan terlihat gelap?</p>
         </div>
-        <span class="pg-isi" id="gelap-isi">Agar tampilan aplikasi terang dan terbaca jelas, buka aplikasi ini lewat <b>Chrome</b>, atau matikan mode gelap pada browser / pengaturan Tampilan HP Anda.</span>
+        <span class="pg-isi" id="gelap-isi">Browser bawaan HP bisa menggelapkan halaman web. Jika aplikasi tampak gelap, buka lewat <b>Chrome</b> atau matikan mode gelap pada browser Anda.</span>
         <div class="pg-aksi">
           <a href="#" id="gelap-buka-chrome" class="pg-btn pg-utama hidden"><i class="fa-brands fa-chrome"></i> Buka di Chrome</a>
           <a href="#" id="gelap-salin" class="pg-btn pg-kedua"><i class="fa-regular fa-copy"></i> Salin tautan</a>
@@ -118,8 +121,7 @@
         (function () {
           try {
             var el = document.getElementById('login-peringatan-gelap');
-            var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-            if (!el || !mq) return;
+            if (!el) return;
             // iPhone/iPad: Safari & Chrome iOS tidak menggelapkan halaman web secara paksa, jadi peringatan tidak diperlukan.
             var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
             var ua = navigator.userAgent;
@@ -128,16 +130,8 @@
             // jadi di browser tersebut peringatan ditampilkan walau mode gelap tidak terdeteksi.
             var oem = /Android/i.test(ua) && bukanChrome;
             var ubah = function () {
-              var gelap = !!mq.matches;
-              el.classList.toggle('hidden', ios || !(gelap || oem));
-              var j = document.getElementById('gelap-judul'), t = document.getElementById('gelap-isi');
-              if (!gelap && oem) {
-                if (j) j.textContent = 'Tampilan terlihat gelap?';
-                if (t) t.innerHTML = 'Browser bawaan HP bisa menggelapkan halaman web. Jika aplikasi tampak gelap, buka lewat <b>Chrome</b> atau matikan mode gelap pada browser Anda.';
-              } else {
-                if (j) j.textContent = 'Mode gelap HP terdeteksi';
-                if (t) t.innerHTML = 'Agar tampilan aplikasi terang dan terbaca jelas, buka aplikasi ini lewat <b>Chrome</b>, atau matikan mode gelap pada browser / pengaturan Tampilan HP Anda.';
-              }
+              // Peringatan hanya untuk browser bawaan HP Android (yang sering menggelapkan halaman tanpa memberi tahu situs).
+              el.classList.toggle('hidden', ios || !oem);
             };
             ubah();
             // Halaman web tidak bisa mematikan pengaturan browser, tetapi bisa membuka dirinya di Chrome (Android) atau menyalin tautan.
@@ -159,7 +153,6 @@
               var gagal = function () { if (info) info.textContent = 'Salin manual tautan di kolom alamat browser, lalu tempel di Chrome.'; };
               try { navigator.clipboard.writeText(url).then(ok, gagal); } catch (x) { gagal(); }
             });
-            if (mq.addEventListener) mq.addEventListener('change', ubah); else if (mq.addListener) mq.addListener(ubah);
           } catch (e) { }
         })();
       </script>
