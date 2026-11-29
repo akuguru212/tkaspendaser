@@ -750,7 +750,10 @@ const Tampilan = (() => {
     if (t.rot === 'harian-total') Object.assign(r, buatPaletAcak(rnd));
     return r;
   }
-  function gelapEfektif(mode) { return mode === 'dark' || (mode === 'auto' && !!(mqGelap && mqGelap.matches)); }
+  // Mode "Otomatis" mengikuti pengaturan gelap HP hanya untuk guru. Siswa selalu melihat tema sesuai pilihan guru
+  // (tema "Otomatis" tampil terang), meskipun HP siswa memakai mode gelap.
+  function ikutPerangkat() { try { return (state.user ? state.user.role : state.role) === 'guru'; } catch (e) { return false; } }
+  function gelapEfektif(mode) { return mode === 'dark' || (mode === 'auto' && ikutPerangkat() && !!(mqGelap && mqGelap.matches)); }
 
   function setVars(map) {
     const st = document.documentElement.style;
@@ -770,7 +773,7 @@ const Tampilan = (() => {
     const { P, map } = petaUntuk(t, t.ui);
     setVars(map);
     const el = document.documentElement;
-    el.style.colorScheme = P.gelap ? 'dark' : 'light';
+    el.style.colorScheme = P.gelap ? 'dark' : 'only light'; // 'only light' = tolak mode gelap paksaan dari browser HP
     el.dataset.skin = t.ui.skin || ''; el.dataset.depth = t.ui.depth; el.dataset.glass = t.ui.glass > 0 ? '1' : '0'; el.dataset.mode = P.gelap ? 'dark' : 'light';
     const mt = document.querySelector('meta[name="theme-color"]');
     if (mt) mt.setAttribute('content', P.sidebar);

@@ -897,7 +897,7 @@ table.ledger td.aksi { display: flex; gap: .4rem; flex-wrap: wrap; }
    --ui-*) yang dihitung JS (app.js -> Tampilan). Ganti warna utama atau gaya di
    Pengaturan > Tampilan & Tema, seluruh aplikasi ikut berubah.
    ============================================================================ */
-html { color-scheme: light; }
+html { color-scheme: only light; }
 body, .shell, #ujian-screen { background-color: var(--c-bg); background-image: var(--ui-page-img); background-size: var(--ui-page-size); background-attachment: fixed; }
 button { --btn-c: var(--c-primary); border-width: var(--ui-btn-bw); border-style: solid; border-color: var(--ui-btn-bc, var(--c-primary)); border-radius: var(--ui-r-btn); background: var(--ui-btn-bg); color: var(--c-on-primary); padding: calc(.62rem * var(--ui-d)) calc(1.2rem * var(--ui-d)); box-shadow: var(--ui-btn-shadow); }
 button:hover { background: var(--ui-btn-bg); border-color: var(--ui-btn-bc, var(--c-primary-dark)); filter: brightness(1.06); transform: var(--ui-lift); box-shadow: var(--ui-btn-shadow-h); }
