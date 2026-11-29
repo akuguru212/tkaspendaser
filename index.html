@@ -81,6 +81,51 @@
       <button type="submit" id="btn-login-submit" class="anbk-btn anbk-btn-primary anbk-btn-block">Login</button>
       <div id="login-error" class="anbk-err" role="alert"></div>
       <p id="login-mode-status" class="anbk-modestatus"></p>
+      <!-- Peringatan mode gelap: tampil hanya bila HP memakai mode gelap (browser bawaan sebagian HP menggelapkan paksa halaman web). -->
+      <div id="login-peringatan-gelap" class="hidden" role="note" style="margin-top:.9rem;padding:.7rem .85rem;border-radius:12px;background:#fff7dd;border:1px solid #e8b100;color:#4a3600;font-size:.82rem;line-height:1.5;text-align:left">
+        <strong style="display:block;margin-bottom:.15rem">&#9728;&#65039; Mode gelap HP terdeteksi</strong>
+        Agar tampilan aplikasi terang dan terbaca jelas, buka aplikasi ini lewat <b>Chrome</b>, atau matikan mode gelap pada browser / pengaturan Tampilan HP Anda.
+        <span style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem">
+          <a href="#" id="gelap-buka-chrome" class="hidden" style="flex:1 1 auto;text-align:center;padding:.5rem .8rem;border-radius:999px;background:#1b2559;color:#ffe08a;font-weight:700;text-decoration:none;border:1px solid #f2c35b">Buka di Chrome</a>
+          <a href="#" id="gelap-salin" style="flex:1 1 auto;text-align:center;padding:.5rem .8rem;border-radius:999px;background:#fff;color:#4a3600;font-weight:700;text-decoration:none;border:1px solid #e8b100">Salin tautan</a>
+        </span>
+        <span id="gelap-info" style="display:block;margin-top:.4rem;font-size:.75rem"></span>
+      </div>
+      <script>
+        (function () {
+          try {
+            var el = document.getElementById('login-peringatan-gelap');
+            var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+            if (!el || !mq) return;
+            // iPhone/iPad: Safari & Chrome iOS tidak menggelapkan halaman web secara paksa, jadi peringatan tidak diperlukan.
+            var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+            var ubah = function () { el.classList.toggle('hidden', ios || !mq.matches); };
+            ubah();
+            // Halaman web tidak bisa mematikan pengaturan browser, tetapi bisa membuka dirinya di Chrome (Android) atau menyalin tautan.
+            var info = document.getElementById('gelap-info');
+            var btnChrome = document.getElementById('gelap-buka-chrome');
+            var btnSalin = document.getElementById('gelap-salin');
+            var url = location.href.split('#')[0];
+            var ua = navigator.userAgent;
+            var bukanChrome = !/Chrome\//i.test(ua) || /SamsungBrowser|OPR\/|UCBrowser|UCWEB|MiuiBrowser|VivoBrowser|HeyTapBrowser|Edg|; wv\)/i.test(ua);
+            if (btnChrome && /Android/i.test(ua) && bukanChrome) {
+              btnChrome.classList.remove('hidden');
+              btnChrome.addEventListener('click', function (e) {
+                e.preventDefault();
+                var u = url.replace(/^https?:\/\//, '');
+                location.href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+              });
+            }
+            if (btnSalin) btnSalin.addEventListener('click', function (e) {
+              e.preventDefault();
+              var ok = function () { if (info) info.textContent = 'Tautan disalin. Buka Chrome, lalu tempel di kolom alamat.'; };
+              var gagal = function () { if (info) info.textContent = 'Salin manual tautan di kolom alamat browser, lalu tempel di Chrome.'; };
+              try { navigator.clipboard.writeText(url).then(ok, gagal); } catch (x) { gagal(); }
+            });
+            if (mq.addEventListener) mq.addEventListener('change', ubah); else if (mq.addListener) mq.addListener(ubah);
+          } catch (e) { }
+        })();
+      </script>
     </form>
   </main>
   <footer class="anbk-foot">Aplikasi simulasi latihan TKA &middot; SMP Negeri 2 Seririt &middot; <a href="#guru" onclick="Anbk.pilihPortal('guru',event)" id="anbk-link-guru">Portal Guru</a><a href="#" onclick="Anbk.pilihPortal('siswa',event)" id="anbk-link-siswa" class="hidden">Portal Peserta</a></footer>
