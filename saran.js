@@ -14,7 +14,7 @@
 const Saran = (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => escapeHtml_(String(s == null ? '' : s));
-  const MIN = 10, MAKS = 600;
+  const MIN = 10; // tanpa batas maksimum karakter
   const KATEGORI = {
     guru:     { label: 'Guru',     ikon: 'fa-chalkboard-user',      warna: '#2563eb', hint: 'Cara mengajar, penjelasan materi, sikap, atau hal lain tentang guru.' },
     soal:     { label: 'Soal',     ikon: 'fa-file-circle-question', warna: '#d97706', hint: 'Soal terlalu sulit/mudah, kalimat kurang jelas, gambar tidak muncul, kunci jawaban meragukan.' },
@@ -61,7 +61,6 @@ const Saran = (function () {
       if (!KATEGORI[k]) return { ok: false, error: 'Pilih kategori saran terlebih dulu.' };
       const pesan = bersihPesan(d.pesan);
       if (pesan.length < MIN) return { ok: false, error: 'Pesan terlalu pendek (minimal ' + MIN + ' karakter).' };
-      if (pesan.length > MAKS) return { ok: false, error: 'Pesan terlalu panjang (maksimal ' + MAKS + ' karakter).' };
       if (!d.siswaId) return { ok: false, error: 'Sesi tidak valid. Silakan login ulang.' };
       const mine = semua.filter((x) => String(x.siswa_id) === String(d.siswaId));
       const terakhir = mine.reduce((m, x) => Math.max(m, Date.parse(x.waktu) || 0), 0);
@@ -128,8 +127,8 @@ const Saran = (function () {
       <div class="sr-tiles" role="group" aria-label="Kategori saran">${tiles}</div>
       <div class="sr-label">Tulis pesanmu</div>
       <div class="sr-ta-wrap">
-        <textarea class="sr-ta" maxlength="${MAKS}" rows="5" placeholder="Pilih kategori di atas, lalu tulis saran atau masukanmu di sini..." aria-label="Isi saran dan masukan"></textarea>
-        <div class="sr-ta-foot"><span class="sr-hint" aria-live="polite">Minimal ${MIN} karakter.</span><span class="sr-count"><b>0</b> / ${MAKS}</span></div>
+        <textarea class="sr-ta" rows="5" placeholder="Pilih kategori di atas, lalu tulis saran atau masukanmu di sini..." aria-label="Isi saran dan masukan"></textarea>
+        <div class="sr-ta-foot"><span class="sr-hint" aria-live="polite">Minimal ${MIN} karakter.</span><span class="sr-count"><b>0</b> karakter</span></div>
       </div>
       <p class="sr-privasi"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>Pesan dikirim <b>beserta nama dan kelasmu</b> dan hanya dibaca guru &amp; pengembang. Sampaikan dengan sopan dan jujur ya.</span></p>
       <div class="sr-galat hidden" role="alert"></div>
@@ -167,7 +166,6 @@ const Saran = (function () {
     const perbarui = () => {
       const n = ta.value.trim().length;
       cnt.textContent = ta.value.length;
-      modal.querySelector('.sr-count').classList.toggle('penuh', ta.value.length >= MAKS - 40);
       btn.disabled = !(pilihan && n >= MIN) || sedangKirim;
       hint.textContent = !pilihan ? 'Pilih kategori terlebih dulu.' : (n < MIN ? 'Minimal ' + MIN + ' karakter (kurang ' + (MIN - n) + ').' : 'Siap dikirim.');
       hint.classList.toggle('siap', !!pilihan && n >= MIN);

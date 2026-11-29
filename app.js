@@ -2677,6 +2677,12 @@ async function api(action, payload) {
 // kapan pun CONFIG.API_URL kosong, supaya aplikasi "siap pakai" tanpa
 // perlu deploy Google Apps Script terlebih dahulu.
 // ============================================================================
+// Alasan tetap untuk blokir massal (harus sama dengan ALASAN_TIDAK_IKUT di Code.gs).
+const ALASAN_TIDAK_IKUT = 'Belum pernah mengikuti ujian';
+function pesanGagalMassal_(error) {
+  return /Aksi tidak dikenal/i.test(String(error)) ? 'Code.gs di server belum diperbarui. Deploy ulang Code.gs (New version) dulu.' : 'Gagal: ' + error;
+}
+
 const LocalBackend = (function () {
   const DB_KEY = 'cbt_local_db_v1';
   let db = null;
@@ -3411,6 +3417,24 @@ const LocalBackend = (function () {
         s.blokir_sejak = aktif ? new Date().toISOString() : '';
         simpan();
         return { ok: true, aktif };
+      }
+      case 'blokirTidakIkut': {
+        const kelas = String(data.kelas || '').trim();
+        const pernah = new Set(D.sesi.map(x => String(x.siswa_id)));
+        let target = D.siswa.filter(s => (!kelas || String(s.kelas || '').trim() === kelas) && !pernah.has(String(s.id)) && String(s.blokir || '') !== 'ya');
+        if (!data.siswaIds) return { ok: true, data: target.map(s => ({ id: s.id, nama: s.nama, kelas: s.kelas })) };
+        const pilih = new Set(JSON.parse(data.siswaIds).map(String));
+        target = target.filter(s => pilih.has(String(s.id)));
+        target.forEach(s => { s.blokir = 'ya'; s.blokir_alasan = ALASAN_TIDAK_IKUT; s.blokir_sejak = new Date().toISOString(); });
+        simpan();
+        return { ok: true, count: target.length };
+      }
+      case 'bukaBlokirTidakIkut': {
+        const pilih = new Set(JSON.parse(data.siswaIds || '[]').map(String));
+        const target = D.siswa.filter(s => pilih.has(String(s.id)) && s.blokir === 'ya' && s.blokir_alasan === ALASAN_TIDAK_IKUT);
+        target.forEach(s => { s.blokir = ''; s.blokir_alasan = ''; s.blokir_sejak = ''; });
+        simpan();
+        return { ok: true, count: target.length };
       }
       case 'updateSiswa': {
         const siswa = JSON.parse(data.siswa);
@@ -7281,6 +7305,57 @@ const Guru = {
     const res = await api('blokirSiswa', { siswaId, aktif: false });
     if (res.ok) { toast(`Blokir akun ${s.nama} dibuka.`, 'success'); Guru.muatDaftarSiswa(); }
     else toast('Gagal membuka blokir: ' + res.error, 'error');
+  },
+
+  // Blokir semua siswa (sesuai Filter Kelas) yang tidak pernah memulai ujian apa pun.
+  async blokirTidakIkut() {
+    const kelas = document.getElementById('filter-kelas-siswa')?.value || '';
+    const label = kelas ? `kelas ${kelas}` : 'semua kelas';
+    const tombol = document.getElementById('btn-blokir-tidak-ikut');
+    if (tombol) { if (tombol.disabled) return; tombol.disabled = true; }
+    try {
+      const cek = await api('blokirTidakIkut', { kelas });
+      if (!cek.ok) { toast(pesanGagalMassal_(cek.error), 'error'); return; }
+      if (!cek.data.length) {
+        await Dialog.info({ judul: 'Tidak Ada yang Diblokir', tipe: 'info', pesan: `Di **${label}** tidak ada siswa (yang belum diblokir) yang belum pernah mengikuti ujian.` });
+        return;
+      }
+      if (!(await Dialog.konfirmasi({
+        judul: 'Blokir Siswa Tidak Ikut Ujian?', tipe: 'danger', ikon: 'fa-user-lock',
+        pesan: `**${cek.data.length} siswa** di ${label} belum pernah memulai ujian apa pun. Akun mereka akan diblokir dan tidak bisa mengikuti ujian sampai blokirnya dibuka.`,
+        daftar: cek.data.map(s => `${s.nama} (${s.kelas || '-'})`).sort((a, b) => a.localeCompare(b, 'id')),
+        teksYa: `Blokir ${cek.data.length} Akun`
+      }))) return;
+      const res = await api('blokirTidakIkut', { kelas, siswaIds: JSON.stringify(cek.data.map(s => s.id)) });
+      if (res.ok) { toast(`${res.count} akun siswa diblokir.`, 'success'); Guru.muatDaftarSiswa(); }
+      else toast(pesanGagalMassal_(res.error), 'error');
+    } finally { if (tombol) tombol.disabled = false; }
+  },
+
+  // Buka lagi hanya blokir yang dibuat oleh blokirTidakIkut (dikenali dari alasannya).
+  async bukaBlokirTidakIkut() {
+    const kelas = document.getElementById('filter-kelas-siswa')?.value || '';
+    const label = kelas ? `kelas ${kelas}` : 'semua kelas';
+    const tombol = document.getElementById('btn-buka-blokir-tidak-ikut');
+    if (tombol) { if (tombol.disabled) return; tombol.disabled = true; }
+    try {
+      const daftar = await api('getDaftarSiswa', {});
+      if (!daftar.ok) { toast('Gagal memuat data siswa: ' + daftar.error, 'error'); return; }
+      const target = daftar.data.filter(s => s.blokir && s.blokirAlasan === ALASAN_TIDAK_IKUT && (!kelas || String(s.kelas || '').trim() === kelas.trim()));
+      if (!target.length) {
+        await Dialog.info({ judul: 'Tidak Ada Blokir untuk Dibuka', tipe: 'info', pesan: `Di **${label}** tidak ada akun yang diblokir karena belum pernah mengikuti ujian.` });
+        return;
+      }
+      if (!(await Dialog.konfirmasi({
+        judul: 'Buka Blokir Massal?', tipe: 'success', ikon: 'fa-lock-open',
+        pesan: `Blokir **${target.length} akun** di ${label} akan dibuka. Blokir karena alasan lain tidak ikut dibuka.`,
+        daftar: target.map(s => `${s.nama} (${s.kelas || '-'})`).sort((a, b) => a.localeCompare(b, 'id')),
+        teksYa: `Buka ${target.length} Blokir`
+      }))) return;
+      const res = await api('bukaBlokirTidakIkut', { siswaIds: JSON.stringify(target.map(s => s.id)) });
+      if (res.ok) { toast(`Blokir ${res.count} akun dibuka.`, 'success'); Guru.muatDaftarSiswa(); }
+      else toast(pesanGagalMassal_(res.error), 'error');
+    } finally { if (tombol) tombol.disabled = false; }
   },
 
   async resetDevice(siswaId) {

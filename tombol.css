@@ -1556,6 +1556,57 @@ table.ledger tr.ujian-mati > td:not(:last-child) { opacity: .55; }
   #guru-portal :is(#tab-siswa, #tab-login) table.ledger.ledger-kartu tbody tr.grup-siswa td:not(#_) { display: block; text-align: left; border-radius: 14px; }
 }
 
+/* ---------- Data Siswa: tabel menyesuaikan lebar, tidak terpotong (hanya #tab-siswa) ---------- */
+@media (min-width: 641px) {
+  #guru-portal #tab-siswa #daftar-siswa { container: daftar-siswa / inline-size; }
+}
+/* ruang agak sempit: jarak dirapatkan, tombol aksi disusun ke bawah */
+@media (min-width: 641px) {
+  @container daftar-siswa (max-width: 1300px) {
+    #guru-portal #tab-siswa table.ledger thead th:not(#_):not(#__) { padding-left: .4rem; padding-right: .4rem; }
+    #guru-portal #tab-siswa table.ledger tbody tr:not(.grup-siswa) td:not(#_):not(#__) { padding: .6rem .4rem; }
+    #guru-portal #tab-siswa table.ledger td.sw-foto:not(#_):not(#__) { width: 52px; }
+    #guru-portal #tab-siswa table.ledger td.sw-nama:not(#_):not(#__) { min-width: 120px; }
+    #guru-portal #tab-siswa .sw-kode:not(#_) { padding: .26rem .45rem; font-size: .78rem; letter-spacing: 0; }
+    #guru-portal #tab-siswa .btn-salin-token:not(#_):not(#__):not(#___) { margin-left: .25rem; }
+    #guru-portal #tab-siswa td.sw-status .badge.sw-st:not(#_):not(#__) { padding: .28rem .6rem; gap: .35rem; }
+    #guru-portal #tab-siswa table.ledger td.aksi:not(#_):not(#__) { width: 132px; min-width: 132px; padding-right: .6rem; }
+    #guru-portal #tab-siswa td.aksi > button:not(#_):not(#__):not(#___) { display: flex; width: 100%; margin: 3px 0; min-height: 32px; }
+  }
+}
+/* ruang sempit (tablet / jendela kecil): tiap siswa menjadi kartu */
+@media (min-width: 641px) {
+  @container daftar-siswa (max-width: 960px) {
+    #guru-portal #tab-siswa .sw-tabel-bungkus:not(#_) { overflow: visible; border: 0; background: transparent; box-shadow: none; border-radius: 0; }
+    #guru-portal #tab-siswa table.ledger:not(#_):not(#__), #guru-portal #tab-siswa table.ledger tbody:not(#_):not(#__) { display: block; width: 100%; min-width: 0; }
+    #guru-portal #tab-siswa table.ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    #guru-portal #tab-siswa table.ledger tbody:not(#_):not(#__) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: .9rem; align-items: start; }
+    #guru-portal #tab-siswa table.ledger tbody tr:not(.grup-siswa) { display: block; min-width: 0; padding: .5rem 1rem .8rem; border-radius: 18px; background: #fff; border: 1px solid var(--sw-gold); box-shadow: 0 16px 28px -20px rgba(18,42,82,.6); }
+    #guru-portal #tab-siswa table.ledger tbody tr.grup-siswa { display: block; grid-column: 1 / -1; border-radius: 14px; overflow: hidden; }
+    #guru-portal #tab-siswa table.ledger tbody tr.grup-siswa td { display: block; }
+    #guru-portal #tab-siswa table.ledger tbody tr:not(.grup-siswa) td:not(#_):not(#__) { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; width: auto; min-width: 0; padding: .55rem 0; text-align: right; background: transparent; box-shadow: none; border-bottom: 1px dashed #e4d29c; overflow-wrap: anywhere; }
+    #guru-portal #tab-siswa table.ledger tbody tr:not(.grup-siswa) td[data-label]::before { content: attr(data-label); margin-right: auto; font-size: .72rem; font-weight: 700; color: var(--sw-mute); text-align: left; }
+    #guru-portal #tab-siswa table.ledger tbody tr:not(.grup-siswa) td.sw-foto:not(#_):not(#__) { justify-content: center; }
+    #guru-portal #tab-siswa table.ledger tbody tr:not(.grup-siswa) td.sw-foto::before { display: none; }
+    #guru-portal #tab-siswa table.ledger tbody tr:not(.grup-siswa) td.aksi:not(#_):not(#__) { justify-content: stretch; border-bottom: 0; padding-top: .8rem; }
+    #guru-portal #tab-siswa table.ledger tbody tr:not(.grup-siswa) td.aksi::before { display: none; }
+    #guru-portal #tab-siswa td.aksi > button:not(#_):not(#__):not(#___) { display: inline-flex; justify-content: center; flex: 1 1 calc(50% - .5rem); width: auto; margin: 0; }
+  }
+}
+
+/* HP: username panjang + tombol salin tetap di dalam kartu */
+@media (max-width: 640px) {
+  #guru-portal #tab-siswa table.ledger.ledger-kartu td.sw-user:not(#_):not(#__)::before { flex: 0 1 auto; }
+  #guru-portal #tab-siswa table.ledger.ledger-kartu td.sw-user:not(#_):not(#__) { flex-wrap: wrap; }
+  #guru-portal #tab-siswa table.ledger.ledger-kartu td.sw-user .sw-kode:not(#_):not(#__) { padding: .26rem .45rem; font-size: .76rem; letter-spacing: 0; }
+}
+
+/* HP sangat kecil: tombol aksi satu kolom */
+@media (max-width: 360px) {
+  #guru-portal #tab-siswa table.ledger.ledger-kartu td.aksi:not(#_):not(#__) { width: auto; }
+  #guru-portal #tab-siswa table.ledger.ledger-kartu td.aksi > button:not(#_):not(#__):not(#___) { flex: 1 1 100%; min-width: 0; }
+}
+
 /* ============================================================================
    STATUS LOGIN — Kunci Perangkat, tombol Aktifkan/Nonaktifkan, toolbar & tabel (v43z99k)
    Hanya #tab-login; memakai gaya bersama dengan Data Siswa (blok di atas).
@@ -1618,6 +1669,38 @@ table.ledger tr.ujian-mati > td:not(:last-child) { opacity: .55; }
   #guru-portal #tab-login table.ledger.ledger-kartu td.aksi:not(#_) { width: auto; text-align: left; }
   #guru-portal #tab-login table.ledger.ledger-kartu td.aksi > button.sl-buka:not(#_):not(#__):not(#___) { width: 100%; justify-content: center; }
   #guru-portal #tab-login .sl-device-id { max-width: 200px; }
+}
+
+/* ---------- Status Login: tabel menyesuaikan lebar, tidak terpotong (hanya #tab-login) ---------- */
+@media (min-width: 641px) {
+  #guru-portal #tab-login #tabel-status-login { container: status-login / inline-size; }
+  /* ruang agak sempit: jarak dirapatkan, Device ID dipendekkan, tulisan tombol boleh dua baris */
+  @container status-login (max-width: 1200px) {
+    #guru-portal #tab-login #tabel-status-login table.ledger thead th:not(#_) { padding-left: .4rem; padding-right: .4rem; }
+    #guru-portal #tab-login #tabel-status-login table.ledger tbody td:not(#_) { padding: .65rem .4rem; }
+    #guru-portal #tab-login #tabel-status-login table.ledger td.sw-nama:not(#_) { min-width: 120px; }
+    #guru-portal #tab-login #tabel-status-login table.ledger .sw-kode { padding: .26rem .45rem; font-size: .78rem; letter-spacing: 0; }
+    #guru-portal #tab-login #tabel-status-login table.ledger .badge.sl-st:not(#_) { padding: .28rem .6rem; gap: .35rem; }
+    #guru-portal #tab-login #tabel-status-login table.ledger .sl-device-id:not(#_) { max-width: 120px; white-space: nowrap; }
+    #guru-portal #tab-login #tabel-status-login table.ledger td.sl-waktu:not(#_) { white-space: normal; }
+    #guru-portal #tab-login #tabel-status-login table.ledger td.aksi:not(#_):not(#__) { width: 1%; min-width: 0; padding-right: .6rem; white-space: normal; }
+    #guru-portal #tab-login #tabel-status-login table.ledger td.aksi > button.sl-buka:not(#_):not(#__):not(#___) { width: 118px; height: auto; padding: .35rem .5rem; justify-content: center; white-space: normal; line-height: 1.25; }
+  }
+  /* ruang sempit: tiap siswa menjadi kartu */
+  @container status-login (max-width: 860px) {
+    #guru-portal #tab-login .sw-tabel-bungkus:not(#_) { overflow: visible; border: 0; background: transparent; box-shadow: none; border-radius: 0; }
+    #guru-portal #tab-login #tabel-status-login table.ledger:not(#_) { display: block; width: 100%; min-width: 0; }
+    #guru-portal #tab-login #tabel-status-login table.ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    #guru-portal #tab-login #tabel-status-login table.ledger tbody:not(#_) { display: grid; width: 100%; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: .9rem; align-items: start; }
+    #guru-portal #tab-login #tabel-status-login table.ledger tbody tr { display: block; min-width: 0; padding: .5rem 1rem .8rem; border-radius: 18px; background: #fff; border: 1px solid var(--sw-gold); box-shadow: 0 16px 28px -20px rgba(18,42,82,.6); }
+    #guru-portal #tab-login #tabel-status-login table.ledger tbody tr td:not(#_):not(#__) { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; width: auto; min-width: 0; padding: .55rem 0; text-align: right; white-space: normal; background: transparent; box-shadow: none; border-bottom: 1px dashed #e4d29c; overflow-wrap: anywhere; }
+    #guru-portal #tab-login #tabel-status-login table.ledger tbody tr td[data-label]::before { content: attr(data-label); margin-right: auto; font-size: .72rem; font-weight: 700; color: var(--sw-mute); text-align: left; }
+    #guru-portal #tab-login #tabel-status-login table.ledger .sl-device-id:not(#_) { max-width: 190px; }
+    #guru-portal #tab-login #tabel-status-login table.ledger tbody tr td.aksi:not(#_):not(#__) { width: 100%; border-bottom: 0; padding-top: .8rem; padding-right: 0; }
+    #guru-portal #tab-login #tabel-status-login table.ledger tbody tr td.aksi:empty { display: none; }
+    #guru-portal #tab-login #tabel-status-login table.ledger tbody tr td.aksi::before { display: none; }
+    #guru-portal #tab-login #tabel-status-login table.ledger td.aksi > button.sl-buka:not(#_):not(#__):not(#___) { width: 100%; }
+  }
 }
 
 /* ============================================================================

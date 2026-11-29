@@ -14,36 +14,30 @@
 #hasil-card[data-kategori="kurang"],   .sv-hasil[data-hm-kat="kurang"]   { --hm-c: #dc3545; --hm-c2: #fda4af; --hm-d: #9f1239; }
 
 /* ============================================================================
-   1) LOGO TUT WURI HANDAYANI & SEKOLAH — timbul, mewah, dengan siluet cahaya
+   1) LOGO TUT WURI HANDAYANI & SEKOLAH — timbul, dengan cahaya yang menyapu (gaya leaderboard)
    ============================================================================ */
 .anbk-brand:not(#_) { position: relative; }
 
-/* pendar cahaya lembut di belakang kedua logo */
-.anbk-brand:not(#_)::before {
-  content: ""; position: absolute; z-index: 0; pointer-events: none;
-  left: calc(var(--logo-h) * -.25); top: 50%; width: calc(var(--logo-h) * 2.6); height: calc(var(--logo-h) * 1.55);
-  transform: translateY(-50%);
-  background:
-    radial-gradient(closest-side at 29% 50%, rgba(255,246,208,.9), rgba(255,216,106,.4) 46%, rgba(255,216,106,0) 100%),
-    radial-gradient(closest-side at 71% 50%, rgba(255,246,208,.9), rgba(255,216,106,.4) 46%, rgba(255,216,106,0) 100%);
-  animation: hm-glow 4.6s ease-in-out infinite;
-}
-/* siluet berkas sinar yang berputar pelan */
-.anbk-brand:not(#_)::after {
-  content: ""; position: absolute; z-index: 0; pointer-events: none;
-  left: calc(var(--logo-h) * -.25); top: 50%; width: calc(var(--logo-h) * 2.6); height: calc(var(--logo-h) * 1.55);
-  transform: translateY(-50%); opacity: .6;
-  background:
-    repeating-conic-gradient(from var(--hm-a) at 29% 50%, rgba(255,243,196,.85) 0 2.2deg, transparent 2.2deg 14deg),
-    repeating-conic-gradient(from calc(var(--hm-a) * -1) at 71% 50%, rgba(255,243,196,.85) 0 2.2deg, transparent 2.2deg 14deg);
-  -webkit-mask-image: radial-gradient(closest-side at 29% 50%, #000 18%, transparent 100%), radial-gradient(closest-side at 71% 50%, #000 18%, transparent 100%);
-          mask-image: radial-gradient(closest-side at 29% 50%, #000 18%, transparent 100%), radial-gradient(closest-side at 71% 50%, #000 18%, transparent 100%);
-  animation: hm-spin 36s linear infinite;
-}
 .anbk-brand > *:not(#_) { position: relative; z-index: 1; }
 
-/* logo: tepi atas berkilau, alas gelap tipis, bayangan jatuh, pendar emas */
-.anbk-brand :is(.anbk-logo-tw, .anbk-logo-sch):not(#_), .anbk-guru-band .agb-logo:not(#_) {
+/* logo halaman login/siswa/ujian: timbul dengan bayangan jatuh saja (tanpa pendar/halo emas) */
+.anbk-brand :is(.anbk-logo-tw, .anbk-logo-sch):not(#_) {
+  filter:
+    drop-shadow(0 1px 0 rgba(255,255,255,.3))
+    drop-shadow(0 3px 0 rgba(6,22,56,.45))
+    drop-shadow(0 8px 7px rgba(3,12,35,.5));
+  transition: transform .3s cubic-bezier(.2,.8,.3,1), filter .3s ease;
+}
+.anbk-brand :is(.anbk-logo-tw, .anbk-logo-sch):hover:not(#_) {
+  transform: translateY(-3px) scale(1.07);
+  filter:
+    drop-shadow(0 1px 0 rgba(255,255,255,.4))
+    drop-shadow(0 4px 0 rgba(6,22,56,.45))
+    drop-shadow(0 13px 10px rgba(3,12,35,.55));
+}
+
+/* portal guru: logo tetap seperti semula (pendar emas), ditambah sapuan cahaya di atasnya */
+.anbk-guru-band .agb-logo:not(#_) {
   filter:
     drop-shadow(0 -1px 0 rgba(255,255,255,.8))
     drop-shadow(0 1px 0 rgba(255,255,255,.3))
@@ -52,7 +46,7 @@
     drop-shadow(0 0 14px rgba(255,222,120,.75));
   transition: transform .3s cubic-bezier(.2,.8,.3,1), filter .3s ease;
 }
-.anbk-brand :is(.anbk-logo-tw, .anbk-logo-sch):hover:not(#_), .anbk-guru-band .agb-logo:hover:not(#_) {
+.anbk-guru-band .agb-logo:hover:not(#_) {
   transform: translateY(-3px) scale(1.07);
   filter:
     drop-shadow(0 -1px 0 rgba(255,255,255,.95))
@@ -61,6 +55,20 @@
     drop-shadow(0 14px 11px rgba(3,12,35,.6))
     drop-shadow(0 0 22px rgba(255,222,120,.95));
 }
+
+/* cahaya menyapu logo (seperti kilau di podium leaderboard): hanya mengenai bentuk logo, bukan kotaknya */
+.logo-kilau:not(#_) { position: relative; display: block; flex: none; line-height: 0; }
+.logo-kilau:not(#_)::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 64%) 130% 0 / 260% 100% no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: lk-sapu 5.5s ease-in-out 1s infinite;
+}
+.logo-kilau.lk-tw:not(#_)::after  { -webkit-mask-image: url(icons/tutwuri.png); mask-image: url(icons/tutwuri.png); }
+.logo-kilau.lk-sch:not(#_)::after { -webkit-mask-image: url(icons/smpn2.png);   mask-image: url(icons/smpn2.png);   animation-delay: 1.45s; }
+@keyframes lk-sapu { 0%, 55% { background-position: 130% 0; } 100% { background-position: -40% 0; } }
 
 /* tulisan "Aplikasi TKA": rapi, berjarak, dengan garis emas tipis di bawahnya */
 .anbk-brand-t > span:not(#_), .anbk-guru-band .agb-teks > small:not(#_) {
@@ -75,8 +83,8 @@
   .anbk-brand-t > span:not(#_) { font-size: 10.5px; letter-spacing: .12em; }
 }
 
-/* sinar tetap tampil tetapi tidak bergerak saat siswa sedang mengerjakan soal */
-#ujian-screen .anbk-brand:not(#_)::before, #ujian-screen .anbk-brand:not(#_)::after { animation: none; }
+/* saat siswa sedang mengerjakan soal, cahaya tidak bergerak */
+#ujian-screen .logo-kilau:not(#_)::after { animation: none; }
 
 /* ============================================================================
    2) JARAK HEADER — tulisan tidak lagi tertutup/menyentuh kotak di bawahnya
@@ -315,10 +323,8 @@
   #hasil-screen #hasil-status.status-lulus:not(#_) { letter-spacing: .2em; text-indent: .2em; padding: .42rem 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .anbk-brand::before, .anbk-brand::after, .hm-orb, .hm-orb::before, .hm-orb::after, .hm-mood *, .hm-bezel,
+  .logo-kilau::after, .hm-orb, .hm-orb::before, .hm-orb::after, .hm-mood *, .hm-bezel,
   #hasil-screen .hasil-btn-beranda::after, #survei-screen #sv-btn-lanjut::after, .sv-total::after, .sv-bar-b i { animation: none !important; }
   #hasil-screen .skor-ring.hm-on #hasil-skor-progress { transition: none !important; }
 }
 
-/* layar ujian: pendar cahaya dibuat lebih pendek agar tidak menimpa bilah soal di bawah header */
-#ujian-screen .anbk-brand:not(#_)::before, #ujian-screen .anbk-brand:not(#_)::after { height: calc(var(--logo-h) * 1.2); }

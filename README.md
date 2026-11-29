@@ -1,3 +1,30 @@
+# v43z99x — Pengumuman: guru menulis, muncul di akun siswa
+
+- Menu guru baru **Pengumuman**: judul, isi, penerima (semua siswa / kelas tertentu), batas tanggal tayang (opsional), ubah, dan hapus. Semua guru dapat mengubah/menghapus semua pengumuman.
+- Akun siswa: pop-up sekali untuk pengumuman baru atau yang diubah, dan kartu di Beranda. Tidak muncul saat ujian. Siswa yang sedang diam di Beranda melihat pengumuman baru setelah berpindah menu, menekan Segarkan, atau memuat ulang.
+- File baru: `pengumuman.js`, `pengumuman.css`. Diubah: `Code.gs` (sheet baru `Pengumuman`), `index.html` (menu, tab, nomor versi, termasuk `app.js?v=97` untuk fitur blokir massal), `sw.js` (`spendaser-v2-hp118`). **Wajib Deploy ulang Code.gs (New version).**
+
+# v43z99w — Data Siswa: blokir massal siswa yang tidak pernah mengikuti ujian
+
+- Tombol baru **Blokir Tidak Ikut Ujian** di Data Siswa. Mengikuti Filter Kelas; daftar nama ditampilkan dulu untuk dikonfirmasi. Yang diblokir hanya siswa yang belum pernah **memulai** ujian apa pun (ujian semua guru). Siswa yang sudah diblokir sebelumnya tidak diubah. Alasan blokir: "Belum pernah mengikuti ujian".
+- Tombol baru **Buka Blokir Tidak Ikut**: hanya membuka blokir dengan alasan tersebut.
+- Nilai/sesi yang sudah dihapus tidak terbaca, sehingga siswanya dianggap belum pernah ikut.
+- File yang diubah: `Code.gs`, `app.js`, `index.html`, `README.md`. **Wajib Deploy ulang Code.gs (New version).**
+
+# v43z99v — Data Siswa & Status Login: tabel tidak terpotong
+
+- Tabel menyesuaikan lebar layar: dirapatkan di layar sedang, menjadi kartu di layar sempit. Di Status Login yang dirapatkan, Device ID dipotong dengan "…".
+- File yang diubah: `tombol.css`, `index.html` (`tombol.css?v=19`), `sw.js` (versi `spendaser-v2-hp117`).
+
+# v43z99t — Saran tanpa batas karakter; Leaderboard siswa disamakan dengan guru; Portal Siswa elegan & mewah di layar lebar
+
+- **Saran & Masukan**: batas 600 karakter dihapus. Kotak tulis tidak lagi membatasi panjang; penghitung kini tampil sebagai "N karakter". Minimal tetap 10 karakter. (Satu-satunya pengaman teknis: satu sel Google Sheets maksimal 50.000 karakter, jadi server memotong di 49.000 karakter agar tidak gagal simpan.) **Wajib Deploy ulang Code.gs (New version)** agar server tidak lagi menolak pesan > 600 karakter.
+- **Leaderboard (akun siswa)**: tampilan disamakan dengan Leaderboard guru — banner judul navy-emas, kartu statistik, podium emas/perak/perunggu (kapsul peringkat, lencana kelas, nilai Literasi & Numerasi), tabel dengan lencana peringkat, bar nilai, dan kategori. Data, chip pilihan (kelas/seluruh sekolah, tes) dan aturan 10 besar tidak berubah; baris & podium milik siswa sendiri diberi penanda.
+- **Halaman siswa lain** (Beranda, Simulasi Selesai, Grafik, Riwayat, Analisis, Profil) di layar > 640px: banner judul navy-emas, kartu bergaris emas, chip, tabel, dan tombol dengan bahasa desain yang sama seperti tampilan HP. Menu samping berubah menjadi kartu gading berbingkai emas dengan ikon berwarna dan penanda aktif kapsul emas.
+- **Tombol Mulai Simulasi**: diperbaiki dan dibuat mewah (zamrud berbingkai emas, ikon putar dalam medali emas). Penyebab tampilan jelek sebelumnya: aturan ikon halaman kosong (".sw-kosong i") ikut membesarkan & memudarkan ikon di dalam tombol.
+- **Foto di podium siswa**: podium Leaderboard siswa kini menampilkan foto profil / karakter pilihan juara 1–3 (sama seperti di podium guru); bila tidak ada, memakai inisial. Server (`Code.gs`, `ptHitungLeaderboard_`) mengirim foto kecil (128 px) hanya untuk 3 teratas tiap papan, sekali per siswa. **Deploy ulang Code.gs** agar foto muncul.
+- File baru: `siswa-halaman.css`. Perubahan lain: `portal-siswa.js` (hanya fungsi tampilan Leaderboard), `saran.js`, `Code.gs` (batas karakter saran), `index.html` (tag CSS/JS + nomor versi), `sw.js` (daftar cache, versi `spendaser-v2-hp116`). Tampilan HP (<= 640px), portal guru, soal, dan survei tidak diubah.
+
 # v43z99s — Saran & Masukan: siswa mengirim pesan ke pengembang, guru merekap (per kelas, filter waktu, PDF, hapus)
 
 - **Portal Siswa**: di menu profil (pojok kanan atas) ditambah **Saran & Masukan**, tepat sebelum *Pengembang Aplikasi*. Siswa memilih kategori (**Guru / Soal / Aplikasi / Lainnya**), menulis pesan (10–600 karakter), lalu kirim. Pesan dikirim bersama nama & kelas siswa (ada keterangan di jendelanya). Pembatas: jeda 20 detik antar kiriman dan maks. 10 pesan per siswa per hari.

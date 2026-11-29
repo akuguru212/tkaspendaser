@@ -489,26 +489,86 @@ const PortalSiswa = (function () {
   }
 
   // ---------------- LEADERBOARD ----------------
+  // Avatar podium: foto profil / karakter pilihan siswa (sama seperti di akun siswa); bila tak ada, inisial.
+  function avatarPodium(r, petaFoto) {
+    const ini = inisial(r.nama), polos = { html: esc(ini), cls: '', ini };
+    const FP = (typeof FotoProfil !== 'undefined') ? FotoProfil : null;
+    const m = petaFoto && r.fk ? petaFoto[r.fk] : null;
+    if (!m || !FP || typeof FP.avatarHtml !== 'function') return polos;
+    const f = String(m.f || ''), kar = f.slice(0, 4) === 'kar:';
+    try {
+      let h = FP.avatarHtml(r.nama, kar ? '' : f, 'fp-live', m.s || r.nama, kar ? f : '');
+      if (!h) return polos;
+      h = h.replace('<img ', '<img onerror="PortalSiswa.galatFoto(this)" ');
+      return { html: h, cls: ' lb-av-foto', ini };
+    } catch (e) { return polos; }
+  }
+  // Foto rusak/gagal tampil -> kembali ke inisial.
+  function galatFoto(img) {
+    try { const w = img.closest ? img.closest('.lb-pod-av') : null; if (!w) return; w.classList.remove('lb-av-foto'); w.textContent = w.getAttribute('data-ini') || '?'; } catch (e) { }
+  }
+  // Tampilan disamakan dengan Leaderboard guru (hero, statistik, podium, tabel). Data & logika peringkat tidak diubah.
   function vLeaderboard(isi) {
     const lb = PS.data.lb || { tes: [], data: {} };
     if (!lb.tes || !lb.tes.length) { isi.innerHTML = `<div class="sw-konten" style="display:grid;gap:1rem">${judulHalaman('Peringkat berdasarkan nilai Literasi dan Numerasi.')}<div class="sw-card sw-kosong"><i class="fa-solid fa-trophy"></i>Leaderboard akan muncul setelah ada siswa yang menyelesaikan tes Literasi atau Numerasi.</div></div>`; return; }
     if (PS.lbTes !== 'semua' && !lb.tes.some(t => t.key === PS.lbTes)) PS.lbTes = 'semua';
     const blok = (lb.data[PS.lbScope] || {})[PS.lbTes] || { total: 0, saya: null, top: [] };
-    const chipsTes = [['semua', 'Rata-rata Seluruh Tes']].concat(lb.tes.map(t => [t.key, t.label])).map(([k, t]) => `<button type="button" class="sw-chip${PS.lbTes === k ? ' on' : ''}" data-k="${esc(k)}" onclick="PortalSiswa.lbPilihTes(this.dataset.k)">${esc(t)}</button>`).join('');
-    const chipsScope = [['kelas', 'Kelas ' + (lb.kelas || 'Saya')], ['semua', 'Seluruh Sekolah']].map(([k, t]) => `<button type="button" class="sw-chip${PS.lbScope === k ? ' on' : ''}" onclick="PortalSiswa.lbPilihScope('${k}')">${esc(t)}</button>`).join('');
+    const chipsTes = [['semua', 'Rata-rata Seluruh Tes']].concat(lb.tes.map(t => [t.key, t.label])).map(([k, t]) => `<button type="button" class="lb-chip${PS.lbTes === k ? ' on' : ''}" data-k="${esc(k)}" onclick="PortalSiswa.lbPilihTes(this.dataset.k)">${k === 'semua' ? '<i class="fa-solid fa-chart-line"></i> ' : ''}${esc(t)}</button>`).join('');
+    const chipsScope = [['kelas', 'Kelas ' + (lb.kelas || 'Saya')], ['semua', 'Seluruh Sekolah']].map(([k, t]) => `<button type="button" class="lb-chip${PS.lbScope === k ? ' on' : ''}" onclick="PortalSiswa.lbPilihScope('${k}')">${esc(t)}</button>`).join('');
+    const labelTes = PS.lbTes === 'semua' ? 'Rata-rata Seluruh Tes' : ((lb.tes.find(t => t.key === PS.lbTes) || {}).label || '');
+    const labelScope = PS.lbScope === 'kelas' ? 'Kelas ' + (lb.kelas || 'Saya') : 'Seluruh sekolah';
     const me = blok.saya, top = blok.top;
     const persen = me && blok.total ? Math.max(1, Math.ceil(me.rank / blok.total * 100)) : null;
     const kartuSaya = me
       ? `<div class="sw-card sw-me-card"><div class="sw-rank"><div><b>#${me.rank}</b><small>Peringkat</small></div></div><div style="flex:1 1 220px"><h3>Peringkat kamu: ${me.rank} dari ${blok.total} siswa</h3><p>Nilai akhir <b>${fmt(me.akhir)}</b> (Literasi ${fmt(me.lit)}, Numerasi ${fmt(me.num)}). ${persen <= 10 ? 'Luar biasa, kamu masuk 10% teratas! 🎉' : (persen <= 50 ? `Kamu berada di ${persen}% teratas. Terus tingkatkan!` : 'Terus berlatih, peringkatmu bisa naik di tes berikutnya.')}${me.lengkap ? '' : ' <i>(Peringkat sementara: tes Literasi/Numerasi belum lengkap.)</i>'}</p></div></div>`
-      : `<div class="sw-card sw-me-card"><div class="sw-rank" style="background:#c3ccd7;box-shadow:none"><div><b>–</b><small>Peringkat</small></div></div><div style="flex:1 1 220px"><h3>Kamu belum punya peringkat di sini</h3><p>Selesaikan tes ini agar namamu masuk papan peringkat.</p></div></div>`;
-    const pod = (r, p) => r ? `<div class="sw-pod g${p}${r.saya ? ' saya' : ''}" data-p="${p}"><span class="sw-medal">${p}</span><b class="sw-pn">${esc(r.nama)}${r.saya ? ' (Kamu)' : ''}</b><small>${esc(r.kelas)}</small><strong>${fmt(r.akhir)}</strong><small>Nilai Akhir</small></div>` : '';
-    const podium = top.length ? `<div class="sw-podium">${pod(top[1], 2)}${pod(top[0], 1)}${pod(top[2], 3)}</div>` : '';
-    const rowLb = (r) => `<tr class="${r.saya ? 'sw-me' : ''}"><td class="sw-c sw-num">${r.rank}</td><td>${esc(r.nama)}${r.saya ? ' <span class="sw-st netral">Kamu</span>' : ''}${r.lengkap ? '' : ' <small style="color:#8a96a5">(belum lengkap)</small>'}</td><td class="sw-c">${esc(r.kelas)}</td><td class="sw-c sw-num">${fmt(r.lit)}</td><td class="sw-c sw-num">${fmt(r.num)}</td><td class="sw-c sw-num">${fmt(r.akhir)}</td></tr>`;
+      : `<div class="sw-card sw-me-card sw-me-kosong"><div class="sw-rank"><div><b>–</b><small>Peringkat</small></div></div><div style="flex:1 1 220px"><h3>Kamu belum punya peringkat di sini</h3><p>Selesaikan tes ini agar namamu masuk papan peringkat.</p></div></div>`;
+    const stats = `<div class="lb-stats">
+      <div class="lb-stat"><b>${blok.total}</b><span>Siswa di peringkat</span></div>
+      <div class="lb-stat"><b>${me ? '#' + me.rank : '–'}</b><span>Peringkatmu</span></div>
+      <div class="lb-stat"><b>${me ? fmt(me.akhir) : '–'}</b><span>Nilai akhirmu</span></div>
+      <div class="lb-stat"><b>${top.length ? fmt(top[0].akhir) : '–'}</b><span>Nilai akhir tertinggi</span></div></div>`;
+    // Urutan podium: juara 1 di tengah; peringkat sama (seri) diberi ukuran & warna yang sama.
+    const urutPod = (t) => {
+      if (t.length === 3 && t[0].rank < t[1].rank && t[1].rank <= t[2].rank) return [t[1], t[0], t[2]];
+      if (t.length === 2 && t[0].rank < t[1].rank) return [t[1], t[0]];
+      return t.slice();
+    };
+    const kartuPod = (r) => {
+      const p = r.rank <= 1 ? 1 : (r.rank === 2 ? 2 : 3), av = avatarPodium(r, lb.foto);
+      return `<div class="lb-pod g${p}${r.saya ? ' saya' : ''}" data-p="${p}">
+        <div class="lb-pod-medal"><i class="fa-solid ${r.rank <= 1 ? 'fa-crown' : 'fa-medal'}"></i></div>
+        <div class="lb-pod-av${av.cls}" data-ini="${esc(av.ini)}">${av.html}</div>
+        <div class="lb-pod-nama" title="${esc(r.nama)}">${esc(r.nama)}${r.saya ? ' (Kamu)' : ''}</div>
+        <div class="lb-pod-rank" aria-label="Peringkat ${r.rank}"><span class="lb-pr-label">Peringkat</span><b class="lb-pr-no">${r.rank}</b></div>
+        <span class="lb-pod-kelas">Kelas ${esc(r.kelas)}</span>
+        <div class="lb-pod-nilai">${fmt(r.akhir)}<small>Nilai Akhir</small></div>
+        <div class="lb-pod-mini"><span>Literasi<b>${fmt(r.lit)}</b></span><span>Numerasi<b>${fmt(r.num)}</b></span></div>
+      </div>`;
+    };
+    const podium = top.length ? `<div class="lb-podium">${urutPod(top.slice(0, 3)).map(kartuPod).join('')}</div>` : '';
+    const bar = (n) => {
+      if (n == null) return '';
+      const w = (typeof kategoriNilai_ === 'function') ? kategoriNilai_(n).warna : '#1d4f8c';
+      return `<span class="lb-bar"><i style="width:${Math.max(0, Math.min(100, n))}%;background:${w}"></i></span>`;
+    };
+    const sel = (n) => n == null ? '<span class="lb-kosong">–</span>' : `<span class="lb-ang">${fmt(n)}</span>${bar(n)}`;
+    const kelasRk = (n) => n <= 1 ? 'k1' : (n === 2 ? 'k2' : (n === 3 ? 'k3' : ''));
+    const rowLb = (r) => {
+      const cls = [r.rank <= 3 ? 'lb-r' + r.rank : '', r.lengkap ? '' : 'lb-belum', r.saya ? 'lb-me' : ''].filter(Boolean).join(' ');
+      const kat = r.lengkap ? (typeof badgeKategori_ === 'function' ? badgeKategori_(r.akhir) : '') : '<span class="badge warn" title="Belum mengerjakan salah satu tes (Literasi atau Numerasi)">Belum lengkap</span>';
+      return `<tr class="${cls}"><td class="lb-c"><span class="lb-rk ${kelasRk(r.rank)}">${r.rank}</span></td><td class="lb-nama">${esc(r.nama)}${r.saya ? ' <span class="lb-kamu">Kamu</span>' : ''}</td><td>${esc(r.kelas)}</td><td>${sel(r.lit)}</td><td>${sel(r.num)}</td><td><span class="lb-akhir">${fmt(r.akhir)}</span>${r.lengkap ? bar(r.akhir) : ''}</td><td>${kat}</td></tr>`;
+    };
     const tampilSaya = me && !top.some(r => r.saya);
-    const tabel = top.length ? `<div class="sw-wrapt"><table class="sw-t"><thead><tr><th class="sw-c">Peringkat</th><th>Nama Siswa</th><th class="sw-c">Kelas</th><th class="sw-c">Literasi</th><th class="sw-c">Numerasi</th><th class="sw-c">Nilai Akhir</th></tr></thead><tbody>${top.map(rowLb).join('')}${tampilSaya ? `<tr><td colspan="6" class="sw-c" style="color:#8a96a5">• • •</td></tr>${rowLb(me)}` : ''}</tbody></table></div>` : `<div class="sw-kosong"><i class="fa-solid fa-trophy"></i>Belum ada data peringkat untuk pilihan ini.</div>`;
+    const tabel = top.length
+      ? `<div class="lb-scroll"><table class="lb-table"><thead><tr><th class="lb-c">Peringkat</th><th>Nama Siswa</th><th>Kelas</th><th style="min-width:84px">Literasi</th><th style="min-width:84px">Numerasi</th><th style="min-width:88px">Nilai Akhir<small>rata-rata</small></th><th>Kategori</th></tr></thead><tbody>${top.map(rowLb).join('')}${tampilSaya ? `<tr class="lb-sela"><td colspan="7" class="lb-c">• • •</td></tr>${rowLb(me)}` : ''}</tbody></table></div>`
+      : `<div class="sw-kosong"><i class="fa-solid fa-trophy"></i>Belum ada data peringkat untuk pilihan ini.</div>`;
     isi.innerHTML = `<div class="sw-konten" style="display:grid;gap:1rem">${judulHalaman('Peringkat 10 besar berdasarkan nilai Literasi dan Numerasi.')}
-      <div class="sw-card sw-panel"><div class="sw-chips">${chipsScope}</div><div class="sw-chips" style="margin-bottom:0">${chipsTes}</div></div>
-      ${kartuSaya}<div class="sw-card sw-panel">${podium}${tabel}<p class="sw-note">Nilai akhir = rata-rata nilai Literasi dan Numerasi (nilai tertinggi bila tes dikerjakan lebih dari sekali). Yang belum mengerjakan keduanya diurutkan setelah yang sudah lengkap. Nilai siswa di luar 10 besar tidak ditampilkan.</p></div></div>`;
+      <div id="lb-siswa" class="lb-root">
+        <div class="sw-card sw-panel"><div class="lb-filter-label">Cakupan</div><div class="lb-chips">${chipsScope}</div><div class="lb-filter-label">Peringkat berdasarkan</div><div class="lb-chips" style="margin-bottom:0">${chipsTes}</div></div>
+        <div class="lb-hero"><i class="fa-solid fa-trophy lb-hero-ico"></i><p class="lb-eyebrow">Leaderboard Literasi &amp; Numerasi</p><h3>${esc(labelTes)}</h3><p class="lb-sub">${esc(labelScope)} • ${blok.total} siswa • 10 besar</p></div>
+        ${kartuSaya}${stats}${podium}
+        <div class="sw-card sw-panel">${tabel}<p class="sw-note">Nilai akhir = rata-rata nilai Literasi dan Numerasi (nilai tertinggi bila tes dikerjakan lebih dari sekali). Yang belum mengerjakan keduanya diurutkan setelah yang sudah lengkap. Nilai siswa di luar 10 besar tidak ditampilkan.</p></div>
+      </div></div>`;
   }
   const lbPilihTes = (k) => { PS.lbTes = k; vLeaderboard($('sw-isi')); };
   const lbPilihScope = (k) => { PS.lbScope = k; vLeaderboard($('sw-isi')); };
@@ -664,5 +724,5 @@ const PortalSiswa = (function () {
   function bukaSegar(v) { PS.waktu = 0; buka(v); }
   pasangPintuMasuk();
 
-  return { buka, bukaSegar, kembali, kembaliBeranda, bukaTerakhir, segarkan, mulaiSimulasi, toggleSeri, filterRiwayat, cariRiwayat, detail, lbPilihTes, lbPilihScope, toggleMenuUser, salinUsername, bukaProfil, _PS: PS };
+  return { buka, bukaSegar, kembali, kembaliBeranda, bukaTerakhir, segarkan, mulaiSimulasi, toggleSeri, filterRiwayat, cariRiwayat, detail, lbPilihTes, lbPilihScope, galatFoto, toggleMenuUser, salinUsername, bukaProfil, _PS: PS };
 })();

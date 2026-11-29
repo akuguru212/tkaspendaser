@@ -35,12 +35,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="anbk.css?v=71">
 <link rel="stylesheet" href="mobile.css?v=18">
-<link rel="stylesheet" href="tombol.css?v=18">
-<link rel="stylesheet" href="hasil-mewah.css?v=1">
+<link rel="stylesheet" href="tombol.css?v=19">
+<link rel="stylesheet" href="hasil-mewah.css?v=3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap">
 <link rel="stylesheet" href="popup-blokir.css?v=1">
 <link rel="stylesheet" href="siswa-mewah.css?v=1">
 <link rel="stylesheet" href="saran.css?v=1">
+<link rel="stylesheet" href="siswa-halaman.css?v=1">
+<link rel="stylesheet" href="pengumuman.css?v=1">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -62,7 +64,7 @@
 
 <!-- ======================= LOGIN ======================= -->
 <div id="login-screen" class="anbk-page anbk-login">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div></div></header>
   <main class="anbk-center">
     <form id="form-login" class="anbk-card anbk-card-login" onsubmit="Auth.login(event)" autocomplete="on">
       <h1 id="login-judul">Selamat Datang</h1>
@@ -173,6 +175,7 @@
       <button class="nav-tab" data-tab="tab-pemantauan" onclick="UI.gantiTabGuru('tab-pemantauan')"><i class="fa-solid fa-eye nav-ico"></i><span>Pemantauan Ujian</span></button>
       <button class="nav-tab" data-tab="tab-siswa" onclick="UI.gantiTabGuru('tab-siswa')"><i class="fa-solid fa-users nav-ico"></i><span>Data Siswa</span></button>
       <button class="nav-tab" data-tab="tab-login" onclick="UI.gantiTabGuru('tab-login')"><i class="fa-solid fa-lock nav-ico"></i><span>Status Login</span></button>
+      <button class="nav-tab" data-tab="tab-pengumuman" onclick="UI.gantiTabGuru('tab-pengumuman')"><i class="fa-solid fa-bullhorn nav-ico"></i><span>Pengumuman</span></button>
       <button class="nav-tab" data-tab="tab-saran" onclick="UI.gantiTabGuru('tab-saran')"><i class="fa-solid fa-comment-dots nav-ico"></i><span>Saran &amp; Masukan</span></button>
       <button class="nav-tab" data-tab="tab-pengaturan" onclick="UI.gantiTabGuru('tab-pengaturan')"><i class="fa-solid fa-gear nav-ico"></i><span>Pengaturan</span></button>
     </nav>
@@ -185,7 +188,7 @@
 
   <main class="main">
     <div class="anbk-guru-band" aria-hidden="true">
-      <img class="agb-logo" src="icons/tutwuri.png" alt=""><img class="agb-logo" src="icons/smpn2.png" alt="">
+      <span class="logo-kilau lk-tw"><img class="agb-logo" src="icons/tutwuri.png" alt=""></span><span class="logo-kilau lk-sch"><img class="agb-logo" src="icons/smpn2.png" alt=""></span>
       <span class="agb-teks"><b>PUSMENDIK</b><small>APLIKASI TKA &middot; <span class="app-brand-nama">ANBK SMP Negeri 2 Seririt</span></small></span>
       <span class="agb-user"><span id="guru-band-nama">Portal Guru</span><i class="agb-ico fa-solid fa-user"></i></span>
     </div>
@@ -484,6 +487,35 @@
       <div id="ri-stats" class="ri-stats"></div>
       <div id="ri-kelas"></div>
       <div class="panel"><div id="ri-tabel">Memuat Rekap Keikutsertaan... Jika tidak muncul, pastikan berkas <code>rekap-ikut.js</code> ikut diunggah ke repositori.</div></div>
+    </section>
+
+    <!-- ---------- TAB: PENGUMUMAN ---------- -->
+    <section id="tab-pengumuman" class="hidden">
+      <header class="menu-hero">
+        <div class="menu-hero-teks">
+        <h2>Pengumuman</h2>
+        <p class="subtitle">Tulis pengumuman untuk <strong>semua siswa</strong> atau <strong>kelas tertentu</strong>. Pengumuman muncul sebagai pop-up dan kartu di Beranda akun siswa.</p>
+        </div>
+        <span class="menu-hero-medali" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></span>
+      </header>
+      <div class="panel pm-form">
+        <h3 id="pm-judul-form">Tulis Pengumuman</h3>
+        <label class="pm-label">Judul<input type="text" id="pm-judul" maxlength="120" placeholder="mis. Jadwal Simulasi TKA"></label>
+        <label class="pm-label">Isi pengumuman<textarea id="pm-isi" rows="6" maxlength="5000" placeholder="Tulis pengumuman di sini..."></textarea></label>
+        <div class="pm-dua">
+          <label class="pm-label">Penerima<select id="pm-penerima"><option value="semua">Semua siswa</option><option value="kelas">Kelas tertentu</option></select></label>
+          <label class="pm-label">Tayang sampai tanggal (opsional)<input type="date" id="pm-sampai"></label>
+        </div>
+        <div id="pm-daftar-kelas" class="hidden"></div>
+        <div class="pm-tombol">
+          <button type="button" class="secondary small hidden" id="pm-batal"><span>Batal Ubah</span></button>
+          <button type="button" class="accent small" id="pm-kirim"><i class="fa-solid fa-paper-plane"></i> <span>Kirim Pengumuman</span></button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="pm-kepala"><h3>Daftar Pengumuman</h3><button type="button" class="secondary small" id="pm-segarkan"><i class="fa-solid fa-rotate"></i> Segarkan</button></div>
+        <div id="pm-daftar">Memuat...</div>
+      </div>
     </section>
 
     <!-- ---------- TAB: SARAN & MASUKAN (pesan siswa untuk guru / soal / aplikasi) ---------- -->
@@ -922,6 +954,8 @@
             <button class="accent small" onclick="Anbk.bukaKartuLogin()" title="Cetak Kartu Login peserta (logo, QR, NISN, TTL, username, password) sesuai Filter Kelas"><i class="fa-solid fa-id-card"></i> Cetak Kartu Login</button>
             <button class="secondary small" onclick="Guru.unduhAkunSiswa()" title="Unduh username & password siswa (.xlsx), satu sheet per kelas. Ikuti Filter Kelas: pilih satu kelas untuk mengunduh kelas itu saja."><i class="fa-solid fa-file-excel"></i> Unduh Akun (.xlsx)</button>
             <button class="secondary small" onclick="Guru.resetDeviceKelas('filter-kelas-siswa')" title="Lepas kunci perangkat semua siswa di kelas yang sedang dipilih pada Filter Kelas"><i class="fa-solid fa-unlock-keyhole"></i> Lepas Semua Perangkat</button>
+            <button class="danger small" id="btn-blokir-tidak-ikut" onclick="Guru.blokirTidakIkut()" title="Blokir semua siswa yang tidak pernah mengikuti ujian. Mengikuti Filter Kelas."><i class="fa-solid fa-user-lock"></i> Blokir Tidak Ikut Ujian</button>
+            <button class="secondary small" id="btn-buka-blokir-tidak-ikut" onclick="Guru.bukaBlokirTidakIkut()" title="Buka blokir yang dibuat tombol Blokir Tidak Ikut Ujian. Mengikuti Filter Kelas."><i class="fa-solid fa-lock-open"></i> Buka Blokir Tidak Ikut</button>
             <button class="danger small" onclick="Guru.hapusKelas()" title="Hapus semua siswa di kelas yang sedang dipilih pada Filter Kelas"><i class="fa-solid fa-trash-can"></i> Hapus Kelas Ini</button>
           </div>
         </div>
@@ -1663,7 +1697,7 @@
 
 <!-- ======================= KONFIRMASI DATA PESERTA (setelah login) ======================= -->
 <div id="siswa-portal" class="anbk-page hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" data-aksi="kembali" onclick="Anbk.kembaliKeKonfirmasiData()"><i class="fa-solid fa-key"></i> Ganti Token</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" data-aksi="kembali" onclick="Anbk.kembaliKeKonfirmasiData()"><i class="fa-solid fa-key"></i> Ganti Token</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
   <main class="anbk-wrap anbk-konf">
     <section class="anbk-card anbk-card-token">
       <div class="anbk-token-row">Token : <b id="kd-token-tampil">------</b> <button type="button" class="anbk-btn anbk-btn-green anbk-btn-xs" id="kd-salin" onclick="Anbk.salinTokenAktif(this)" aria-label="Salin token" title="Salin token"><i class="fa-regular fa-copy"></i> <span>Salin</span></button> <button type="button" class="anbk-btn anbk-btn-primary anbk-btn-xs" id="kd-refresh" onclick="Anbk.segarkanToken(true)">Refresh</button></div>
@@ -1699,7 +1733,7 @@
 
 <!-- ======================= PORTAL SISWA: DASHBOARD & MENU ======================= -->
 <div id="sw-screen" class="anbk-page am-scope hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" onclick="PortalSiswa.mulaiSimulasi()"><i class="fa-solid fa-play"></i> Mulai Simulasi</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" onclick="PortalSiswa.mulaiSimulasi()"><i class="fa-solid fa-play"></i> Mulai Simulasi</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
   <div class="sw-wrap">
     <aside class="sw-card sw-side" id="sw-side" aria-label="Menu siswa"></aside>
     <main class="sw-main" id="sw-isi" aria-live="polite"></main>
@@ -1709,7 +1743,7 @@
 
 <!-- ======================= KONFIRMASI TES (setelah token benar) ======================= -->
 <div id="tes-konfirmasi-screen" class="anbk-page hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" data-aksi="kembali" onclick="Anbk.kembaliKeKonfirmasiData()"><i class="fa-solid fa-key"></i> Ganti Token</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" data-aksi="kembali" onclick="Anbk.kembaliKeKonfirmasiData()"><i class="fa-solid fa-key"></i> Ganti Token</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
   <main class="anbk-center">
     <section class="anbk-card anbk-card-tes">
       <h2>Konfirmasi Tes</h2>
@@ -1728,7 +1762,7 @@
 
 <!-- ======================= LAYAR UJIAN ======================= -->
 <div id="ujian-screen" class="anbk-page hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <main class="anbk-wrap anbk-wrap-ujian">
     <section class="anbk-card anbk-card-ujian">
       <div class="anbk-u-top">
@@ -1801,7 +1835,7 @@
 
 <!-- ======================= KONFIRMASI SELESAI TES ======================= -->
 <div id="modal-kumpul" class="anbk-page anbk-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="kumpul-judul">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <main class="anbk-center">
     <section class="anbk-card anbk-card-selesai">
       <h2 id="kumpul-judul">Konfirmasi Tes</h2>
@@ -1830,7 +1864,7 @@
 
 <!-- ======================= SURVEI KARAKTER / SULINGJAR (setelah tes) ======================= -->
 <div id="survei-screen" class="anbk-page hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <main class="anbk-wrap anbk-wrap-ujian">
     <section class="anbk-card anbk-card-ujian">
       <div class="anbk-u-top">
@@ -1855,7 +1889,7 @@
 
 <!-- ======================= UNGGAH BUKTI ORAK-ORIK (setelah nilai terkirim, sebelum nilai tampil) ======================= -->
 <div id="bukti-screen" class="anbk-page anbk-legacy hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <div class="bukti-card">
     <div class="bukti-terkirim"><i class="fa-solid fa-circle-check"></i><div><b>Jawaban Anda sudah terkirim</b><span id="bukti-terkirim-sub">Nilai Anda sudah tersimpan aman di server.</span></div></div>
     <p class="hasil-eyebrow">Langkah Terakhir</p>
@@ -1880,7 +1914,7 @@
 
 <!-- ======================= HASIL UJIAN ======================= -->
 <div id="hasil-screen" class="anbk-page anbk-legacy hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <div class="hasil-card" id="hasil-card">
     <div class="hasil-icon-wrap" id="hasil-icon-wrap">
       <i class="fa-solid fa-check" id="hasil-icon"></i>
@@ -1906,7 +1940,7 @@
 
 <!-- ======================= DETAIL JAWABAN (siswa) ======================= -->
 <div id="detail-screen" class="anbk-page anbk-legacy hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><span class="logo-kilau lk-tw"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"></span><span class="logo-kilau lk-sch"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"></span><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <div class="detail-wrap">
     <div class="detail-top">
       <button type="button" class="secondary" onclick="ExamEngine.tutupDetailJawaban()"><i class="fa-solid fa-arrow-left"></i> Kembali ke Hasil</button>
@@ -1944,7 +1978,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=96"></script>
+<script src="app.js?v=97"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=34"></script>
@@ -1957,14 +1991,15 @@
 <script src="rekap-ikut.js?v=1"></script>
 <script src="laporan-pdf.js?v=3"></script>
 <script src="token-siswa.js?v=1"></script>
-<script src="portal-siswa.js?v=10"></script>
+<script src="portal-siswa.js?v=12"></script>
 <script src="tombol-kembali.js?v=6"></script>
 <script src="foto-profil.js?v=3"></script>
 <script src="tombol.js?v=5"></script>
 <script src="hasil-mewah.js?v=1"></script>
 <script src="popup-blokir.js?v=1"></script>
 <script src="siswa-mewah.js?v=1"></script>
-<script src="saran.js?v=1"></script>
+<script src="saran.js?v=2"></script>
+<script src="pengumuman.js?v=1"></script>
 <script src="pwa.js?v=1"></script>
 </body>
 </html>
