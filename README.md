@@ -1,4 +1,18 @@
+# v43z106 — "Pilih ujian terlebih dahulu" elegan di semua menu
+
+- Tulisan polos **"Pilih ujian terlebih dahulu."** yang menempel ke garis bingkai kini menjadi **kartu petunjuk mewah** (medali navy-emas berikon daftar, judul, keterangan, hiasan garis emas, bingkai putus-putus emas dengan ruang napas). Berlaku di semua menu yang memakainya: Rekap Nilai, Hasil Survei, Hasil Tes, Analisis Soal, Log Pelanggaran, dan Pemantauan Ujian.
+- Kartu hilang otomatis begitu ujian dipilih dan data dimuat. Hanya tampilan; data dan fungsi tidak berubah.
+- Berkas yang diubah: `memuat-mewah.js`, `memuat-mewah.css` (v2), `index.html` (nomor versi), `sw.js` (`spendaser-v2-hp133`). `Code.gs` tidak berubah.
+
+# v43z105 — Penanda "Memuat" mewah saat pindah menu (Portal Guru)
+
+- Tulisan kecil "Memuat ..." pada kotak data tiap menu Portal Guru (Dashboard, Bank Soal, Kelola Ujian, Rekap, Leaderboard, Analisis Materi, Perkembangan, Data Siswa, Status Login, Saran, Pengumuman, dst.) diganti **penanda mewah**: medali navy-emas dengan cincin emas berputar, judul (mis. "Memuat Leaderboard"), "Mohon tunggu sebentar" dengan titik berdenyut, dan garis kilau. Di dalam jendela (modal) tampil lebih ringkas.
+- Penanda hilang otomatis begitu aplikasi mengisi kotaknya; data, urutan, dan fungsi tidak berubah. Catatan teknis lama ("pastikan berkas ... ikut diunggah") tetap ada dan baru muncul bila memuat lebih dari 9 detik. Mati otomatis bila perangkat memakai "kurangi gerakan".
+- File baru: `memuat-mewah.js`, `memuat-mewah.css`. Diubah: `index.html` (tag CSS/JS), `sw.js` (`spendaser-v2-hp132`). `Code.gs` tidak berubah, tidak perlu Deploy ulang.
+
 # v43z103 — Modal Buat/Ubah Ujian elegan & mewah
+
+- **Perbaikan lanjutan:** keterangan kecil pada pilihan centang ("cocok untuk latihan...") kini berada dalam **ikon info** di ujung kartu; teks muncul saat disorot kursor, diketuk, atau difokus (mengeklik ikon tidak mengubah centang). Modal kini bergulir sendiri dengan judul dan tombol Batal/Simpan **menempel solid** di atas/bawah, sehingga tidak ada lagi teks yang terlihat di bawah tombol Simpan.
 
 - Modal **Buat Ujian / Ubah Ujian** (Portal Guru > Kelola Ujian): judul navy-emas berikon, isian dikelompokkan dalam bagian berlabel (**Informasi Ujian, Pilih Soal, Waktu & Penilaian, Jadwal Token, Pengerjaan & Remedial, Hasil untuk Siswa, Keamanan & Token, Bukti Orak-Orik & Survei, Pesan Nilai**), kolom isian berbingkai lembut dengan fokus emas, pilihan centang berbentuk kartu, daftar soal lebih rapi, dan tombol **Batal / Simpan Ujian** menempel di bawah (Simpan berwarna emas).
 - Paragraf penjelasan panjang di bawah Kategori dipindah ke **panduan lipat** "Cara kerja pilihan soal" (isi tidak berubah).

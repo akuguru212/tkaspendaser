@@ -2,15 +2,16 @@
    MODAL "BUAT / UBAH UJIAN" (Portal Guru) — elegan & mewah (navy + emas)
    Hanya tampilan modal #modal-ujian. Semua ID, tombol, dan fungsi tidak berubah.
    ============================================================================ */
+#modal-ujian.modal-backdrop { overflow: hidden; align-items: center; padding: 1.5rem 1rem; }
 #modal-ujian .modal {
-  max-width: 900px; padding: 0 0 1.2rem; border-radius: 22px; background: #fffdf8;
+  max-width: 900px; max-height: calc(100vh - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c9a24a #f1f4f9; padding: 0; border-radius: 22px; background: #fffdf8;
   border: 1.5px solid #d9b45a; box-shadow: 0 30px 70px -20px rgba(10, 24, 52, .55), 0 0 0 5px rgba(217, 180, 90, .16);
 }
 #modal-ujian .modal > * { margin-left: 1.6rem; margin-right: 1.6rem; }
 
 /* judul */
 #modal-ujian .modal > h3 {
-  position: relative; margin: 0 0 1.2rem; padding: 1.25rem 1.6rem 1.15rem; font-size: 1.3rem; letter-spacing: .02em; color: #fff7de;
+  position: sticky; top: 0; z-index: 4; margin: 0 0 1.2rem; padding: 1.25rem 1.6rem 1.15rem; font-size: 1.3rem; letter-spacing: .02em; color: #fff7de;
   background: linear-gradient(135deg, #0f2a52 0%, #1d4577 60%, #12335f 100%); border-bottom: 3px solid #c9a24a; border-radius: 20px 20px 0 0;
 }
 #modal-ujian .modal > h3::before { content: "\f044"; font-family: "Font Awesome 6 Free"; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-right: .7rem; vertical-align: middle; border-radius: 50%; font-size: 1rem; color: #0f2a52; background: linear-gradient(145deg, #f7e3a1, #d4a933 55%, #f1d27a); box-shadow: 0 2px 6px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .7); }
@@ -54,7 +55,6 @@
 #modal-ujian .field > label:has(> input[type=checkbox]):hover { border-color: #d9b45a; background: #fffaf0; }
 #modal-ujian .field > label:has(> input[type=checkbox]:checked) { border-color: #c9a24a; background: linear-gradient(135deg, #fffaf0, #fbf3dc); }
 #modal-ujian .field > label input[type=checkbox] { flex: 0 0 auto; margin-top: .15rem; }
-#modal-ujian .field > label .subtitle { display: block !important; margin-top: .15rem; font-size: .76rem; font-weight: 400; color: #6b7686; }
 #modal-ujian .ujm-baris-cek > .field { margin-bottom: .6rem; }
 
 /* kotak survei & pesan nilai */
@@ -68,8 +68,8 @@
 #modal-ujian button.secondary.small { border: 1.5px solid #d9b45a; border-radius: 999px; background: #fffaf0; color: #0f2a52; font-weight: 700; }
 #modal-ujian button.secondary.small:hover { background: #f7e9bd; }
 #modal-ujian .modal-close-row {
-  position: sticky; bottom: 0; z-index: 3; margin-top: 1.4rem; margin-bottom: -1.2rem; padding: .9rem 1.6rem; margin-left: 0; margin-right: 0;
-  background: linear-gradient(180deg, rgba(255, 253, 248, .86), #fffdf8 40%); border-top: 1px solid #e8d9ad; backdrop-filter: blur(4px); border-radius: 0 0 20px 20px;
+  position: sticky; bottom: 0; z-index: 4; margin: 1.4rem 0 0; padding: .9rem 1.6rem; background: #fffdf8; border-top: 1px solid #e8d9ad;
+  box-shadow: 0 -10px 18px -12px rgba(15, 42, 82, .35); border-radius: 0 0 20px 20px;
 }
 #modal-ujian .modal-close-row > button { min-width: 130px; border-radius: 999px; font-weight: 800; }
 #modal-ujian .modal-close-row > button.accent { color: #3d2a00; border: 1.5px solid #b8902e; background: linear-gradient(135deg, #f7e3a1, #d9b24a 55%, #f1d27a); box-shadow: 0 8px 16px -8px rgba(160, 120, 20, .8), inset 0 1px 0 rgba(255, 255, 255, .7); }
@@ -79,5 +79,20 @@
   #modal-ujian .modal > * { margin-left: 1rem; margin-right: 1rem; }
   #modal-ujian .modal > h3 { margin-left: 0; margin-right: 0; padding: 1rem; font-size: 1.1rem; }
   #modal-ujian .modal-close-row { padding: .8rem 1rem; }
+  #modal-ujian.modal-backdrop { padding: .6rem; }
+  #modal-ujian .modal { max-height: calc(100vh - 1.2rem); }
   #modal-ujian .modal-close-row > button { flex: 1; min-width: 0; }
 }
+
+/* ikon info (keterangan kecil di ujung kartu) */
+#modal-ujian .field > label:has(> .ujm-info) { position: relative; }
+.ujm-info { position: relative; flex: 0 0 auto; margin-left: auto; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; cursor: help; font-size: .95rem; color: #b8902e; background: #fbf4df; border: 1px solid #e5cf93; transition: background .15s, color .15s, transform .15s; }
+.ujm-info:hover, .ujm-info:focus, .ujm-info:focus-within { outline: none; color: #fff7de; background: linear-gradient(145deg, #1d4577, #0f2a52); border-color: #c9a24a; transform: scale(1.06); }
+.ujm-info-tip {
+  position: absolute; right: -4px; top: calc(100% + 10px); z-index: 30; width: min(320px, 78vw); padding: .7rem .9rem; border-radius: 12px; text-align: left; white-space: normal;
+  font-size: .78rem; font-weight: 500; line-height: 1.5; letter-spacing: 0; color: #f3f6fb; background: linear-gradient(135deg, #0f2a52, #1d4577); border: 1px solid #c9a24a;
+  box-shadow: 0 16px 30px -12px rgba(10, 24, 52, .65); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none;
+}
+.ujm-info-tip::before { content: ""; position: absolute; right: 12px; top: -6px; width: 10px; height: 10px; transform: rotate(45deg); background: #0f2a52; border-left: 1px solid #c9a24a; border-top: 1px solid #c9a24a; }
+.ujm-info:hover .ujm-info-tip, .ujm-info:focus .ujm-info-tip, .ujm-info:focus-within .ujm-info-tip { opacity: 1; visibility: visible; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ujm-info, .ujm-info-tip { transition: none; } }

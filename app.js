@@ -4522,6 +4522,7 @@ const UI = {
     // Ujian yang sedang diubah selalu punya minimal 1 soal_ids tersimpan.
     await Guru.muatPilihanSoalUntukUjian(ujian ? String(ujian.soal_ids || '').split(',').filter(Boolean) : null);
     document.getElementById('modal-ujian').classList.remove('hidden');
+    { const mm = document.querySelector('#modal-ujian .modal'); if (mm) mm.scrollTop = 0; } // modal bergulir sendiri: mulai dari atas
   },
 
   bukaModalSiswa(siswa) {
