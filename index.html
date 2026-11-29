@@ -36,13 +36,13 @@
 <link rel="stylesheet" href="anbk.css?v=71">
 <link rel="stylesheet" href="mobile.css?v=18">
 <link rel="stylesheet" href="tombol.css?v=19">
-<link rel="stylesheet" href="hasil-mewah.css?v=3">
+<link rel="stylesheet" href="hasil-mewah.css?v=4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap">
 <link rel="stylesheet" href="popup-blokir.css?v=1">
-<link rel="stylesheet" href="siswa-mewah.css?v=1">
-<link rel="stylesheet" href="saran.css?v=1">
+<link rel="stylesheet" href="siswa-mewah.css?v=3">
+<link rel="stylesheet" href="saran.css?v=2">
 <link rel="stylesheet" href="siswa-halaman.css?v=1">
-<link rel="stylesheet" href="pengumuman.css?v=1">
+<link rel="stylesheet" href="pengumuman.css?v=4">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -494,7 +494,7 @@
       <header class="menu-hero">
         <div class="menu-hero-teks">
         <h2>Pengumuman</h2>
-        <p class="subtitle">Tulis pengumuman untuk <strong>semua siswa</strong> atau <strong>kelas tertentu</strong>. Pengumuman muncul sebagai pop-up dan kartu di Beranda akun siswa.</p>
+        <p class="subtitle">Tulis pengumuman untuk <strong>semua siswa</strong> atau <strong>kelas tertentu</strong>. Pengumuman muncul sebagai pop-up dan kartu di Beranda akun siswa. Bisa <strong>dijadwalkan</strong> dan <strong>dinonaktifkan</strong> kapan saja.</p>
         </div>
         <span class="menu-hero-medali" aria-hidden="true"><i class="fa-solid fa-bullhorn"></i></span>
       </header>
@@ -504,16 +504,43 @@
         <label class="pm-label">Isi pengumuman<textarea id="pm-isi" rows="6" maxlength="5000" placeholder="Tulis pengumuman di sini..."></textarea></label>
         <div class="pm-dua">
           <label class="pm-label">Penerima<select id="pm-penerima"><option value="semua">Semua siswa</option><option value="kelas">Kelas tertentu</option></select></label>
-          <label class="pm-label">Tayang sampai tanggal (opsional)<input type="date" id="pm-sampai"></label>
+          <div class="pm-label pm-grup">Tayang sampai tanggal (opsional)
+            <div class="pm-tgl" id="pm-tgl">
+              <input type="hidden" id="pm-sampai">
+              <button type="button" class="pm-tgl-btn" id="pm-tgl-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="pm-kal"><i class="fa-regular fa-calendar-days pm-tgl-ico" aria-hidden="true"></i><span id="pm-tgl-teks" class="kosong">Pilih tanggal</span><i class="fa-solid fa-chevron-down pm-tgl-panah" aria-hidden="true"></i></button>
+              <button type="button" class="pm-tgl-x hidden" id="pm-tgl-x" aria-label="Hapus tanggal"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              <div class="pm-kal hidden" id="pm-kal" role="dialog" aria-label="Pilih tanggal"></div>
+            </div>
+          </div>
         </div>
         <div id="pm-daftar-kelas" class="hidden"></div>
+        <div class="pm-dua">
+          <div class="pm-label pm-grup">Jadwalkan mulai tayang (opsional)
+            <div class="pm-tgl" id="pm-mulai-tgl">
+              <input type="hidden" id="pm-mulai">
+              <button type="button" class="pm-tgl-btn" id="pm-mulai-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="pm-mulai-kal"><i class="fa-regular fa-clock pm-tgl-ico" aria-hidden="true"></i><span id="pm-mulai-teks" class="kosong">Langsung tayang</span><i class="fa-solid fa-chevron-down pm-tgl-panah" aria-hidden="true"></i></button>
+              <button type="button" class="pm-tgl-x hidden" id="pm-mulai-x" aria-label="Hapus jadwal"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              <div class="pm-kal hidden" id="pm-mulai-kal" role="dialog" aria-label="Pilih tanggal mulai tayang"></div>
+            </div>
+          </div>
+          <label class="pm-label">Jam mulai tayang<input type="time" id="pm-jam" disabled></label>
+        </div>
+        <p class="pm-ringkas" id="pm-ringkas" aria-live="polite"></p>
         <div class="pm-tombol">
           <button type="button" class="secondary small hidden" id="pm-batal"><span>Batal Ubah</span></button>
+          <button type="button" class="secondary small" id="pm-pratinjau"><i class="fa-regular fa-eye"></i> <span>Pratinjau</span></button>
+          <button type="button" class="secondary small" id="pm-draf" title="Simpan dulu tanpa ditayangkan ke siswa. Aktifkan nanti dari daftar di bawah."><i class="fa-regular fa-floppy-disk"></i> <span>Simpan Nonaktif</span></button>
           <button type="button" class="accent small" id="pm-kirim"><i class="fa-solid fa-paper-plane"></i> <span>Kirim Pengumuman</span></button>
         </div>
       </div>
       <div class="panel">
-        <div class="pm-kepala"><h3>Daftar Pengumuman</h3><button type="button" class="secondary small" id="pm-segarkan"><i class="fa-solid fa-rotate"></i> Segarkan</button></div>
+        <div class="pm-kepala"><h3>Daftar Pengumuman</h3>
+          <span class="pm-kepala-aksi">
+            <button type="button" class="danger small hidden" id="pm-bersih"><i class="fa-solid fa-broom"></i> <span>Hapus yang Berakhir</span></button>
+            <button type="button" class="secondary small" id="pm-segarkan"><i class="fa-solid fa-rotate"></i> Segarkan</button>
+          </span>
+        </div>
+        <div class="pm-filter hidden" id="pm-filter" role="group" aria-label="Saring pengumuman menurut status"></div>
         <div id="pm-daftar">Memuat...</div>
       </div>
     </section>
@@ -1991,15 +2018,15 @@
 <script src="rekap-ikut.js?v=1"></script>
 <script src="laporan-pdf.js?v=3"></script>
 <script src="token-siswa.js?v=1"></script>
-<script src="portal-siswa.js?v=12"></script>
+<script src="portal-siswa.js?v=13"></script>
 <script src="tombol-kembali.js?v=6"></script>
 <script src="foto-profil.js?v=3"></script>
 <script src="tombol.js?v=5"></script>
 <script src="hasil-mewah.js?v=1"></script>
 <script src="popup-blokir.js?v=1"></script>
-<script src="siswa-mewah.js?v=1"></script>
-<script src="saran.js?v=2"></script>
-<script src="pengumuman.js?v=1"></script>
+<script src="siswa-mewah.js?v=2"></script>
+<script src="saran.js?v=3"></script>
+<script src="pengumuman.js?v=4"></script>
 <script src="pwa.js?v=1"></script>
 </body>
 </html>

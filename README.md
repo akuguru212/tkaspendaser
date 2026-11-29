@@ -1,3 +1,10 @@
+# v43z101 — Sapuan cahaya header, kartu Pengembang Aplikasi mewah, emoji sapaan bergerak
+
+- **Sapuan cahaya berurutan** (logo Tut Wuri → logo Spendaser → tulisan PUSMENDIK & APLIKASI TKA), siklus 5,5 detik. Hanya di halaman login, Dashboard Siswa, dan header Portal Guru; halaman lain tidak berubah. Tulisan aslinya tidak diubah (cahaya berupa lapisan di atas huruf). Mati otomatis bila perangkat memakai "kurangi gerakan".
+- **Kartu Pengembang Aplikasi** (portal siswa): nama + gelar kini 1 baris (huruf mengecil otomatis di layar sempit); tampilan lebih mewah dan elegan (bingkai emas ganda, medali ikon, nama emas berkilau, tombol Tutup emas). Isi teks tidak berubah.
+- **Dashboard Siswa**: emoji pada "Halo, <nama>!" berganti-ganti (👋 😊 😄 🤗 😁) dan masing-masing bergerak (melambai, melompat, memeluk). Berhenti saat siswa pindah menu; diam di 👋 bila "kurangi gerakan" aktif. Emoji juga tidak lagi ikut warna gradasi tulisan.
+- File yang diubah: `hasil-mewah.css`, `siswa-mewah.css`, `siswa-mewah.js`, `portal-siswa.js`, `index.html` (`hasil-mewah.css?v=4`, `siswa-mewah.css?v=3`, `siswa-mewah.js?v=2`, `portal-siswa.js?v=13`), `sw.js` (`spendaser-v2-hp126`), `README.md`. `Code.gs` tidak berubah, jadi tidak perlu Deploy ulang.
+
 # v43z99x — Pengumuman: guru menulis, muncul di akun siswa
 
 - Menu guru baru **Pengumuman**: judul, isi, penerima (semua siswa / kelas tertentu), batas tanggal tayang (opsional), ubah, dan hapus. Semua guru dapat mengubah/menghapus semua pengumuman.

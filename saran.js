@@ -123,8 +123,8 @@ const Saran = (function () {
       return `<button type="button" class="sr-tile" data-k="${k}" style="--kw:${c.warna}" aria-pressed="false"><i class="fa-solid ${c.ikon}" aria-hidden="true"></i><span>${c.label}</span></button>`;
     }).join('');
     return `
-      <div class="sr-label">Tentang apa saranmu?</div>
-      <div class="sr-tiles" role="group" aria-label="Kategori saran">${tiles}</div>
+      <div class="sr-label sr-label-kat">Tentang apa saranmu?<span class="sr-wajib" aria-hidden="true">*</span><span class="sr-wajib-t">wajib dipilih</span></div>
+      <div class="sr-tiles perlu" role="group" aria-label="Kategori saran">${tiles}</div>
       <div class="sr-label">Tulis pesanmu</div>
       <div class="sr-ta-wrap">
         <textarea class="sr-ta" rows="5" placeholder="Pilih kategori di atas, lalu tulis saran atau masukanmu di sini..." aria-label="Isi saran dan masukan"></textarea>
@@ -166,17 +166,23 @@ const Saran = (function () {
     const perbarui = () => {
       const n = ta.value.trim().length;
       cnt.textContent = ta.value.length;
-      btn.disabled = !(pilihan && n >= MIN) || sedangKirim;
+      // tombol tetap bisa diklik; bila belum lengkap, klik akan menjelaskan apa yang kurang (lihat kirim())
+      btn.disabled = sedangKirim;
+      btn.classList.toggle('belum', !(pilihan && n >= MIN));
       hint.textContent = !pilihan ? 'Pilih kategori terlebih dulu.' : (n < MIN ? 'Minimal ' + MIN + ' karakter (kurang ' + (MIN - n) + ').' : 'Siap dikirim.');
       hint.classList.toggle('siap', !!pilihan && n >= MIN);
     };
     modal.querySelectorAll('.sr-tile').forEach((t) => t.addEventListener('click', () => {
       pilihan = t.dataset.k;
       modal.querySelectorAll('.sr-tile').forEach((x) => { const on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      modal.querySelector('.sr-tiles').classList.remove('perlu', 'salah', 'getar');
+      modal.querySelector('.sr-label-kat').classList.remove('salah');
+      galat.classList.add('hidden');
       ta.placeholder = kat(pilihan).hint; ta.focus(); perbarui();
     }));
     ta.addEventListener('input', () => { galat.classList.add('hidden'); perbarui(); });
     modal.querySelector('.sr-batal').addEventListener('click', () => tutupModal(false));
+    modal.querySelector('.sr-tiles').addEventListener('animationend', (e) => { if (e.animationName === 'sr-getar') e.currentTarget.classList.remove('getar'); });
     btn.addEventListener('click', kirim);
     perbarui();
     setTimeout(() => { const t = modal && modal.querySelector('.sr-tile'); if (t) t.focus(); }, 80);
@@ -186,7 +192,21 @@ const Saran = (function () {
     if (!modal || sedangKirim) return;
     const ta = modal.querySelector('.sr-ta'), btn = modal.querySelector('.sr-kirim'), galat = modal.querySelector('.sr-galat');
     const pesan = ta.value.trim();
-    if (!pilihan || pesan.length < MIN) return;
+    if (!pilihan) {
+      // kategori belum dipilih: kartu bergetar + pesan jelas, kartu digulir ke tengah layar
+      const tiles = modal.querySelector('.sr-tiles');
+      tiles.classList.add('salah'); modal.querySelector('.sr-label-kat').classList.add('salah');
+      tiles.classList.remove('getar'); void tiles.offsetWidth; tiles.classList.add('getar');
+      galat.textContent = 'Pilih dulu tentang apa saranmu: Guru, Soal, Aplikasi, atau Lainnya.';
+      galat.classList.remove('hidden');
+      try { tiles.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      return;
+    }
+    if (pesan.length < MIN) {
+      galat.textContent = 'Pesanmu masih kurang ' + (MIN - pesan.length) + ' karakter (minimal ' + MIN + ' karakter).';
+      galat.classList.remove('hidden'); ta.focus();
+      return;
+    }
     const u = (typeof state !== 'undefined' && state.user) || {};
     sedangKirim = true; btn.disabled = true; btn.classList.add('memuat');
     btn.querySelector('span').textContent = 'Mengirim...';

@@ -328,3 +328,50 @@
   #hasil-screen .skor-ring.hm-on #hasil-skor-progress { transition: none !important; }
 }
 
+
+/* ============================================================================
+   3) SAPUAN CAHAYA BERURUTAN — logo Tut Wuri -> logo Spendaser -> tulisan PUSMENDIK & APLIKASI TKA
+   Hanya di halaman login, dashboard siswa (#sw-screen), dan dashboard guru (#guru-portal).
+   Halaman lain tidak berubah. Satu siklus 5,5 detik: logo Tut Wuri, lalu logo Spendaser, lalu tulisan.
+   ============================================================================ */
+:is(#login-screen, #sw-screen, #guru-portal) .logo-kilau.lk-tw:not(#_)::after  { animation: lk-urut-tw   5.5s linear .8s infinite; }
+:is(#login-screen, #sw-screen, #guru-portal) .logo-kilau.lk-sch:not(#_)::after { animation: lk-urut-sch  5.5s linear .8s infinite; }
+@keyframes lk-urut-tw   { 0% { background-position: 130% 0; } 15.5% { background-position: -40% 0; } 100% { background-position: -40% 0; } }
+@keyframes lk-urut-sch  { 0%, 12.7% { background-position: 130% 0; } 28% { background-position: -40% 0; } 100% { background-position: -40% 0; } }
+
+/* tulisan: lapisan cahaya setipis bayangan di atas huruf (huruf aslinya tidak diubah) */
+:is(#login-screen, #sw-screen) .anbk-brand-t > b:not(#_),
+:is(#login-screen, #sw-screen) .anbk-brand-t > span:not(#_),
+#guru-portal .anbk-guru-band .agb-teks > b:not(#_),
+#guru-portal .anbk-guru-band .agb-teks > small:not(#_) { position: relative; }
+
+:is(#login-screen, #sw-screen) .anbk-brand-t > b:not(#_)::after,
+:is(#login-screen, #sw-screen) .anbk-brand-t > span:not(#_)::after,
+#guru-portal .anbk-guru-band .agb-teks > b:not(#_)::after,
+#guru-portal .anbk-guru-band .agb-teks > small:not(#_)::after {
+  position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; z-index: 2;
+  color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
+  background-repeat: no-repeat; background-size: 260% 100%; background-position: 130% 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: lk-urut-teks 5.5s linear .8s infinite;
+}
+/* PUSMENDIK (emas): cahaya putih */
+:is(#login-screen, #sw-screen) .anbk-brand-t > b:not(#_)::after,
+#guru-portal .anbk-guru-band .agb-teks > b:not(#_)::after {
+  content: "PUSMENDIK";
+  background-image: linear-gradient(105deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.95) 50%, rgba(255,255,255,0) 64%);
+}
+/* APLIKASI TKA (putih): cahaya keemasan supaya terlihat */
+:is(#login-screen, #sw-screen) .anbk-brand-t > span:not(#_)::after,
+#guru-portal .anbk-guru-band .agb-teks > small:not(#_)::after {
+  content: "APLIKASI TKA";
+  background-image: linear-gradient(105deg, rgba(255,210,77,0) 36%, rgba(255,210,77,1) 50%, rgba(255,210,77,0) 64%);
+}
+@keyframes lk-urut-teks { 0%, 25.5% { background-position: 130% 0; } 54.5% { background-position: -40% 0; } 100% { background-position: -40% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#login-screen, #sw-screen, #guru-portal) .anbk-brand-t > b::after,
+  :is(#login-screen, #sw-screen, #guru-portal) .anbk-brand-t > span::after,
+  #guru-portal .anbk-guru-band .agb-teks > b::after,
+  #guru-portal .anbk-guru-band .agb-teks > small::after { animation: none !important; }
+}

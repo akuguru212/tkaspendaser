@@ -361,12 +361,31 @@ const PortalSiswa = (function () {
     if (t.arah === 'stabil') return `Nilai rata-ratamu <b>stabil</b> dari ${esc(tes[t.iSebelum].label)} ke ${esc(tes[t.iAkhir].label)}. Coba perkuat materi yang masih kurang agar nilainya naik.`;
     return 'Simulasi pertamamu sudah tercatat. Selesaikan tes berikutnya untuk melihat apakah nilaimu naik atau turun.';
   }
+  // Emoji sapaan di "Halo, <nama>!": berganti-ganti (tangan melambai, wajah tersenyum, dst.) dan masing-masing bergerak.
+  let sapaTimer = null;
+  function mulaiSapa(isi) {
+    if (sapaTimer) { clearInterval(sapaTimer); sapaTimer = null; }
+    const el = isi.querySelector('.sw-sapa'); if (!el) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const DAFTAR = [['👋', 'lambai'], ['😊', 'senyum'], ['😄', 'senyum'], ['👋', 'lambai'], ['🤗', 'peluk'], ['😁', 'senyum']];
+    let i = 0;
+    const tampil = () => {
+      el.classList.remove('lambai', 'senyum', 'peluk');
+      void el.offsetWidth; // mulai ulang animasi
+      el.textContent = DAFTAR[i][0]; el.classList.add(DAFTAR[i][1]);
+    };
+    tampil();
+    sapaTimer = setInterval(() => {
+      if (!document.body.contains(el)) { clearInterval(sapaTimer); sapaTimer = null; return; }
+      i = (i + 1) % DAFTAR.length; tampil();
+    }, 2300);
+  }
   function vDashboard(isi) {
     const rk = ringkasan(), u = state.user || {};
     const am = AnalisisMateri.ringkasSiswa();
     const terbaru = PS.data.riwayat.slice(0, 4);
     isi.innerHTML = `<div class="sw-konten sw-dash" style="display:grid;gap:1rem">
-      <div class="sw-hero"><small>Dashboard Siswa</small><h3>Halo, ${esc(namaDepan(u.nama))}! 👋</h3><p>${kalimatSapaan(rk)}</p>
+      <div class="sw-hero"><small>Dashboard Siswa</small><h3>Halo, ${esc(namaDepan(u.nama))}! <span class="sw-sapa" aria-hidden="true">👋</span></h3><p>${kalimatSapaan(rk)}</p>
         <div class="sw-acts"><button type="button" class="sw-btn" onclick="PortalSiswa.mulaiSimulasi()"><i class="fa-solid fa-play"></i> Mulai Simulasi</button>${PS.ada ? `<button type="button" class="sw-btn ghost" onclick="PortalSiswa.buka('grafik')"><i class="fa-solid fa-chart-line"></i> Lihat Grafik</button><button type="button" class="sw-btn ghost" onclick="PortalSiswa.buka('analisis')"><i class="fa-solid fa-magnifying-glass-chart"></i> Analisis Materi</button>` : ''}</div></div>
       <div class="sw-kpis">
         ${kpi('fa-circle-check', '#198754', 'Simulasi Selesai', rk.nUjian, `${rk.nTes} tes · ${rk.nPercobaan} percobaan`)}
@@ -381,6 +400,7 @@ const PortalSiswa = (function () {
       </div>
       <div class="sw-card sw-panel"><div class="sw-ph"><h3>Simulasi Terbaru</h3><button type="button" class="sw-btn mini" onclick="PortalSiswa.buka('riwayat')">Semua riwayat</button></div>
         ${terbaru.length ? `<div class="sw-list">${terbaru.map(r => barisSimulasi(r)).join('')}</div>` : `<div class="sw-kosong"><i class="fa-solid fa-clipboard-list"></i>Belum ada simulasi yang diselesaikan.</div>`}</div></div>`;
+    mulaiSapa(isi);
     if (PS.ada) PG.pasang($('sw-d-grafik'), (lebar, anim) => PG.grafikTes(PS.td, { lebar, anim, kelas: true, tinggi: lebar < 480 ? 230 : 270, judul: 'Perkembangan nilai tiap tes' }));
     else $('sw-d-grafik').innerHTML = `<div class="sw-kosong"><i class="fa-solid fa-chart-line"></i>Grafik akan muncul setelah kamu menyelesaikan simulasi.</div>`;
   }

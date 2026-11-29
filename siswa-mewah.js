@@ -36,6 +36,15 @@ const SiswaMewah = (function () {
     kartu.addEventListener('click', (e) => { if (e.target === kartu) tutupKartu(); });
     kartu.querySelector('.pd-tutup').addEventListener('click', tutupKartu);
     document.body.appendChild(kartu);
+    // nama + gelar harus 1 baris: kecilkan huruf bila lebar kartu tidak cukup (mis. layar HP)
+    const fitNama = () => {
+      const h = kartu && kartu.querySelector('.pd-nama'); if (!h) return;
+      h.style.fontSize = '';
+      let fs = parseFloat(getComputedStyle(h).fontSize);
+      while (h.scrollWidth > h.clientWidth + 0.5 && fs > 11) { fs -= 0.5; h.style.fontSize = fs + 'px'; }
+    };
+    fitNama();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNama);
     document.addEventListener('keydown', onKey, true);
     setTimeout(() => { const b = kartu && kartu.querySelector('.pd-tutup'); if (b) b.focus(); }, 60);
   }
