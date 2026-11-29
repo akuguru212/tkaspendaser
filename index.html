@@ -120,7 +120,7 @@
         #login-peringatan-gelap .pg-garis::before, #login-peringatan-gelap .pg-garis::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #c58a00, rgba(197,138,0,0)); }
         #login-peringatan-gelap .pg-garis::before { flex: 0 0 2.2rem; background: linear-gradient(90deg, rgba(197,138,0,0), #c58a00); }
         #login-peringatan-gelap .pg-garis i { width: 6px; height: 6px; transform: rotate(45deg); background: linear-gradient(135deg, #ffe98a, #c58a00); box-shadow: 0 0 6px rgba(230,170,20,.8); }
-        #login-peringatan-gelap .pg-isi { display: block; font-size: .82rem; line-height: 1.7; color: #3a2d12; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+        #login-peringatan-gelap .pg-isi { display: block; font-size: .82rem; line-height: 1.7; color: #3a2d12; text-align: left; }
         #login-peringatan-gelap .pg-isi .pg-p { display: block; margin: 0; }
         #login-peringatan-gelap .pg-isi .pg-p + .pg-p { margin-top: .55rem; padding-top: .55rem; border-top: 1px dashed rgba(197,138,0,.55); }
         #login-peringatan-gelap .pg-isi b { color: #8a4b00; font-weight: 800; }
@@ -147,7 +147,7 @@
         #login-saran-pc .pg-chrome::before { content: ""; position: absolute; inset: 24%; border-radius: 50%; background: #fff; }
         #login-peringatan-gelap .pg-chrome::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: #4285f4; }
         #login-saran-pc .pg-chrome::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: #4285f4; }
-        #login-peringatan-gelap #gelap-info { display: block; margin-top: .6rem; font-size: .76rem; font-weight: 600; color: #7a4a00; text-align: justify; }
+        #login-peringatan-gelap #gelap-info { display: block; margin-top: .6rem; font-size: .76rem; font-weight: 600; color: #7a4a00; text-align: left; }
         #login-peringatan-gelap #gelap-info:empty { display: none; }
         @keyframes pgSapu { 0% { transform: translateX(-130%) skewX(-18deg); } 55%, 100% { transform: translateX(330%) skewX(-18deg); } }
         @keyframes pgLirik { 0%, 12% { transform: translate(0, 0); } 20%, 32% { transform: translate(-4.2px, -.6px); } 40%, 52% { transform: translate(4.2px, .8px); } 60%, 68% { transform: translate(0, -2.4px); } 76%, 100% { transform: translate(0, 0); } }
@@ -171,7 +171,7 @@
         #login-saran-pc > * { position: relative; z-index: 1; }
         #login-saran-pc .pg-lap { flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 32% 25%, #2b3a85, #141c47 70%, #0c1233); box-shadow: 0 0 0 2px #d99a00, 0 0 12px rgba(255,201,51,.55); }
         #login-saran-pc .pg-lap svg { width: 1.6rem; height: 1.6rem; animation: pgDenyut 2.8s ease-in-out infinite; }
-        #login-saran-pc .pg-lap-teks { flex: 1 1 auto; min-width: 0; font-size: .8rem; line-height: 1.6; text-align: justify; text-justify: inter-word; color: #3a2d12; }
+        #login-saran-pc .pg-lap-teks { flex: 1 1 auto; min-width: 0; font-size: .8rem; line-height: 1.6; text-align: left; color: #3a2d12; }
         #login-saran-pc .pg-lap-teks b { color: #8a4b00; font-weight: 800; }
               /* Varian GELAP kotak peringatan: dipakai di browser bawaan HP saat mode gelap aktif (kelas .pg-gelap diatur oleh skrip di bawah) */
         #login-peringatan-gelap.pg-gelap { background-color: #141c47;
@@ -194,45 +194,7 @@
         @keyframes pgSinarGelap { 0%, 100% { text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 8px rgba(255,214,102,.3); } 50% { text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 18px rgba(255,214,102,.7); } }
         @keyframes pgNapasGelap { 0%, 100% { box-shadow: 0 22px 34px -18px rgba(12,18,51,.95), 0 0 0 3px rgba(242,195,91,.22), 0 0 18px -6px rgba(243,188,26,.35), inset 0 0 0 5px #141c47, inset 0 0 0 6px rgba(242,195,91,.55), inset 0 1px 0 rgba(255,255,255,.22); }
           50% { box-shadow: 0 22px 34px -18px rgba(12,18,51,.95), 0 0 0 3px rgba(242,195,91,.4), 0 0 30px -4px rgba(243,188,26,.6), inset 0 0 0 5px #141c47, inset 0 0 0 6px rgba(242,195,91,.8), inset 0 1px 0 rgba(255,255,255,.22); } }
-              /* Pop up "Google Chrome" (muncul saat tombol Buka di Chrome ditekan) */
-        #pg-popup-chrome { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 1.2rem; background: rgba(6,9,28,.74); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: ppLatar .35s ease both; }
-        #pg-popup-chrome.hidden { display: none !important; }
-        #pg-popup-chrome .pp-kartu { position: relative; width: min(100%, 330px); padding: 1.7rem 1.4rem 1.3rem; border-radius: 26px; overflow: hidden; isolation: isolate; text-align: center; color: #f4efdc;
-          background-color: #141c47; background-image: radial-gradient(ellipse 80% 70% at 50% 0%, rgba(255,214,102,.28), transparent 65%), radial-gradient(ellipse 60% 60% at 0% 100%, rgba(176,92,255,.18), transparent 70%), repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 1px, transparent 1px 14px), linear-gradient(160deg, #1b2559 0%, #141c47 55%, #0c1233 100%);
-          border: 1px solid #f2c35b; box-shadow: 0 30px 50px -20px rgba(0,0,0,.9), 0 0 0 3px rgba(242,195,91,.22), 0 0 40px -6px rgba(243,188,26,.5), inset 0 0 0 5px #141c47, inset 0 0 0 6px rgba(242,195,91,.6), inset 0 1px 0 rgba(255,255,255,.22);
-          animation: ppMasuk .7s cubic-bezier(.2,1.35,.4,1) both; }
-        #pg-popup-chrome .pp-kartu::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, #d9a21b 20%, #fff0b0 50%, #d9a21b 80%, transparent); z-index: 2; }
-        #pg-popup-chrome .pp-kartu::after { content: ""; position: absolute; top: -25%; bottom: -25%; left: 0; width: 50%; pointer-events: none; z-index: 3; background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0) 28%, rgba(255,244,200,.38) 50%, rgba(255,255,255,0) 72%, transparent 100%); transform: translateX(-130%) skewX(-18deg); animation: pgSapu 3.4s ease-in-out .5s infinite; }
-        #pg-popup-chrome .pp-kartu > * { position: relative; z-index: 1; }
-        #pg-popup-chrome .pp-panggung { position: relative; width: 6.6rem; height: 6.6rem; margin: 0 auto .9rem; display: grid; place-items: center; }
-        #pg-popup-chrome .pp-riak { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(242,195,91,.7); animation: ppRiak 2.4s ease-out infinite; }
-        #pg-popup-chrome .pp-riak.r2 { animation-delay: .8s; } #pg-popup-chrome .pp-riak.r3 { animation-delay: 1.6s; }
-        #pg-popup-chrome .pp-cincin { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #fff6c8, #e0a100, #fff0a8, #b87400, #ffe27a, #d99a00, #fff6c8); animation: pgPutar 4s linear infinite; box-shadow: 0 0 26px rgba(255,201,51,.6); }
-        #pg-popup-chrome .pp-cincin::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: radial-gradient(circle at 32% 25%, #2b3a85, #141c47 72%, #0c1233); }
-        #pg-popup-chrome .pp-logo { position: relative; width: 3.9rem; height: 3.9rem; border-radius: 50%; background: conic-gradient(from -60deg, #ea4335 0 120deg, #fbbc05 120deg 240deg, #34a853 240deg 360deg); box-shadow: 0 6px 14px rgba(0,0,0,.55); animation: ppMelayang 2.6s ease-in-out infinite, pgPutar 7s linear infinite; }
-        #pg-popup-chrome .pp-logo::before { content: ""; position: absolute; inset: 26%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
-        #pg-popup-chrome .pp-logo::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: #4285f4; }
-        #pg-popup-chrome .pp-kilau { position: absolute; width: .9rem; height: .9rem; background: #fff8c9; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: pgKilau 2s ease-in-out infinite; }
-        #pg-popup-chrome .pp-kilau.k1 { top: -.1rem; right: .1rem; } #pg-popup-chrome .pp-kilau.k2 { bottom: .3rem; left: -.2rem; animation-delay: 1s; background: #9fe9ff; }
-        #pg-popup-chrome .pp-judul { margin: 0; font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.55rem; letter-spacing: .09em; text-transform: uppercase; color: #ffe08a; text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 14px rgba(255,214,102,.5); animation: pgSinarGelap 3.2s ease-in-out infinite; }
-        #pg-popup-chrome .pp-garis { display: flex; align-items: center; justify-content: center; gap: .45rem; margin: .45rem auto .8rem; width: 78%; }
-        #pg-popup-chrome .pp-garis::before, #pg-popup-chrome .pp-garis::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(242,195,91,0), #f2c35b); }
-        #pg-popup-chrome .pp-garis::after { background: linear-gradient(90deg, #f2c35b, rgba(242,195,91,0)); }
-        #pg-popup-chrome .pp-garis i { width: 6px; height: 6px; transform: rotate(45deg); background: linear-gradient(135deg, #fff3b0, #d99a00); box-shadow: 0 0 6px rgba(255,214,102,.9); }
-        #pg-popup-chrome .pp-teks { margin: 0; font-size: .9rem; line-height: 1.6; color: #f4efdc; }
-        #pg-popup-chrome .pp-teks b { color: #ffd86b; }
-        #pg-popup-chrome .pp-titik span { display: inline-block; animation: ppTitik 1.2s ease-in-out infinite; } #pg-popup-chrome .pp-titik span:nth-child(2) { animation-delay: .2s; } #pg-popup-chrome .pp-titik span:nth-child(3) { animation-delay: .4s; }
-        #pg-popup-chrome .pp-bar { position: relative; height: 7px; margin: 1.05rem .3rem .2rem; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
-        #pg-popup-chrome .pp-bar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: linear-gradient(90deg, #d99a00, #ffe27a, #fff6c8); box-shadow: 0 0 10px rgba(255,214,102,.8); animation: ppIsi 1.9s cubic-bezier(.4,.1,.3,1) forwards; }
-        #pg-popup-chrome .pp-tutup { margin-top: 1rem; padding: .55rem 1.5rem; border-radius: 999px; font: 700 .8rem/1 inherit; letter-spacing: .05em; color: #ffe08a; cursor: pointer; background: rgba(255,255,255,.07); border: 1px solid #f2c35b; box-shadow: 0 6px 14px -8px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.2); }
-        #pg-popup-chrome .pp-tutup:active { transform: scale(.97); }
-        @keyframes ppLatar { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes ppMasuk { 0% { opacity: 0; transform: translateY(26px) scale(.78) rotate(-2deg); } 100% { opacity: 1; transform: none; } }
-        @keyframes ppRiak { 0% { transform: scale(.7); opacity: .85; } 100% { transform: scale(1.7); opacity: 0; } }
-        @keyframes ppMelayang { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -4px; scale: 1.07; } }
-        @keyframes ppTitik { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
-        @keyframes ppIsi { to { width: 100%; } }
-              #login-saran-pc { flex-wrap: wrap; }
+                    #login-saran-pc { flex-wrap: wrap; }
         #login-saran-pc .pg-lap-teks { flex: 1 1 0; }
         #login-saran-pc .pg-btn { position: relative; overflow: hidden; flex: 1 1 100%; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .25rem; padding: .7rem .9rem; border-radius: 999px; font-size: .84rem; font-weight: 700; letter-spacing: .03em; text-decoration: none; cursor: pointer; transform-origin: 50% 60%; animation: pgGoyang 3s ease-in-out infinite; }
         #login-saran-pc .pg-btn.hidden { display: none !important; }
@@ -298,21 +260,6 @@
         <span class="pg-lap-teks">Untuk pengalaman <b>nyata mirip TKA asli</b>, bisa gunakan <b>Laptop/PC</b> (jika punya)!</span>
         <a href="#" id="saran-buka-chrome" class="pg-btn pg-utama hidden"><span class="pg-chrome" aria-hidden="true"></span> Buka di Chrome</a>
       </div>
-      <div id="pg-popup-chrome" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pp-judul">
-        <div class="pp-kartu">
-          <div class="pp-panggung" aria-hidden="true">
-            <span class="pp-riak"></span><span class="pp-riak r2"></span><span class="pp-riak r3"></span>
-            <span class="pp-cincin"></span>
-            <span class="pp-logo"></span>
-            <span class="pp-kilau k1"></span><span class="pp-kilau k2"></span>
-          </div>
-          <h3 class="pp-judul" id="pp-judul">Google Chrome</h3>
-          <div class="pp-garis" aria-hidden="true"><i></i></div>
-          <p class="pp-teks">Membuka aplikasi di <b>Chrome</b><span class="pp-titik" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>
-          <div class="pp-bar" aria-hidden="true"><i></i></div>
-          <button type="button" class="pp-tutup" id="pp-tutup">Tutup</button>
-        </div>
-      </div>
       <script>
         (function () {
           try {
@@ -328,11 +275,9 @@
             var mqGelap = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
             var ubah = function () {
               // Peringatan hanya untuk browser bawaan HP Android (yang sering menggelapkan halaman tanpa memberi tahu situs).
-              // Browser memaksa gelap = browser bawaan HP Android + mode gelap sistem aktif (browser bawaan HP mengikuti tema sistem).
-              // Jika tidak bisa dideteksi (tidak ada matchMedia), anggap memaksa gelap di browser bawaan HP.
-              var sistemGelap = mqGelap ? mqGelap.matches : true;
-              var paksaGelap = !ios && oem && sistemGelap;
-              // Memaksa gelap -> kotak peringatan versi GELAP (saran Chrome + Laptop/PC).
+              // Browser bawaan HP Android sering menggelapkan halaman tanpa melaporkan mode gelap ke situs (terbukti di Samsung Internet),
+              // jadi semua browser bawaan HP Android memakai peringatan versi GELAP (saran Chrome + Laptop/PC).
+              var paksaGelap = !ios && oem;
               el.classList.toggle('hidden', !paksaGelap);
               el.classList.toggle('pg-gelap', paksaGelap);
               // Tidak memaksa gelap -> hanya catatan Laptop/PC versi TERANG (khusus HP/tablet).
@@ -352,20 +297,9 @@
             var url = location.href.split('#')[0];
             var klikChrome = function (e) {
               e.preventDefault();
+              // Langsung buka Chrome (tanpa pop up buatan).
               var u = url.replace(/^https?:\/\//, '');
-              var popup = document.getElementById('pg-popup-chrome');
-              var tutup = document.getElementById('pp-tutup');
-              var buka = function () {
-                location.href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
-              };
-              if (!popup) { buka(); return; }
-              // Tampilkan pop up Google Chrome (dipindah ke <body> agar menutupi seluruh layar), lalu buka Chrome setelah animasi singkat.
-              if (popup.parentNode !== document.body) document.body.appendChild(popup);
-              popup.classList.remove('hidden');
-              var timer = setTimeout(function () { buka(); }, 1900);
-              var tutupPopup = function () { clearTimeout(timer); popup.classList.add('hidden'); };
-              if (tutup) tutup.onclick = tutupPopup;
-              popup.onclick = function (ev) { if (ev.target === popup) tutupPopup(); };
+              location.href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
             };
             if (btnChrome && oem) {
               btnChrome.classList.remove('hidden');
