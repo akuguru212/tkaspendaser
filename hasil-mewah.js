@@ -170,6 +170,15 @@
         });
       }
     }
+    function hujanBintang(n, warna) {
+      for (let i = 0; i < n && p.length < 900; i++) {
+        p.push({
+          x: rnd(0, W), y: rnd(-30, -6), vx: rnd(-14, 14), vy: rnd(45, 95), g: 70, drag: .5,
+          rot: rnd(0, 6.28), vr: rnd(-1.6, 1.6), wob: rnd(0, 6.28), wv: rnd(1.5, 3.5),
+          w: rnd(9, 15), h: 8, warna: pilih(warna), bentuk: 2, umur: 0, maks: 5.2, tipe: 'k'
+        });
+      }
+    }
     function gerimis(n) {
       const nada = ['#5f8fd4', '#7fa6dd', '#a3c0ee'];
       for (let i = 0; i < n && p.length < 600; i++) {
@@ -238,9 +247,9 @@
         nanti(900, () => meriam(45, 950));
         nanti(900, () => pancar(2200, 18, (k) => hujanKonfeti(k, w)));
       } else if (kode === 'memadai') {
-        nanti(300, () => ledak({ x: W / 2, y: H * .5, n: 48, sudut: -90, sebar: 130, kec: 470, g: 720, warna: w, bentuk: [2, 2, 1], ukuran: .95 }));
-        nanti(900, () => { ledak({ x: W * .15, y: H * .55, n: 22, sudut: -70, sebar: 70, kec: 520, g: 760, warna: w, bentuk: [2, 1], ukuran: .85 }); ledak({ x: W * .85, y: H * .55, n: 22, sudut: -110, sebar: 70, kec: 520, g: 760, warna: w, bentuk: [2, 1], ukuran: .85 }); });
-        nanti(1000, () => pancar(1800, 12, (k) => hujanKonfeti(k, w)));
+        // hujan bintang emas lembut: satu letupan kecil dari tengah, lalu bintang emas/krem turun pelan
+        nanti(300, () => ledak({ x: W / 2, y: H * .5, n: 26, sudut: -90, sebar: 110, kec: 400, g: 700, warna: w, bentuk: [2], ukuran: .95 }));
+        nanti(700, () => pancar(2600, 9, (k) => hujanBintang(k, w)));
       } else {
         nanti(300, () => gerimis(34));
         nanti(400, () => pancar(6500, 42, (k) => gerimis(k)));

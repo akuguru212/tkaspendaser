@@ -1,3 +1,8 @@
+# v43z112 — Memadai: hujan bintang emas lembut
+
+- Efek nilai **Memadai** diganti: satu letupan kecil bintang dari tengah, lalu bintang emas/krem turun pelan dan memudar (tanpa letupan samping dan tanpa konfeti warna-warni), agar tingkatannya jelas: Kurang = gerimis sendu, Memadai = hujan bintang emas lembut, Baik = popper meriah, Istimewa = paling meriah.
+- Diubah: `hasil-mewah.js` (v4), `index.html` (nomor versi), `sw.js` (`spendaser-v2-hp139`). `Code.gs` tidak berubah.
+
 # v43z111 — Gerimis sendu terlihat jelas (nilai kurang) & animasi Memadai diperkaya
 
 - **Kurang:** gerimis sebelumnya ada tetapi terlalu tipis, pucat, dan singkat (±3 detik) sehingga nyaris tak terlihat. Kini tetesnya lebih banyak, lebih pekat, berekor memudar, tiga nuansa biru, turun miring lembut selama ±6,5 detik.
