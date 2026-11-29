@@ -82,37 +82,118 @@
       <div id="login-error" class="anbk-err" role="alert"></div>
       <p id="login-mode-status" class="anbk-modestatus"></p>
       <!-- Peringatan mode gelap: tampil hanya bila HP memakai mode gelap (browser bawaan sebagian HP menggelapkan paksa halaman web). -->
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap">
       <style>
-        /* Kartu peringatan: latar biru tua + huruf terang & emas (warna padat, tanpa gradasi pada huruf)
-           sehingga tetap jelas di mode terang maupun saat browser menggelapkan halaman. */
-        #login-peringatan-gelap { position: relative; margin: 1.1rem 0 0; padding: 1.05rem 1.1rem 1.05rem; border-radius: 20px; text-align: left; overflow: hidden;
+        /* Kartu peringatan mewah: latar biru tua + bingkai ganda emas, ikon berwarna, tombol bergoyang, dan sapuan cahaya.
+           Huruf memakai warna padat (tanpa gradasi pada huruf) agar tetap jelas saat browser menggelapkan halaman. */
+        #login-peringatan-gelap { position: relative; margin: 1.1rem 0 0; padding: 1.2rem 1.2rem 1.15rem; border-radius: 22px; text-align: left; overflow: hidden; isolation: isolate;
           background-color: #141c47;
-          background-image: radial-gradient(ellipse 65% 110% at 100% 0%, rgba(255,214,102,.28), transparent 62%), repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 1px, transparent 1px 14px), linear-gradient(155deg, #1b2559 0%, #141c47 60%, #0c1233 100%);
+          background-image: radial-gradient(ellipse 65% 110% at 100% 0%, rgba(255,214,102,.30), transparent 62%), radial-gradient(ellipse 55% 90% at 0% 100%, rgba(176,92,255,.16), transparent 65%), repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 1px, transparent 1px 14px), linear-gradient(155deg, #1b2559 0%, #141c47 60%, #0c1233 100%);
           border: 1px solid #f2c35b; color: #f4efdc;
-          box-shadow: 0 20px 32px -18px rgba(12,18,51,.9), 0 0 0 3px rgba(242,195,91,.22), inset 0 1px 0 rgba(255,255,255,.22); }
-        #login-peringatan-gelap::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, #d9a21b 20%, #fff0b0 50%, #d9a21b 80%, transparent); }
-        #login-peringatan-gelap .pg-kepala { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
-        #login-peringatan-gelap .pg-ikon { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #3a2600;
-          background: radial-gradient(circle at 30% 25%, #fff3bf, #f7d27a 48%, #e0a100 100%); box-shadow: 0 6px 12px -4px rgba(0,0,0,.6), 0 0 0 3px rgba(242,195,91,.3), inset 0 -3px 6px rgba(160,100,0,.35), inset 0 2px 3px rgba(255,255,255,.8); }
-        #login-peringatan-gelap .pg-judul { margin: 0; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.15rem; letter-spacing: .01em; line-height: 1.25; color: #ffe08a; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+          box-shadow: 0 22px 34px -18px rgba(12,18,51,.95), 0 0 0 3px rgba(242,195,91,.22), 0 0 26px -6px rgba(243,188,26,.45), inset 0 0 0 5px #141c47, inset 0 0 0 6px rgba(242,195,91,.55), inset 0 1px 0 rgba(255,255,255,.22);
+          animation: pgNapas 3.6s ease-in-out infinite; }
+        #login-peringatan-gelap::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, #d9a21b 20%, #fff0b0 50%, #d9a21b 80%, transparent); z-index: 2; }
+        /* Sapuan cahaya yang melintasi seluruh kotak */
+        #login-peringatan-gelap::after { content: ""; position: absolute; top: -25%; bottom: -25%; left: 0; width: 50%; pointer-events: none; z-index: 3;
+          background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0) 28%, rgba(255,244,200,.42) 50%, rgba(255,255,255,0) 72%, transparent 100%);
+          transform: translateX(-130%) skewX(-18deg); animation: pgSapu 4.4s ease-in-out infinite; }
+        #login-peringatan-gelap > * { position: relative; z-index: 1; }
+        #login-peringatan-gelap .pg-kepala { display: flex; align-items: center; gap: .9rem; margin-bottom: .75rem; }
+        /* Ikon berwarna: cincin pelangi-emas berputar + matahari berwarna */
+        #login-peringatan-gelap .pg-ikon { position: relative; flex: none; width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center;
+          box-shadow: 0 8px 16px -6px rgba(0,0,0,.65), 0 0 16px rgba(255,201,51,.45); }
+        #login-peringatan-gelap .pg-ikon::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+          background: conic-gradient(from 0deg, #fff6c8, #e0a100, #fff0a8, #b87400, #ffe27a, #d99a00, #fff6c8); animation: pgPutar 6s linear infinite; }
+        #login-peringatan-gelap .pg-ikon::after { content: ""; position: absolute; inset: 3px; border-radius: 50%;
+          background: radial-gradient(circle at 32% 25%, #2b3a85, #141c47 70%, #0c1233); box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+        #login-peringatan-gelap .pg-ikon svg { position: relative; z-index: 1; width: 2.45rem; height: 2.45rem; overflow: visible; animation: pgDenyut 2.8s ease-in-out infinite; filter: drop-shadow(0 0 5px rgba(255,201,51,.6)); }
+        #login-peringatan-gelap .pg-iris { animation: pgLirik 7s ease-in-out infinite; }
+        #login-peringatan-gelap .pg-pupil { transform-box: fill-box; transform-origin: center; animation: pgPupil 3.4s ease-in-out infinite; }
+        #login-peringatan-gelap .pg-mata { transform-box: fill-box; transform-origin: center; animation: pgKedip 4.5s ease-in-out infinite; }
+        #login-peringatan-gelap .pg-kilau { transform-box: fill-box; transform-origin: center; animation: pgKilau 2.2s ease-in-out infinite; }
+        #login-peringatan-gelap .pg-kilau-b { animation-delay: 1.1s; }
+        /* Judul elegan */
+        #login-peringatan-gelap .pg-teks { min-width: 0; }
+        #login-peringatan-gelap .pg-judul { margin: 0; font-family: 'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.28rem; letter-spacing: .1em; text-transform: uppercase; line-height: 1.2; color: #ffe08a;
+          text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 14px rgba(255,214,102,.45); animation: pgSinar 3.2s ease-in-out infinite; }
+        #login-peringatan-gelap .pg-garis { display: flex; align-items: center; gap: .4rem; margin-top: .4rem; }
+        #login-peringatan-gelap .pg-garis::before, #login-peringatan-gelap .pg-garis::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #f2c35b, rgba(242,195,91,0)); }
+        #login-peringatan-gelap .pg-garis::before { flex: 0 0 2.2rem; background: linear-gradient(90deg, rgba(242,195,91,0), #f2c35b); }
+        #login-peringatan-gelap .pg-garis i { width: 6px; height: 6px; transform: rotate(45deg); background: linear-gradient(135deg, #fff3b0, #d99a00); box-shadow: 0 0 6px rgba(255,214,102,.9); }
         #login-peringatan-gelap .pg-isi { display: block; font-size: .82rem; line-height: 1.65; color: #f4efdc; }
         #login-peringatan-gelap .pg-isi b { color: #ffd86b; font-weight: 700; }
-        #login-peringatan-gelap .pg-aksi { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
-        #login-peringatan-gelap .pg-btn { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .62rem .9rem; border-radius: 999px; font-size: .82rem; font-weight: 700; letter-spacing: .02em; text-decoration: none; cursor: pointer; transition: transform .15s ease; }
-        #login-peringatan-gelap .pg-btn:active { transform: translateY(1px) scale(.99); }
-        #login-peringatan-gelap .pg-utama { color: #3a2600; background-color: #f3bc1a; background-image: linear-gradient(145deg, #fff3b0, #f3bc1a 62%, #d99a00); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 10px 18px -10px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.8); }
-        #login-peringatan-gelap .pg-kedua { color: #ffe08a; background-color: rgba(255,255,255,.08); border: 1px solid #f2c35b; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
-        #login-peringatan-gelap #gelap-info { display: block; margin-top: .55rem; font-size: .76rem; font-weight: 600; color: #ffe08a; }
+        #login-peringatan-gelap .pg-aksi { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+        /* Tombol mewah + goyang */
+        #login-peringatan-gelap .pg-btn { position: relative; overflow: hidden; flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem .9rem; border-radius: 999px; font-size: .84rem; font-weight: 700; letter-spacing: .03em; text-decoration: none; cursor: pointer; transform-origin: 50% 60%; animation: pgGoyang 3s ease-in-out infinite; }
+        #login-peringatan-gelap .pg-btn:active { transform: translateY(1px) scale(.98); animation-play-state: paused; }
+        #login-peringatan-gelap .pg-btn::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; background: linear-gradient(105deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-160%) skewX(-20deg); animation: pgKilatTombol 3s ease-in-out infinite; }
+        #login-peringatan-gelap .pg-utama { color: #3a2600; background-color: #f3bc1a; background-image: linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 52%), linear-gradient(145deg, #fff3b0, #f3bc1a 62%, #d99a00); border: 1px solid rgba(255,255,255,.8);
+          box-shadow: 0 10px 18px -8px rgba(0,0,0,.75), 0 0 14px rgba(243,188,26,.45), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 4px rgba(160,100,0,.35); }
+        #login-peringatan-gelap .pg-kedua { color: #ffe08a; background-color: rgba(255,255,255,.07); background-image: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 60%); border: 1px solid #f2c35b; animation-delay: .4s;
+          box-shadow: 0 8px 16px -10px rgba(0,0,0,.7), 0 0 10px rgba(242,195,91,.25), inset 0 1px 0 rgba(255,255,255,.22); }
+        #login-peringatan-gelap .pg-kedua::after { animation-delay: .4s; }
+        #login-peringatan-gelap .pg-btn i.fa-copy { color: #ffd86b; }
+        /* Ikon Chrome berwarna */
+        #login-peringatan-gelap .pg-chrome { position: relative; flex: none; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: conic-gradient(from -60deg, #ea4335 0 120deg, #fbbc05 120deg 240deg, #34a853 240deg 360deg); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+        #login-peringatan-gelap .pg-chrome::before { content: ""; position: absolute; inset: 24%; border-radius: 50%; background: #fff; }
+        #login-peringatan-gelap .pg-chrome::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: #4285f4; }
+        #login-peringatan-gelap #gelap-info { display: block; margin-top: .6rem; font-size: .76rem; font-weight: 600; color: #ffe08a; }
         #login-peringatan-gelap #gelap-info:empty { display: none; }
+        @keyframes pgSapu { 0% { transform: translateX(-130%) skewX(-18deg); } 55%, 100% { transform: translateX(330%) skewX(-18deg); } }
+        @keyframes pgLirik { 0%, 12% { transform: translate(0, 0); } 20%, 32% { transform: translate(-4.2px, -.6px); } 40%, 52% { transform: translate(4.2px, .8px); } 60%, 68% { transform: translate(0, -2.4px); } 76%, 100% { transform: translate(0, 0); } }
+        @keyframes pgPupil { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+        @keyframes pgKedip { 0%, 86%, 100% { transform: scaleY(1); } 90% { transform: scaleY(.08); } 94% { transform: scaleY(1); } 96% { transform: scaleY(.08); } 98% { transform: scaleY(1); } }
+        @keyframes pgPutar { to { transform: rotate(360deg); } }
+        @keyframes pgDenyut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes pgKilau { 0%, 100% { opacity: .25; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+        @keyframes pgSinar { 0%, 100% { text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 8px rgba(255,214,102,.3); } 50% { text-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 18px rgba(255,214,102,.7); } }
+        @keyframes pgNapas { 0%, 100% { box-shadow: 0 22px 34px -18px rgba(12,18,51,.95), 0 0 0 3px rgba(242,195,91,.22), 0 0 18px -6px rgba(243,188,26,.35), inset 0 0 0 5px #141c47, inset 0 0 0 6px rgba(242,195,91,.55), inset 0 1px 0 rgba(255,255,255,.22); }
+          50% { box-shadow: 0 22px 34px -18px rgba(12,18,51,.95), 0 0 0 3px rgba(242,195,91,.4), 0 0 30px -4px rgba(243,188,26,.6), inset 0 0 0 5px #141c47, inset 0 0 0 6px rgba(242,195,91,.8), inset 0 1px 0 rgba(255,255,255,.22); } }
+        @keyframes pgGoyang { 0%, 58%, 100% { transform: rotate(0) scale(1); }
+          63% { transform: rotate(-2.2deg) scale(1.03); } 69% { transform: rotate(2.2deg) scale(1.03); } 75% { transform: rotate(-1.8deg) scale(1.02); } 81% { transform: rotate(1.4deg) scale(1.015); } 87% { transform: rotate(-.7deg) scale(1.005); } 93% { transform: rotate(0) scale(1); } }
+        @keyframes pgKilatTombol { 0%, 45% { transform: translateX(-160%) skewX(-20deg); } 80%, 100% { transform: translateX(380%) skewX(-20deg); } }
       </style>
       <div id="login-peringatan-gelap" class="hidden" role="note">
         <div class="pg-kepala">
-          <span class="pg-ikon" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
-          <p class="pg-judul" id="gelap-judul">Tampilan terlihat gelap?</p>
+          <span class="pg-ikon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <defs>
+                <clipPath id="pgEyeClip"><path d="M3.5 25.5C9 16 16 12.5 24 12.5S39 16 44.5 23C39 32 32 36.5 24 36.5S9 33 3.5 25.5z"/></clipPath>
+                <linearGradient id="pgE1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset=".5" stop-color="#ffc933"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+                <linearGradient id="pgE2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#ffe9f3"/></linearGradient>
+                <radialGradient id="pgE3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2b0a45"/><stop offset=".35" stop-color="#7a2be0"/><stop offset=".68" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffd451"/></radialGradient>
+                <radialGradient id="pgE4" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3d1a5c"/><stop offset="1" stop-color="#0a0216"/></radialGradient>
+              </defs>
+              <g class="pg-mata">
+                <path d="M3.5 25.5C9 16 16 12.5 24 12.5S39 16 44.5 23C39 32 32 36.5 24 36.5S9 33 3.5 25.5z" fill="url(#pgE2)"/>
+                <g clip-path="url(#pgEyeClip)">
+                  <g class="pg-iris">
+                    <circle cx="24" cy="24.5" r="10.2" fill="url(#pgE3)"/>
+                    <path d="M24 24.5L34.00 24.50M24 24.5L32.66 29.50M24 24.5L29.00 33.16M24 24.5L24.00 34.50M24 24.5L19.00 33.16M24 24.5L15.34 29.50M24 24.5L14.00 24.50M24 24.5L15.34 19.50M24 24.5L19.00 15.84M24 24.5L24.00 14.50M24 24.5L29.00 15.84M24 24.5L32.66 19.50" stroke="#fff3b0" stroke-width=".6" opacity=".55" fill="none"/>
+                    <circle cx="24" cy="24.5" r="10.2" fill="none" stroke="#ffd451" stroke-width="1.4"/>
+                    <circle cx="24" cy="24.5" r="6.4" fill="none" stroke="#fff3b0" stroke-width=".7" stroke-dasharray="1.4 1.4" opacity=".9"/>
+                    <circle class="pg-pupil" cx="24" cy="24.5" r="4.2" fill="url(#pgE4)"/>
+                    <circle cx="20.7" cy="21" r="2.4" fill="#fff" opacity=".92"/>
+                    <circle cx="27.4" cy="27.8" r="1.1" fill="#fff" opacity=".7"/>
+                  </g>
+                  <path d="M3.5 25.5C9 16 16 12.5 24 12.5S39 16 44.5 23C39 18 32 17 24 17S9 19 3.5 25.5z" fill="#2b0a45" opacity=".3"/>
+                </g>
+                <path d="M2.5 26.5C8.5 16 16 12.2 24 12.2S39.5 15.8 45 22" fill="none" stroke="url(#pgE1)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M45 22L47.2 18.6" fill="none" stroke="url(#pgE1)" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M5 27.5C11 34 17 36.8 24 36.8S37 34 43.5 26.5" fill="none" stroke="url(#pgE1)" stroke-width="1.6" stroke-linecap="round" opacity=".95"/>
+              </g>
+              <path class="pg-kilau" d="M40 31l1.2 3.1L44.3 35.3l-3.1 1.2L40 39.6l-1.2-3.1L35.7 35.3l3.1-1.2z" fill="#fff8c9"/>
+              <path class="pg-kilau pg-kilau-b" d="M7 33l.9 2.3L10.2 36.2l-2.3.9L7 39.4l-.9-2.3L3.8 36.2l2.3-.9z" fill="#9fe9ff"/>
+            </svg>
+          </span>
+          <div class="pg-teks">
+            <p class="pg-judul" id="gelap-judul">Tampilan Gelap?</p>
+            <span class="pg-garis" aria-hidden="true"><i></i></span>
+          </div>
         </div>
         <span class="pg-isi" id="gelap-isi">Browser bawaan HP bisa menggelapkan halaman web. Jika aplikasi tampak gelap, buka lewat <b>Chrome</b> atau matikan mode gelap pada browser Anda.</span>
         <div class="pg-aksi">
-          <a href="#" id="gelap-buka-chrome" class="pg-btn pg-utama hidden"><i class="fa-brands fa-chrome"></i> Buka di Chrome</a>
+          <a href="#" id="gelap-buka-chrome" class="pg-btn pg-utama hidden"><span class="pg-chrome" aria-hidden="true"></span> Buka di Chrome</a>
           <a href="#" id="gelap-salin" class="pg-btn pg-kedua"><i class="fa-regular fa-copy"></i> Salin tautan</a>
         </div>
         <span id="gelap-info" role="status"></span>
