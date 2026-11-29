@@ -1955,3 +1955,30 @@ table.ledger tr.ujian-mati > td:not(:last-child) { opacity: .55; }
 @media (max-width: 640px) {
   .anbk-brand-t:not(#_), .anbk-guru-band .agb-teks:not(#_) { padding-left: .6rem; margin-left: .1rem; }
 }
+
+/* ============================================================================
+   v43z116 — NAMA SISWA di podium Leaderboard & Leaderboard Survei (guru)
+   • Lebih besar, tipografi serif mewah (Playfair Display) dengan efek logam timbul
+   • Tepat di tengah-tengah antara foto profil (atas) dan lencana PERINGKAT (bawah)
+   ============================================================================ */
+#guru-portal :is(#tab-leaderboard, #tab-lb-survei) .lb-pod-av { margin-bottom: 0; }
+#guru-portal :is(#tab-leaderboard, #tab-lb-survei) .lb-pod-nama {
+  --nm-fs: 1.34rem; --nm-gap: .85rem;
+  display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box;
+  margin: 0; padding: var(--nm-gap) .45rem; overflow: visible; overflow-wrap: anywhere;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 700; font-size: var(--nm-fs);
+  letter-spacing: .02em; line-height: 1.22; min-height: calc(var(--nm-fs) * 2.44 + var(--nm-gap) * 2);
+  filter: drop-shadow(0 1px 0 rgba(255,255,255,.75)) drop-shadow(0 3px 4px rgba(40,25,0,.22));
+}
+#guru-portal :is(#tab-leaderboard, #tab-lb-survei) .lb-pod[data-p="1"] .lb-pod-nama { --nm-fs: 1.52rem; padding-bottom: calc(var(--nm-gap) + .14rem); }
+#guru-portal :is(#tab-leaderboard, #tab-lb-survei) .g1 .lb-pod-nama { background-image: linear-gradient(180deg, #4a3000 0%, #8a5a00 48%, #3a2400 100%); }
+#guru-portal :is(#tab-leaderboard, #tab-lb-survei) .g2 .lb-pod-nama { background-image: linear-gradient(180deg, #0b1630 0%, #4a5c7c 48%, #0f1b33 100%); }
+#guru-portal :is(#tab-leaderboard, #tab-lb-survei) .g3 .lb-pod-nama { background-image: linear-gradient(180deg, #3a1604 0%, #8a4414 48%, #2c1004 100%); }
+/* lencana peringkat: sejajar rapi tepat di bawah ruang nama */
+#guru-portal :is(#tab-leaderboard, #tab-lb-survei) .lb-pod .lb-pod-rank { display: flex; width: fit-content; max-width: 100%; margin: 0 auto .15rem; box-sizing: border-box; }
+
+@media (max-width: 680px) {
+  #guru-portal :is(#tab-leaderboard, #tab-lb-survei) .lb-pod-nama { --nm-fs: .82rem; --nm-gap: .5rem; padding-left: .1rem; padding-right: .1rem; letter-spacing: 0; line-height: 1.2; min-height: calc(var(--nm-fs) * 2.4 + var(--nm-gap) * 2); }
+  #guru-portal :is(#tab-leaderboard, #tab-lb-survei) .lb-pod[data-p="1"] .lb-pod-nama { --nm-fs: .9rem; padding-bottom: var(--nm-gap); }
+  #guru-portal :is(#tab-leaderboard, #tab-lb-survei) .lb-pod .lb-pod-rank { margin: 0 auto .1rem; }
+}
