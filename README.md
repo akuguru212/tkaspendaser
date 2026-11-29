@@ -1,9 +1,25 @@
+# v43z103 — Modal Buat/Ubah Ujian elegan & mewah
+
+- Modal **Buat Ujian / Ubah Ujian** (Portal Guru > Kelola Ujian): judul navy-emas berikon, isian dikelompokkan dalam bagian berlabel (**Informasi Ujian, Pilih Soal, Waktu & Penilaian, Jadwal Token, Pengerjaan & Remedial, Hasil untuk Siswa, Keamanan & Token, Bukti Orak-Orik & Survei, Pesan Nilai**), kolom isian berbingkai lembut dengan fokus emas, pilihan centang berbentuk kartu, daftar soal lebih rapi, dan tombol **Batal / Simpan Ujian** menempel di bawah (Simpan berwarna emas).
+- Paragraf penjelasan panjang di bawah Kategori dipindah ke **panduan lipat** "Cara kerja pilihan soal" (isi tidak berubah).
+- File baru: `ujian-modal.css`. Diubah: `index.html` (judul bagian, panduan lipat, tag CSS), `sw.js` (`spendaser-v2-hp130`). Semua ID, tombol, dan fungsi tidak berubah; tidak perlu Deploy ulang Code.gs.
+
+# v43z102 — Tombol Unduh PDF Pembahasan (akun siswa, Literasi & Numerasi)
+
+- **Akun siswa > Detail Jawaban** (dari layar Hasil maupun dari menu Riwayat): tombol mewah **Unduh PDF Pembahasan** (navy-emas) di bawah petunjuk, di atas tab *Yang Salah / Semua Soal*. Hanya tampil di tab **Pembahasan Soal** untuk tes **Literasi** dan **Numerasi** (dikenali dari judul/kategori ujian, sama seperti pengelompokan di Portal Siswa). Tab **Pembahasan Survei** tidak mendapat tombol ini.
+- **PDF** berisi sampul (logo, judul tes, jenis, nama, kelas, nilai, ringkasan benar/salah), lalu kartu soal lengkap dengan jawaban siswa, kunci, dan pembahasan; rumus dan gambar soal ikut tampil; nomor halaman di setiap halaman. PDF **mengikuti tab yang sedang dibuka** (Yang Salah atau Semua Soal). Selalu berlatar terang walau aplikasi memakai tema gelap.
+- **Portal Guru > form Ujian**: kotak baru **"Izinkan siswa mengunduh PDF detail & pembahasan"** (bawaan: aktif). Matikan untuk ulangan/ujian; hidupkan untuk latihan agar siswa bisa belajar. Kotak ini ikut nonaktif bila "Izinkan siswa melihat detail jawaban" dimatikan. Ujian lama tanpa pengaturan ini dianggap aktif.
+- File baru: `unduh-pembahasan.js`, `unduh-pembahasan.css`. Diubah (hanya penyambungan): `app.js` (data detail disimpan di `ExamEngine.detailMeta`, kotak di form ujian, respons Mode Lokal), `Code.gs` (kolom baru `unduh_pdf` di sheet Ujian + respons `getDetailJawaban`), `index.html` (kotak guru, wadah tombol, tag CSS/JS, `app.js?v=98`), `sw.js` (`spendaser-v2-hp129`). **Wajib Deploy ulang Code.gs (New version)** agar pengaturan guru tersimpan dan terbaca di mode server.
+- Pustaka PDF (html2pdf, cdnjs) dimuat otomatis saat tombol pertama ditekan, jadi perlu koneksi internet. Tampilan lain tidak diubah.
+
 # v43z101 — Sapuan cahaya header, kartu Pengembang Aplikasi mewah, emoji sapaan bergerak
 
 - **Sapuan cahaya berurutan** (logo Tut Wuri → logo Spendaser → tulisan PUSMENDIK & APLIKASI TKA), siklus 5,5 detik. Hanya di halaman login, Dashboard Siswa, dan header Portal Guru; halaman lain tidak berubah. Tulisan aslinya tidak diubah (cahaya berupa lapisan di atas huruf). Mati otomatis bila perangkat memakai "kurangi gerakan".
 - **Kartu Pengembang Aplikasi** (portal siswa): nama + gelar kini 1 baris (huruf mengecil otomatis di layar sempit); tampilan lebih mewah dan elegan (bingkai emas ganda, medali ikon, nama emas berkilau, tombol Tutup emas). Isi teks tidak berubah.
 - **Dashboard Siswa**: emoji pada "Halo, <nama>!" berganti-ganti (👋 😊 😄 🤗 😁) dan masing-masing bergerak (melambai, melompat, memeluk). Berhenti saat siswa pindah menu; diam di 👋 bila "kurangi gerakan" aktif. Emoji juga tidak lagi ikut warna gradasi tulisan.
-- File yang diubah: `hasil-mewah.css`, `siswa-mewah.css`, `siswa-mewah.js`, `portal-siswa.js`, `index.html` (`hasil-mewah.css?v=4`, `siswa-mewah.css?v=3`, `siswa-mewah.js?v=2`, `portal-siswa.js?v=13`), `sw.js` (`spendaser-v2-hp126`), `README.md`. `Code.gs` tidak berubah, jadi tidak perlu Deploy ulang.
+- **Header Portal Guru, pojok kanan atas**: nama guru diperbesar dan bergradasi emas dengan sapuan cahaya (melanjutkan gelombang dari logo dan tulisan PUSMENDIK); ikon akun menjadi medali emas berbingkai dengan kilau. Nama tetap diambil otomatis dari akun yang masuk.
+- **Header Dashboard Siswa, pojok kanan atas**: nama siswa dan ikon akun disamakan dengan Portal Guru (nama besar emas dengan sapuan cahaya, ikon medali emas berkilau). Hanya layar > 640px; tampilan HP tidak berubah.
+- File yang diubah: `hasil-mewah.css`, `siswa-mewah.css`, `siswa-mewah.js`, `portal-siswa.js`, `index.html` (`hasil-mewah.css?v=6`, `siswa-mewah.css?v=3`, `siswa-mewah.js?v=2`, `portal-siswa.js?v=13`), `sw.js` (`spendaser-v2-hp128`), `README.md`. `Code.gs` tidak berubah, jadi tidak perlu Deploy ulang.
 
 # v43z99x — Pengumuman: guru menulis, muncul di akun siswa
 

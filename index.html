@@ -36,13 +36,15 @@
 <link rel="stylesheet" href="anbk.css?v=71">
 <link rel="stylesheet" href="mobile.css?v=18">
 <link rel="stylesheet" href="tombol.css?v=19">
-<link rel="stylesheet" href="hasil-mewah.css?v=4">
+<link rel="stylesheet" href="hasil-mewah.css?v=6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap">
 <link rel="stylesheet" href="popup-blokir.css?v=1">
 <link rel="stylesheet" href="siswa-mewah.css?v=3">
 <link rel="stylesheet" href="saran.css?v=2">
 <link rel="stylesheet" href="siswa-halaman.css?v=1">
 <link rel="stylesheet" href="pengumuman.css?v=4">
+<link rel="stylesheet" href="unduh-pembahasan.css?v=1">
+<link rel="stylesheet" href="ujian-modal.css?v=1">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -1586,6 +1588,7 @@
   <div class="modal">
     <h3 id="modal-ujian-title">Buat Ujian</h3>
     <input type="hidden" id="ujian-id">
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-file-pen"></i></span><span class="ujm-sek-teks">Informasi Ujian</span></div>
     <div class="row">
       <div class="field"><label>Judul Ujian</label><input type="text" id="ujian-judul" oninput="Survei.statusForm()"></div>
       <div class="field">
@@ -1599,11 +1602,13 @@
         <input type="text" id="ujian-subkategori" list="daftar-subkategori-soal" placeholder="mis. Bab 1 — kosongkan untuk pakai semua sub-kategori" onchange="Guru.muatPilihanSoalUntukUjian()">
       </div>
     </div>
+    <details class="ujm-panduan"><summary><i class="fa-solid fa-circle-info"></i> Cara kerja pilihan soal</summary>
     <p class="subtitle" style="margin-top:-.6rem">Daftar soal di bawah otomatis mengikuti kategori &amp; sub-kategori
       yang dipilih di atas (semua soal yang cocok otomatis tercentang — tidak perlu dicentang satu per satu), supaya
       soal Ulangan Harian Bab 1 tidak tercampur dengan Bab 2, UTS, UAS, dst. Kategori baru bisa dibuat lewat tombol
-      "⚙ Kelola Kategori" di tab Bank Soal.</p>
-    <div class="field">
+      "⚙ Kelola Kategori" di tab Bank Soal.</p></details>
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-list-check"></i></span><span class="ujm-sek-teks">Pilih Soal</span></div>
+    <div class="field ujm-pilih">
       <div class="row" style="justify-content:space-between;align-items:center;margin:0 0 .4rem">
         <label style="margin:0">Pilih Soal</label>
         <div style="display:flex;gap:.4rem">
@@ -1613,17 +1618,20 @@
       </div>
       <div id="pilihan-soal-ujian" style="max-height:220px;overflow-y:auto;border:1px solid var(--c-line);padding:.6rem;border-radius:3px"></div>
     </div>
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-stopwatch"></i></span><span class="ujm-sek-teks">Waktu &amp; Penilaian</span></div>
     <div class="row">
       <div class="field"><label>Durasi (menit)</label><input type="number" id="ujian-durasi" value="60"></div>
       <div class="field"><label>Toleransi keterlambatan (menit)</label><input type="number" id="ujian-toleransi" value="10"></div>
       <div class="field"><label>Nilai minimal lulus (KKM)</label><input type="number" id="ujian-kkm" value="75"></div>
       <div class="field"><label>Maksimal pelanggaran sebelum diblokir</label><input type="number" id="ujian-max-pelanggaran" value="3"></div>
     </div>
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-calendar-days"></i></span><span class="ujm-sek-teks">Jadwal Token</span></div>
     <div class="row">
       <div class="field"><label>Jadwal token dibuka</label><input type="datetime-local" id="ujian-mulai"></div>
       <div class="field"><label>Jadwal token ditutup</label><input type="datetime-local" id="ujian-selesai"></div>
     </div>
-    <div class="row">
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-shuffle"></i></span><span class="ujm-sek-teks">Pengerjaan &amp; Remedial</span></div>
+    <div class="row ujm-baris-cek">
       <div class="field"><label><input type="checkbox" id="ujian-acak-soal" checked style="width:auto"> Acak urutan soal per siswa</label></div>
       <div class="field"><label><input type="checkbox" id="ujian-acak-opsi" checked style="width:auto"> Acak urutan opsi jawaban per siswa</label></div>
     </div>
@@ -1631,12 +1639,17 @@
       <label>Instruksi Remedial Tambahan (opsional, ditampilkan di bawah pesan, hanya untuk siswa yang belum lulus)</label>
       <textarea id="ujian-instruksi-remedial" rows="2" placeholder="mis. Temui Bu Guru di ruang guru untuk jadwal remedial."></textarea>
     </div>
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-eye"></i></span><span class="ujm-sek-teks">Hasil untuk Siswa</span></div>
     <div class="field">
       <label><input type="checkbox" id="ujian-tampil-detail" checked style="width:auto" onchange="Guru.sinkronDetailPembahasan()"> Izinkan siswa melihat detail jawaban setelah selesai (soal yang salah &amp; kunci jawaban)</label>
     </div>
     <div class="field">
       <label><input type="checkbox" id="ujian-tampil-pembahasan" checked style="width:auto"> Tampilkan pembahasan soal pada detail jawaban <span class="subtitle" style="display:inline">— cocok untuk latihan; matikan untuk ulangan. Hanya berlaku bila detail jawaban diaktifkan.</span></label>
     </div>
+    <div class="field">
+      <label><input type="checkbox" id="ujian-unduh-pdf" checked style="width:auto"> Izinkan siswa mengunduh PDF detail &amp; pembahasan <span class="subtitle" style="display:inline">— cocok untuk latihan agar siswa bisa belajar; matikan untuk ulangan/ujian. Hanya berlaku bila detail jawaban diaktifkan, dan hanya untuk tes Literasi &amp; Numerasi.</span></label>
+    </div>
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-shield-halved"></i></span><span class="ujm-sek-teks">Keamanan &amp; Token</span></div>
     <div class="field">
       <label for="ujian-anti-curang">Fitur anti curang</label>
       <select id="ujian-anti-curang">
@@ -1661,6 +1674,7 @@
       </select>
       <p style="font-size:.8rem;color:var(--c-muted);margin:.35rem 0 0">Kelas yang token-nya belum diaktifkan tidak bisa memulai ujian walau tahu tokennya. Pengaturan per kelas bisa diubah kapan saja dari daftar ujian (tombol <strong>🔑 Token Kelas</strong>).</p>
     </div>
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-camera"></i></span><span class="ujm-sek-teks">Bukti Orak-Orik &amp; Survei</span></div>
     <div class="field">
       <label for="ujian-bukti-orek">Bukti Orak-Orik Jawaban (foto kertas coretan siswa)</label>
       <select id="ujian-bukti-orek">
@@ -1692,6 +1706,7 @@
       </div>
       <p style="font-size:.8rem;color:var(--c-muted);margin:.35rem 0 0">Urutan siswa: tes → (unggah bukti orak-orik bila aktif) → survei → nilai. Semua butir wajib dijawab; jawaban terlalu cepat, seragam, atau saling bertentangan akan diingatkan sekali dan ditandai di <strong>Hasil Survei</strong>.</p>
     </div>
+    <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-comment-dots"></i></span><span class="ujm-sek-teks">Pesan Nilai</span></div>
     <div class="field">
       <label>Pesan untuk Siswa Berdasarkan Nilai (0 – 100)</label>
       <p style="font-size:.8rem;color:var(--c-muted);margin:0 0 .5rem">Setiap nilai (0, 1, 2, … 100) bisa punya pesan sendiri. Tidak perlu mengisi satu per satu: <strong>unduh template Word</strong>, ubah pesannya, lalu <strong>import</strong> — semua nilai terisi sekaligus. Pesan yang dikosongkan otomatis memakai default.</p>
@@ -1980,6 +1995,9 @@
     </div>
     <p class="detail-ringkas" id="detail-ringkas-p"><span>Nilai: <strong id="detail-nilai">0</strong></span> · <span id="detail-ringkas"></span></p>
     <p class="detail-info" id="detail-info-p">Periksa jawaban Anda. Jika menurut Anda kunci jawaban keliru, catat nomor soalnya dan sampaikan ke guru.</p>
+    <div class="dj-pdf-bar hidden" id="dj-pdf-bar">
+      <button type="button" class="dj-pdf-btn" id="btn-unduh-pdf-detail" onclick="UnduhPembahasan.unduh()"><span class="dj-pdf-ikon"><i class="fa-solid fa-file-pdf"></i></span><span class="dj-pdf-teks"><b>Unduh PDF Pembahasan</b><small id="dj-pdf-sub">Simpan untuk belajar</small></span><i class="fa-solid fa-download dj-pdf-panah"></i></button>
+    </div>
     <div class="detail-tabs" id="detail-tabs-soal">
       <button type="button" class="detail-tab active" id="detail-tab-salah" onclick="ExamEngine.gantiFilterDetail('salah')">Yang Salah</button>
       <button type="button" class="detail-tab" id="detail-tab-semua" onclick="ExamEngine.gantiFilterDetail('semua')">Semua Soal</button>
@@ -2005,7 +2023,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=97"></script>
+<script src="app.js?v=98"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=34"></script>
@@ -2027,6 +2045,7 @@
 <script src="siswa-mewah.js?v=2"></script>
 <script src="saran.js?v=3"></script>
 <script src="pengumuman.js?v=4"></script>
+<script src="unduh-pembahasan.js?v=1"></script>
 <script src="pwa.js?v=1"></script>
 </body>
 </html>

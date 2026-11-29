@@ -3715,7 +3715,7 @@ const LocalBackend = (function () {
         const items = bangunDetailJawaban_(D, sesi);
         const tampilPembahasan = !(ujian && String(ujian.tampil_pembahasan).toLowerCase() === 'false');
         if (!tampilPembahasan && data.siswaId) items.forEach(it => { it.pembahasan = ''; });
-        return { ok: true, judulUjian: ujian ? ujian.judul : '-', nilai: sesi.nilai, lulus: sesi.lulus, items, tampilPembahasan };
+        return { ok: true, judulUjian: ujian ? ujian.judul : '-', kategori: ujian ? (ujian.kategori || '') : '', unduhPdf: !(ujian && String(ujian.unduh_pdf).toLowerCase() === 'false'), nilai: sesi.nilai, lulus: sesi.lulus, items, tampilPembahasan };
       }
       case 'getDetailJawabanBanyak': {
         let ids = []; try { ids = JSON.parse(data.sesiIds || '[]'); } catch (e) { ids = []; }
@@ -4505,6 +4505,7 @@ const UI = {
     document.getElementById('ujian-instruksi-remedial').value = ujian && ujian.instruksi_remedial ? ujian.instruksi_remedial : '';
     document.getElementById('ujian-tampil-detail').checked = ujian ? (String(ujian.tampil_detail) !== 'false') : true;
     document.getElementById('ujian-tampil-pembahasan').checked = ujian ? (String(ujian.tampil_pembahasan).toLowerCase() !== 'false') : true;
+    { const up = document.getElementById('ujian-unduh-pdf'); if (up) up.checked = ujian ? (String(ujian.unduh_pdf).toLowerCase() !== 'false') : true; }
     document.getElementById('ujian-bukti-orek').value = ujian && ujian.bukti_orek ? ujian.bukti_orek : '';
     document.getElementById('ujian-survei').value = ujian ? (ujian.survei || '') : 'auto'; // ujian baru: otomatis (Numerasi -> Survei Karakter, Literasi -> Sulingjar)
     document.getElementById('ujian-survei-tampil').checked = ujian ? (String(ujian.survei_tampil) === 'true') : true; // ujian baru: nilai survei tampil ke siswa (latihan)
@@ -5999,6 +6000,7 @@ const Guru = {
       if (!ujian.id) ujian.status = 'aktif'; // ujian baru langsung aktif; saat mengubah, status (aktif/nonaktif) yang sudah diatur guru dipertahankan
       ujian.tampil_detail = document.getElementById('ujian-tampil-detail').checked;
       ujian.tampil_pembahasan = document.getElementById('ujian-tampil-pembahasan').checked;
+      { const up = document.getElementById('ujian-unduh-pdf'); if (up) ujian.unduh_pdf = up.checked; } // izinkan siswa mengunduh PDF pembahasan
       if (!ujian.id) ujian.token_kelas = (document.getElementById('ujian-token-awal') || {}).value === 'kunci' ? '[]' : ''; // ujian baru: semua kelas, atau dikunci dulu
       { const ac = document.getElementById('ujian-anti-curang'); if (ac) ujian.anti_curang = ac.value === '0' ? '0' : '1'; } // anti curang aktif/nonaktif: per ujian
       { const tt = document.getElementById('ujian-tampil-token'); if (tt) ujian.tampil_token = tt.value === '0' ? '0' : '1'; } // tampil/sembunyikan token di layar siswa: per ujian
@@ -7602,6 +7604,8 @@ const Guru = {
     if (!d || !p) return;
     p.disabled = !d.checked;
     p.parentNode.style.opacity = d.checked ? '' : '.5';
+    const u = document.getElementById('ujian-unduh-pdf'); // PDF pembahasan juga hanya bermakna bila detail jawaban aktif
+    if (u) { u.disabled = !d.checked; u.parentNode.style.opacity = d.checked ? '' : '.5'; }
   },
 
   // ---------------- BANK SOAL: TEMPLATE ----------------
@@ -9805,6 +9809,7 @@ const ExamEngine = {
       const res = await api('getDetailJawaban', { sesiId, siswaId: state.user ? state.user.id : '' });
       if (!res || !res.ok) { toast((res && res.error) || 'Gagal memuat detail jawaban.', 'error'); return; }
       ExamEngine.detailItems = res.items || [];
+      ExamEngine.detailMeta = { judul: res.judulUjian || '', kategori: res.kategori || '', unduhPdf: res.unduhPdf !== false, nilai: res.nilai, lulus: res.lulus };
       document.getElementById('detail-judul-ujian').textContent = res.judulUjian || '-';
       document.getElementById('detail-nilai').textContent = res.nilai;
       const adaSalah = ExamEngine.detailItems.some(it => it.status !== 'benar');
