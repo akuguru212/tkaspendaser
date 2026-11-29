@@ -1,3 +1,67 @@
+# v43z99s — Saran & Masukan: siswa mengirim pesan ke pengembang, guru merekap (per kelas, filter waktu, PDF, hapus)
+
+- **Portal Siswa**: di menu profil (pojok kanan atas) ditambah **Saran & Masukan**, tepat sebelum *Pengembang Aplikasi*. Siswa memilih kategori (**Guru / Soal / Aplikasi / Lainnya**), menulis pesan (10–600 karakter), lalu kirim. Pesan dikirim bersama nama & kelas siswa (ada keterangan di jendelanya). Pembatas: jeda 20 detik antar kiriman dan maks. 10 pesan per siswa per hari.
+- **Portal Guru**: menu baru **Saran & Masukan** (sebelum Pengaturan). Isi: statistik, chip **kelas** (satu kelas atau semua siswa), chip **kategori**, pencarian, dan dropdown waktu **Pesan Terbaru | Hari Ini | Minggu Lalu | Bulan Lalu | Tahun Lalu** (Minggu Lalu = 7 hari terakhir, Bulan Lalu = 30 hari terakhir, Tahun Lalu = 365 hari terakhir; rentang tanggalnya ditampilkan di bawah filter).
+- **Unduh PDF**: sesuai pilihan yang sedang tampil (kelas/kategori/waktu), dikelompokkan per kelas dengan ringkasan jumlah. Bila pustaka PDF gagal dimuat, otomatis memakai jendela cetak "Simpan sebagai PDF".
+- **Hapus**: tombol tempat sampah di tiap pesan (konfirmasi), dan **Hapus Semua** (harus mengetik HAPUS).
+- **Server (Code.gs)**: sheet baru **Saran** (dibuat otomatis), aksi `kirimSaran`, `getSaran`, `hapusSaran`, `hapusSemuaSaran`. **Wajib Deploy ulang Code.gs (New version)** agar fitur ini aktif di mode server. Mode Lokal memakai localStorage perangkat.
+- File baru: `saran.js`, `saran.css`. Perubahan lain hanya penyambungan: `index.html` (menu, tab, tag CSS/JS), `sw.js` (daftar cache, versi `spendaser-v2-hp115`), `Code.gs`. Menu/aksi lain tidak diubah.
+
+# v43z99r — Portal Siswa: lencana topi emas, pop up menu profil mewah (+ menu Pengembang Aplikasi), ikon tab bar bawah berwarna
+
+# v43z99q — Pop up mewah "Akun Diblokir" di Portal Siswa (alasan dari guru, tombol Kembali / Keluar); pilihan alasan blokir guru ditambah
+
+# v43z99p — Logo timbul + siluet cahaya, header rapi, Hasil Ujian & Hasil Survei mewah
+
+- **Logo** Tut Wuri Handayani & sekolah: tepi atas berkilau, bayangan berlapis, pendar emas, serta siluet cahaya (pendar lembut + berkas sinar yang berputar pelan) di belakang logo. Berlaku di semua header dan pita atas portal guru.
+- **Tulisan header**: "APLIKASI ANBK" menjadi **"APLIKASI TKA"** (header semua layar + sidebar portal guru), dengan garis emas tipis. Kotak di bawah header tidak lagi menutupi/menyentuh tulisan (jarak header layar hasil, detail jawaban, dan bukti diperbaiki).
+- **Hasil Ujian**: piringan ikon dengan berkas sinar + ikon ekspresi bergerak sesuai nilai (Istimewa = piala berkilau, Baik = wajah gembira melompat, Memadai = wajah bersemangat mengangguk, Kurang = wajah sedih meneteskan air mata). Angka nilai naik dari 0, cincin nilai bergradasi emas-warna kategori, lencana kategori berhias, pesan guru bertanda kutip, tombol emas/biru tua/gading berikon.
+- **Konfeti**: Istimewa = ledakan meriah dari kedua sudut + hujan konfeti; Baik = ledakan konfeti; Memadai = taburan bintang lembut; Kurang = tanpa konfeti, hanya gerimis tipis.
+- **Hasil Survei**: medali ikon ekspresi + konfeti sesuai nilai, angka naik, bar indikator mengisi bergantian, tombol "LIHAT HASIL TES" emas berkilau.
+- File tambahan: `hasil-mewah.css` dan `hasil-mewah.js` (dimuat paling akhir). Hanya tampilan; nilai, kategori, pesan guru, dan alur aplikasi tidak berubah. Mendukung `prefers-reduced-motion` (tanpa animasi/konfeti).
+- Service worker dinaikkan ke `spendaser-v2-hp112`.
+
+# v43z99o — Logo, tulisan PUSMENDIK & nama aplikasi lebih timbul dan mewah
+
+- Logo Tut Wuri Handayani & sekolah: bayangan berlapis + pendar emas, terangkat sedikit saat disorot.
+- "PUSMENDIK": huruf kapital bergradasi emas timbul dengan garis hias emas; subjudul "APLIKASI ANBK · nama" lebih tegas. Berlaku di pita atas portal guru dan header login/siswa/ujian.
+- Sidebar: ikon aplikasi berkilau (bingkai emas, pendar) dan nama aplikasi bergaya timbul.
+- Hanya tampilan; ukuran logo, teks, dan fungsi tidak berubah.
+
+# v43z99n — Sidebar Portal Guru elegan & mewah
+
+- Tiap menu punya ubin ikon berwarna sendiri (gradasi, bingkai putih tipis), menu aktif berupa kapsul putih berbingkai emas dengan titik emas, efek geser halus saat disorot.
+- Menu dikelompokkan dengan garis emas tipis; merek/logo, lencana "Portal Guru", kotak akun, tombol Keluar, dan scrollbar bernuansa emas.
+- Hanya tampilan sidebar; isi, urutan, dan fungsi menu tidak berubah.
+
+# v43z99m — Menu Pengaturan elegan & mewah
+
+- Pengaturan dibagi tiga kelompok berlabel (**Akun & Identitas**, **Tampilan**, **Data & Cadangan**); tiap panel berkepala ikon navy-emas dengan judul dan satu baris keterangan.
+- Penjelasan panjang dipindah ke **panduan lipat** "Penjelasan lengkap" (isi tidak berubah). Formulir akun/identitas ditata dua-tiga kolom, tombol seragam (emas untuk simpan, putih berbingkai emas untuk lainnya), tema memakai kartu bernomor, sakelar Terang/Gelap/Ikut Perangkat berbentuk kapsul, tombol sinkron/cadangan berbentuk kartu aksi.
+- Emoji di tombol diganti ikon Font Awesome. Hanya tampilan menu Pengaturan; semua fungsi dan ID tidak berubah.
+
+# v43z99l — Cadangan & Pindah Akun (JSON) di Pengaturan
+
+- Panel baru **Cadangan & Pindah Akun (JSON)** di Pengaturan: **Unduh Cadangan (.json)** (Bank Soal, Ujian, Data Siswa, paket Survei) dan **Unggah & Pulihkan Cadangan** untuk pindah ke akun Gmail / Google Sheets lain.
+- Pemulihan menambahkan data tanpa ganda (siswa username sama, ujian token sama, dan soal identik dilewati); soal_ids ujian dipetakan ke ID baru. Berlaku di Mode Lokal & Server.
+- Fitur lain tidak berubah.
+
+# v43z99k — Menu Status Login elegan & mewah
+
+- **Kunci Perangkat**: judul berikon medali navy-emas, status aktif/nonaktif berupa lencana berwarna, dan sakelar **Aktifkan / Nonaktifkan** berbentuk kapsul (hijau zamrud saat aktif, mawar saat nonaktif, bingkai emas).
+- Paragraf penjelasan panjang dipecah menjadi dua kartu rapi (Aktif dan Tidak Aktif); isinya tidak berubah.
+- **Toolbar**: Filter Kelas di kiri; Lepas Semua Perangkat (emas) dan **Segarkan** digeser ke kanan. Dropdown dan kolom cari memakai gaya navy-emas.
+- **Tabel**: kepala navy bergaris emas, baris selang-seling, kelas berlencana, status Terkunci/Bebas berlencana warna, Device ID dalam lencana, tombol "Buka Kunci Akun" seragam, catatan bawah tabel dalam kotak krem. Di HP tampil sebagai kartu.
+- Hanya tampilan menu Status Login; fungsi dan ID tidak berubah.
+
+# v43z99j — Menu Data Siswa elegan & mewah
+
+- **Tambah Siswa Manual**: formulir tertata 4 kolom, kolom berbingkai emas, tombol 🪄/🎲 menjadi tombol emas berikon, tombol "Tambah Siswa" berbentuk kapsul emas. Teks petunjuk panjang di placeholder dipersingkat (isi tetap ada di tooltip).
+- **Impor Massal**: kini panel sendiri; penjelasan format file dipindah ke **panduan lipat** "Aturan format file impor" (isi lengkap tidak berubah). Tombol Segarkan, Unduh Template, dan Impor tertata rapi.
+- **Daftar Siswa**: toolbar, Filter Kelas, pencarian, dropdown status/pengelompokan, kotak "Akun diblokir saja" dan ringkasan status login memakai gaya yang sama dengan Pemantauan Ujian (navy + emas).
+- **Tabel**: kepala navy berbingkai emas, baris zebra, username/password dalam lencana dengan tombol salin berikon, kelas sebagai lencana navy-emas, status login berlencana warna (hijau/kuning/abu/merah), tombol aksi seragam 2 kolom, baris pengelompokan lebih jelas. Tampilan HP berupa kartu.
+- Emoji di menu ini diganti ikon Font Awesome. Semua fungsi, ID, dan data tidak berubah; hanya tampilan menu Data Siswa.
+
 # v43z98 — Peringkat di podium lebih jelas (Leaderboard & Leaderboard Survei)
 
 - Peringkat kini tampil sebagai kapsul navy berbingkai emas: label "PERINGKAT" + angka besar dalam medali emas (juara 1 sedikit lebih besar). Kelas menjadi lencana kecil di bawahnya.

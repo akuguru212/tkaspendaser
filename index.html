@@ -35,7 +35,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="anbk.css?v=71">
 <link rel="stylesheet" href="mobile.css?v=18">
-<link rel="stylesheet" href="tombol.css?v=5">
+<link rel="stylesheet" href="tombol.css?v=18">
+<link rel="stylesheet" href="hasil-mewah.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="popup-blokir.css?v=1">
+<link rel="stylesheet" href="siswa-mewah.css?v=1">
+<link rel="stylesheet" href="saran.css?v=1">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -57,7 +62,7 @@
 
 <!-- ======================= LOGIN ======================= -->
 <div id="login-screen" class="anbk-page anbk-login">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div></div></header>
   <main class="anbk-center">
     <form id="form-login" class="anbk-card anbk-card-login" onsubmit="Auth.login(event)" autocomplete="on">
       <h1 id="login-judul">Selamat Datang</h1>
@@ -168,6 +173,7 @@
       <button class="nav-tab" data-tab="tab-pemantauan" onclick="UI.gantiTabGuru('tab-pemantauan')"><i class="fa-solid fa-eye nav-ico"></i><span>Pemantauan Ujian</span></button>
       <button class="nav-tab" data-tab="tab-siswa" onclick="UI.gantiTabGuru('tab-siswa')"><i class="fa-solid fa-users nav-ico"></i><span>Data Siswa</span></button>
       <button class="nav-tab" data-tab="tab-login" onclick="UI.gantiTabGuru('tab-login')"><i class="fa-solid fa-lock nav-ico"></i><span>Status Login</span></button>
+      <button class="nav-tab" data-tab="tab-saran" onclick="UI.gantiTabGuru('tab-saran')"><i class="fa-solid fa-comment-dots nav-ico"></i><span>Saran &amp; Masukan</span></button>
       <button class="nav-tab" data-tab="tab-pengaturan" onclick="UI.gantiTabGuru('tab-pengaturan')"><i class="fa-solid fa-gear nav-ico"></i><span>Pengaturan</span></button>
     </nav>
 
@@ -180,14 +186,14 @@
   <main class="main">
     <div class="anbk-guru-band" aria-hidden="true">
       <img class="agb-logo" src="icons/tutwuri.png" alt=""><img class="agb-logo" src="icons/smpn2.png" alt="">
-      <span class="agb-teks"><b>PUSMENDIK</b><small>APLIKASI ANBK &middot; <span class="app-brand-nama">ANBK SMP Negeri 2 Seririt</span></small></span>
+      <span class="agb-teks"><b>PUSMENDIK</b><small>APLIKASI TKA &middot; <span class="app-brand-nama">ANBK SMP Negeri 2 Seririt</span></small></span>
       <span class="agb-user"><span id="guru-band-nama">Portal Guru</span><i class="agb-ico fa-solid fa-user"></i></span>
     </div>
     <!-- ---------- TAB: DASHBOARD ---------- -->
     <section id="tab-dashboard">
       <div class="dash-top">
         <div><h2>Dashboard</h2><span class="dash-chip" id="dash-mode-chip"></span></div>
-        <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-dashboard', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-dashboard" aria-live="polite"></span><label class="dash-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Cari ujian atau token..." oninput="Guru.filterDashboardUjian(this.value)"></label></div>
+        <div class="dash-aksi"><button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-dashboard', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-dashboard" aria-live="polite"></span><label class="dash-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Cari ujian atau token..." oninput="Guru.filterDashboardUjian(this.value)"></label></div>
       </div>
 
       <div class="dash-hero">
@@ -480,6 +486,40 @@
       <div class="panel"><div id="ri-tabel">Memuat Rekap Keikutsertaan... Jika tidak muncul, pastikan berkas <code>rekap-ikut.js</code> ikut diunggah ke repositori.</div></div>
     </section>
 
+    <!-- ---------- TAB: SARAN & MASUKAN (pesan siswa untuk guru / soal / aplikasi) ---------- -->
+    <section id="tab-saran" class="hidden am-scope">
+      <header class="menu-hero">
+        <div class="menu-hero-teks">
+        <h2>Saran &amp; Masukan Siswa</h2>
+        <p class="subtitle">Kumpulan pesan dan saran dari siswa tentang <strong>guru</strong>, <strong>soal</strong>, maupun <strong>aplikasi</strong>. Lihat per kelas atau seluruh siswa, saring menurut waktu, lalu unduh sebagai <strong>PDF</strong>. Pesan bisa dihapus satu per satu atau sekaligus.</p>
+        </div>
+        <span class="menu-hero-medali" aria-hidden="true"><i class="fa-solid fa-comment-dots"></i></span>
+      </header>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-actions" style="align-items:center">
+            <button type="button" class="secondary btn-segarkan" id="sr-segarkan" title="Ambil data terbaru" onclick="Saran.muat(this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="sr-info" aria-live="polite"></span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="secondary" id="sr-btn-pdf" onclick="Saran.unduhPdf()" title="Unduh pesan yang sedang tampil sebagai PDF"><i class="fa-solid fa-file-pdf"></i> Unduh PDF</button>
+            <button type="button" class="secondary sr-danger" id="sr-btn-hapus-semua" onclick="Saran.hapusSemua()" title="Hapus seluruh pesan dari semua kelas"><i class="fa-regular fa-trash-can"></i> Hapus Semua</button>
+          </div>
+        </div>
+        <div class="am-label">Kelas</div>
+        <div class="am-chips" id="sr-chips-kelas"></div>
+        <div class="am-label">Kategori</div>
+        <div class="am-chips" id="sr-chips-kat"></div>
+        <div class="am-label">Waktu &amp; Pencarian</div>
+        <div class="filter-bar" style="margin-bottom:0">
+          <select id="sr-waktu" onchange="Saran.pilihWaktu(this.value)" title="Saring pesan menurut waktu"></select>
+          <input type="search" id="sr-cari" placeholder="🔍 Cari nama atau isi pesan..." oninput="Saran.cari(this.value)" autocomplete="off">
+        </div>
+        <span class="sr-info-hasil" id="sr-info-hasil"></span>
+      </div>
+      <div id="sr-stats" class="sr-stats"></div>
+      <div id="sr-daftar" class="sr-daftar">Memuat Saran &amp; Masukan... Jika tidak muncul, pastikan berkas <code>saran.js</code> ikut diunggah ke repositori.</div>
+    </section>
+
     <section id="tab-leaderboard" class="hidden lb-root">
       <h2>Leaderboard</h2>
       <p class="subtitle">Peringkat siswa berdasarkan nilai <strong>Literasi</strong> dan <strong>Numerasi</strong>. Pilih <strong>Tes 1, Tes 2, ...</strong> atau <strong>Rata-rata Seluruh Tes</strong>, lalu pilih satu kelas atau seluruh kelas. Nilai Akhir = rata-rata Literasi dan Numerasi.</p>
@@ -766,18 +806,15 @@
           <select id="pilih-ujian-pemantauan" onchange="Guru.muatPemantauan()" style="max-width:320px"></select>
           <button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-pemantauan', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-pemantauan" aria-live="polite"></span>
         </div>
-        <p class="subtitle" style="margin-top:-.6rem">
-          <strong>⏱ Tambah Waktu</strong> — memberi waktu ekstra ke satu siswa saja (mis. karena koneksi sempat
-          putus), tanpa mengubah durasi siswa lain.<br>
-          <strong>🧹 Hapus Pelanggaran</strong> — pelanggaran siswa itu langsung jadi 0; kalau sesinya sedang
-          diblokir karena melewati batas pelanggaran, sesi otomatis dibuka lagi dan siswa bisa <em>langsung
-          melanjutkan dari soal terakhir yang dikerjakan</em>, tanpa perlu mengulang ujian dari awal.<br>
-          <strong>✅ Selesaikan Paksa</strong> — mengakhiri ujian siswa itu sekarang juga memakai jawaban terakhir
-          yang tersimpan (autosave), lalu nilai langsung dihitung.<br>
-          <strong>↺ Reset</strong> — menghapus sesi sepenuhnya; kalau siswa membuka ujian ini lagi, dianggap belum
-          pernah mengerjakan sama sekali (soal diacak ulang, jawaban kosong, waktu mulai dari 0). Pakai ini hanya
-          kalau memang perlu mengulang total dari awal.
-        </p>
+        <details class="pm-panduan">
+          <summary><span class="pm-ikon"><i class="fa-solid fa-circle-info"></i></span><span>Panduan aksi untuk tiap siswa</span><span class="pm-hint">klik untuk membuka</span></summary>
+          <div class="pm-grid">
+            <div class="pm-aksi pm-a1"><span class="pm-ai"><i class="fa-solid fa-clock"></i></span><div><b>Tambah Waktu</b><p>Memberi waktu ekstra ke satu siswa saja (mis. karena koneksi sempat putus), tanpa mengubah durasi siswa lain.</p></div></div>
+            <div class="pm-aksi pm-a2"><span class="pm-ai"><i class="fa-solid fa-broom"></i></span><div><b>Hapus Pelanggaran</b><p>Pelanggaran siswa itu langsung jadi 0; kalau sesinya sedang diblokir karena melewati batas pelanggaran, sesi otomatis dibuka lagi dan siswa bisa <em>langsung melanjutkan dari soal terakhir yang dikerjakan</em>, tanpa perlu mengulang ujian dari awal.</p></div></div>
+            <div class="pm-aksi pm-a3"><span class="pm-ai"><i class="fa-solid fa-circle-check"></i></span><div><b>Selesaikan Paksa</b><p>Mengakhiri ujian siswa itu sekarang juga memakai jawaban terakhir yang tersimpan (autosave), lalu nilai langsung dihitung.</p></div></div>
+            <div class="pm-aksi pm-a4"><span class="pm-ai"><i class="fa-solid fa-rotate-left"></i></span><div><b>Reset</b><p>Menghapus sesi sepenuhnya; kalau siswa membuka ujian ini lagi, dianggap belum pernah mengerjakan sama sekali (soal diacak ulang, jawaban kosong, waktu mulai dari 0). Pakai ini hanya kalau memang perlu mengulang total dari awal.</p></div></div>
+          </div>
+        </details>
         <div class="filter-bar">
           <input type="search" id="cari-pemantauan" placeholder="🔍 Cari nama siswa..." oninput="Guru.renderTabelPemantauan()" autocomplete="off"><label class="filter-cek" id="lbl-blokir-pemantauan" title="Tampilkan hanya yang diblokir"><input type="checkbox" id="blokir-pemantauan" onchange="Guru.renderTabelPemantauan()"> 🚫 Diblokir saja <span id="blokir-pemantauan-jml"></span></label>
           <select id="kelas-pemantauan" onchange="Guru.renderTabelPemantauan()" title="Filter per kelas"><option value="">Semua Kelas</option></select>
@@ -799,73 +836,96 @@
 
       <datalist id="daftar-kelas-siswa"></datalist>
 
-      <div class="panel">
-        <h3>Tambah Siswa Manual</h3>
-        <div class="row">
-          <div class="field"><label>Nama Lengkap</label><input type="text" id="siswa-manual-nama" placeholder="mis. Budi Santoso"></div>
-          <div class="field"><label>Kelas</label><input type="text" id="siswa-manual-kelas" list="daftar-kelas-siswa" placeholder="mis. 9A — pilih dari daftar atau ketik baru"></div>
+      <!-- Tambah siswa manual -->
+      <div class="panel sw-panel">
+        <div class="sw-judul">
+          <span class="sw-ikon"><i class="fa-solid fa-user-plus"></i></span>
+          <div><h3>Tambah Siswa Manual</h3><p>Buat satu akun siswa baru. Username dan password dibuatkan otomatis bila dikosongkan.</p></div>
+        </div>
+        <div class="sw-grid">
+          <div class="field"><label for="siswa-manual-nama">Nama Lengkap</label><input type="text" id="siswa-manual-nama" placeholder="mis. Budi Santoso"></div>
+          <div class="field"><label for="siswa-manual-kelas">Kelas</label><input type="text" id="siswa-manual-kelas" list="daftar-kelas-siswa" placeholder="mis. 9A" title="Pilih dari daftar atau ketik kelas baru"></div>
           <div class="field">
-            <label>Username</label>
-            <div style="display:flex;gap:.4rem">
-              <input type="text" id="siswa-manual-username" placeholder="kosongkan untuk dibuatkan otomatis (TP + 13 angka)">
-              <button type="button" class="secondary icon" title="Buatkan username otomatis format TKA (TP + 13 angka)" onclick="Guru.generateUsernameManual()">🪄</button>
+            <label for="siswa-manual-username">Username</label>
+            <div class="sw-gabung">
+              <input type="text" id="siswa-manual-username" placeholder="Otomatis (TP + 13 angka)" title="Kosongkan untuk dibuatkan otomatis (TP + 13 angka)">
+              <button type="button" class="secondary icon sw-ajaib" title="Buatkan username otomatis format TKA (TP + 13 angka)" aria-label="Buatkan username otomatis" onclick="Guru.generateUsernameManual()"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
             </div>
           </div>
           <div class="field">
-            <label>Password</label>
-            <div style="display:flex;gap:.4rem">
-              <input type="text" id="siswa-manual-password" placeholder="kosongkan untuk dibuatkan otomatis">
-              <button type="button" class="secondary icon" title="Buatkan password otomatis format TKA (6 angka + *)" onclick="Guru.generatePasswordManual()">🎲</button>
+            <label for="siswa-manual-password">Password</label>
+            <div class="sw-gabung">
+              <input type="text" id="siswa-manual-password" placeholder="Otomatis (6 angka + *)" title="Kosongkan untuk dibuatkan otomatis (6 angka + *)">
+              <button type="button" class="secondary icon sw-ajaib" title="Buatkan password otomatis format TKA (6 angka + *)" aria-label="Buatkan password otomatis" onclick="Guru.generatePasswordManual()"><i class="fa-solid fa-dice"></i></button>
             </div>
           </div>
+          <div class="field"><label for="siswa-manual-nisn">NISN</label><input type="text" id="siswa-manual-nisn" inputmode="numeric" placeholder="10 digit"></div>
+          <div class="field"><label for="siswa-manual-jk">Jenis Kelamin</label><select id="siswa-manual-jk"><option value="">Pilih</option><option value="L">Laki-Laki</option><option value="P">Perempuan</option></select></div>
+          <div class="field"><label for="siswa-manual-tempat">Tempat Lahir</label><input type="text" id="siswa-manual-tempat" placeholder="mis. Seririt"></div>
+          <div class="field"><label for="siswa-manual-tgl">Tanggal Lahir</label><input type="date" id="siswa-manual-tgl"></div>
         </div>
-        <div class="row">
-          <div class="field"><label>NISN</label><input type="text" id="siswa-manual-nisn" inputmode="numeric" placeholder="10 digit"></div>
-          <div class="field"><label>Jenis Kelamin</label><select id="siswa-manual-jk"><option value="">-</option><option value="L">Laki-Laki</option><option value="P">Perempuan</option></select></div>
-          <div class="field"><label>Tempat Lahir</label><input type="text" id="siswa-manual-tempat"></div>
-          <div class="field"><label>Tanggal Lahir</label><input type="date" id="siswa-manual-tgl"></div>
+        <div class="sw-aksi-form">
+          <button class="accent" id="btn-tambah-siswa-manual" onclick="Guru.tambahSiswaManual()"><i class="fa-solid fa-plus"></i> Tambah Siswa</button>
         </div>
-        <button class="accent" id="btn-tambah-siswa-manual" onclick="Guru.tambahSiswaManual()">+ Tambah Siswa</button>
       </div>
 
-      <div class="panel">
-        <div class="toolbar">
-          <h3 style="margin:0">Impor Massal</h3>
+      <!-- Impor massal -->
+      <div class="panel sw-panel">
+        <div class="toolbar sw-bar">
+          <div class="sw-judul">
+            <span class="sw-ikon"><i class="fa-solid fa-file-import"></i></span>
+            <div><h3>Impor Massal</h3><p>Tambahkan banyak siswa sekaligus dari file Excel atau CSV.</p></div>
+          </div>
           <div class="toolbar-actions">
-            <button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-siswa', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-siswa" aria-live="polite"></span>
-            <button class="secondary" onclick="Guru.unduhTemplateSiswa()">⬇ Unduh Template (.xlsx)</button>
-            <button class="secondary" onclick="document.getElementById('input-import-siswa').click()">Impor dari file (.xlsx/.csv)</button>
+            <span class="segar-info" id="segar-info-tab-siswa" aria-live="polite"></span>
+            <button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-siswa', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button>
+            <button class="secondary" onclick="Guru.unduhTemplateSiswa()"><i class="fa-solid fa-download"></i> Unduh Template (.xlsx)</button>
+            <button class="accent sw-impor" onclick="document.getElementById('input-import-siswa').click()"><i class="fa-solid fa-file-arrow-up"></i> Impor dari file (.xlsx/.csv)</button>
             <input type="file" id="input-import-siswa" accept=".xlsx,.csv" class="hidden" onchange="Guru.importSiswaDariFile(event)">
           </div>
         </div>
-        <p class="subtitle" style="margin-top:-.6rem">
-          Kolom dibaca dari <strong>judul kolom</strong> (urutan bebas), sesuai Kartu Login: <strong>Nama Peserta, NISN, Tempat Lahir, Tanggal Lahir</strong>
-          (atau satu kolom <em>Tempat, Tanggal Lahir</em>), <strong>Username, Password</strong>, plus <strong>Kelas</strong> dan <strong>Jenis Kelamin</strong> (L/P) bila ada.
-          Username/password yang sudah ada di file dipakai apa adanya (tidak diubah); bila kosong dibuatkan otomatis. Siswa dengan username yang sama
-          diperbarui datanya, bukan digandakan. File lama berformat nama, kelas, username, password tetap bisa diimpor.
-        </p>
-        <div class="field" style="max-width:320px">
-          <label>Kelas untuk file ini (opsional)</label>
-          <input type="text" id="siswa-import-kelas" list="daftar-kelas-siswa" placeholder="mis. 9A — kosongkan untuk pakai kolom 'kelas' di file">
-        </div>
-        <p class="subtitle" style="margin-top:-.6rem">
-          Isi kolom ini kalau semua siswa di file yang mau diimpor berasal dari satu kelas yang sama (mis. hanya kelas 9A) — nilainya akan dipakai untuk semua baris, menggantikan kolom "kelas" di file.
-        </p>
 
-        <div class="toolbar" style="margin-top:1rem">
-          <h3 style="margin:0">Daftar Siswa</h3>
+        <details class="sw-panduan">
+          <summary><span class="sw-pikon"><i class="fa-solid fa-circle-info"></i></span><span>Aturan format file impor</span><span class="sw-hint">klik untuk membuka</span></summary>
+          <div class="sw-panduan-isi">
+            <p>
+              Kolom dibaca dari <strong>judul kolom</strong> (urutan bebas), sesuai Kartu Login: <strong>Nama Peserta, NISN, Tempat Lahir, Tanggal Lahir</strong>
+              (atau satu kolom <em>Tempat, Tanggal Lahir</em>), <strong>Username, Password</strong>, plus <strong>Kelas</strong> dan <strong>Jenis Kelamin</strong> (L/P) bila ada.
+              Username/password yang sudah ada di file dipakai apa adanya (tidak diubah); bila kosong dibuatkan otomatis. Siswa dengan username yang sama
+              diperbarui datanya, bukan digandakan. File lama berformat nama, kelas, username, password tetap bisa diimpor.
+            </p>
+            <p>
+              Kolom <strong>Kelas untuk file ini</strong> diisi kalau semua siswa di file yang mau diimpor berasal dari satu kelas yang sama (mis. hanya kelas 9A) — nilainya akan dipakai untuk semua baris, menggantikan kolom "kelas" di file.
+            </p>
+          </div>
+        </details>
+
+        <div class="field sw-kelas-impor">
+          <label for="siswa-import-kelas">Kelas untuk file ini <span class="sw-opsi">opsional</span></label>
+          <input type="text" id="siswa-import-kelas" list="daftar-kelas-siswa" placeholder="mis. 9A" title="Kosongkan untuk memakai kolom 'kelas' di file">
+          <small>Kosongkan bila file sudah memiliki kolom kelas.</small>
+        </div>
+      </div>
+
+      <!-- Daftar siswa -->
+      <div class="panel sw-panel">
+        <div class="toolbar sw-bar">
+          <div class="sw-judul">
+            <span class="sw-ikon"><i class="fa-solid fa-users"></i></span>
+            <div><h3>Daftar Siswa</h3><p>Akun, kelas, dan status login seluruh siswa.</p></div>
+          </div>
           <div class="toolbar-actions">
-            <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--c-muted)">
-              Filter Kelas:
-              <select id="filter-kelas-siswa" onchange="Guru.renderTabelSiswa()" style="width:auto;flex:1"><option value="">Semua Kelas</option></select>
+            <label class="sw-filter-kelas">
+              <span>Filter Kelas</span>
+              <select id="filter-kelas-siswa" onchange="Guru.renderTabelSiswa()"><option value="">Semua Kelas</option></select>
             </label>
-            <button class="accent small" onclick="Anbk.bukaKartuLogin()" title="Cetak Kartu Login peserta (logo, QR, NISN, TTL, username, password) sesuai Filter Kelas">🪪 Cetak Kartu Login</button>
-            <button class="secondary small" onclick="Guru.unduhAkunSiswa()" title="Unduh username & password siswa (.xlsx), satu sheet per kelas. Ikuti Filter Kelas: pilih satu kelas untuk mengunduh kelas itu saja.">⬇ Unduh Akun (.xlsx)</button>
-            <button class="secondary small" onclick="Guru.resetDeviceKelas('filter-kelas-siswa')" title="Lepas kunci perangkat semua siswa di kelas yang sedang dipilih pada Filter Kelas">🔓 Lepas Semua Perangkat</button>
-            <button class="danger small" onclick="Guru.hapusKelas()" title="Hapus semua siswa di kelas yang sedang dipilih pada Filter Kelas">🗑 Hapus Kelas Ini</button>
+            <button class="accent small" onclick="Anbk.bukaKartuLogin()" title="Cetak Kartu Login peserta (logo, QR, NISN, TTL, username, password) sesuai Filter Kelas"><i class="fa-solid fa-id-card"></i> Cetak Kartu Login</button>
+            <button class="secondary small" onclick="Guru.unduhAkunSiswa()" title="Unduh username & password siswa (.xlsx), satu sheet per kelas. Ikuti Filter Kelas: pilih satu kelas untuk mengunduh kelas itu saja."><i class="fa-solid fa-file-excel"></i> Unduh Akun (.xlsx)</button>
+            <button class="secondary small" onclick="Guru.resetDeviceKelas('filter-kelas-siswa')" title="Lepas kunci perangkat semua siswa di kelas yang sedang dipilih pada Filter Kelas"><i class="fa-solid fa-unlock-keyhole"></i> Lepas Semua Perangkat</button>
+            <button class="danger small" onclick="Guru.hapusKelas()" title="Hapus semua siswa di kelas yang sedang dipilih pada Filter Kelas"><i class="fa-solid fa-trash-can"></i> Hapus Kelas Ini</button>
           </div>
         </div>
-        <div class="filter-bar"><input type="search" id="cari-siswa" placeholder="🔍 Cari nama / username..." oninput="Guru.renderTabelSiswa()" autocomplete="off"><select id="filter-login-siswa" onchange="Guru.renderTabelSiswa()" title="Saring siswa berdasarkan status login" style="width:auto"><option value="">Semua Status Login</option><option value="aktif">🟢 Sedang login (aktif)</option><option value="idle">🟡 Login, tidak aktif &gt; 15 menit</option><option value="login">🔒 Semua yang login (aktif + tidak aktif)</option><option value="belum">⚪ Belum login / sudah keluar</option></select><select id="kelompok-siswa" onchange="Guru.renderTabelSiswa()" title="Kelompokkan daftar siswa" style="width:auto"><option value="">Tanpa pengelompokan</option><option value="login">Kelompokkan: Status login</option><option value="kelas">Kelompokkan: Kelas</option><option value="kelas-login">Kelompokkan: Kelas &gt; Status login</option></select><label class="filter-cek" id="lbl-blokir-siswa" title="Tampilkan hanya yang diblokir"><input type="checkbox" id="blokir-siswa" onchange="Guru.renderTabelSiswa()"> 🚫 Akun diblokir saja <span id="blokir-siswa-jml"></span></label><span class="filter-info" id="cari-siswa-info"></span></div>
+        <div class="filter-bar"><span class="sw-cari"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="cari-siswa" placeholder="Cari nama / username" oninput="Guru.renderTabelSiswa()" autocomplete="off"></span><select id="filter-login-siswa" onchange="Guru.renderTabelSiswa()" title="Saring siswa berdasarkan status login" style="width:auto"><option value="">Semua Status Login</option><option value="aktif">Sedang login (aktif)</option><option value="idle">Login, tidak aktif &gt; 15 menit</option><option value="login">Semua yang login (aktif + tidak aktif)</option><option value="belum">Belum login / sudah keluar</option></select><select id="kelompok-siswa" onchange="Guru.renderTabelSiswa()" title="Kelompokkan daftar siswa" style="width:auto"><option value="">Tanpa pengelompokan</option><option value="login">Kelompokkan: Status login</option><option value="kelas">Kelompokkan: Kelas</option><option value="kelas-login">Kelompokkan: Kelas &gt; Status login</option></select><label class="filter-cek" id="lbl-blokir-siswa" title="Tampilkan hanya yang diblokir"><input type="checkbox" id="blokir-siswa" onchange="Guru.renderTabelSiswa()"> <i class="fa-solid fa-ban"></i> Akun diblokir saja <span id="blokir-siswa-jml"></span></label><span class="filter-info" id="cari-siswa-info"></span></div>
         <div id="ringkas-login-siswa" class="sv-info" style="margin:.2rem 0 .6rem"></div>
         <div id="daftar-siswa">Memuat...</div>
       </div>
@@ -884,34 +944,47 @@
         </div>
         <span class="menu-hero-medali" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
       </header>
-      <div class="panel" style="margin-bottom:1rem">
-        <div class="toolbar" style="align-items:center">
-          <div>
-            <h3 style="margin:0 0 .2rem">🔐 Kunci Perangkat (Device Lock)</h3>
-            <p class="subtitle" id="lock-device-status-text" style="margin:0">Memuat status...</p>
+      <!-- Kunci perangkat -->
+      <div class="panel sw-panel sl-kunci-panel">
+        <div class="toolbar sw-bar sl-bar-kunci">
+          <div class="sw-judul">
+            <span class="sw-ikon"><i class="fa-solid fa-shield-halved"></i></span>
+            <div>
+              <h3>Kunci Perangkat <span class="sl-sub">Device Lock</span></h3>
+              <p class="sl-status-teks" id="lock-device-status-text">Memuat status...</p>
+            </div>
           </div>
-          <div class="role-switch" style="margin:0;flex:none;width:auto;min-width:230px">
-            <button type="button" id="btn-lock-aktif" onclick="Guru.setPengaturanLockDevice(true)">🔒 Aktifkan</button>
-            <button type="button" id="btn-lock-nonaktif" onclick="Guru.setPengaturanLockDevice(false)">🔓 Nonaktifkan</button>
+          <div class="role-switch sl-switch" role="group" aria-label="Kunci perangkat">
+            <button type="button" id="btn-lock-aktif" onclick="Guru.setPengaturanLockDevice(true)"><i class="fa-solid fa-lock"></i> Aktifkan</button>
+            <button type="button" id="btn-lock-nonaktif" onclick="Guru.setPengaturanLockDevice(false)"><i class="fa-solid fa-lock-open"></i> Nonaktifkan</button>
           </div>
         </div>
-        <p class="subtitle" style="margin:.6rem 0 0">
-          <strong>Aktif</strong>: satu akun siswa hanya boleh login di satu perangkat dalam satu waktu (perilaku baku).
-          <strong>Tidak Aktif</strong>: siswa boleh login dari perangkat mana pun kapan saja tanpa terkunci/ditolak —
-          berguna kalau sering ganti HP saat ujian, tapi satu akun jadi bisa dipakai di banyak perangkat sekaligus.
-        </p>
+        <div class="sl-mode-grid">
+          <div class="sl-mode sl-mode-aktif">
+            <span class="sl-mode-ikon"><i class="fa-solid fa-lock"></i></span>
+            <div><b>Aktif</b><p>satu akun siswa hanya boleh login di satu perangkat dalam satu waktu (perilaku baku).</p></div>
+          </div>
+          <div class="sl-mode sl-mode-nonaktif">
+            <span class="sl-mode-ikon"><i class="fa-solid fa-lock-open"></i></span>
+            <div><b>Tidak Aktif</b><p>siswa boleh login dari perangkat mana pun kapan saja tanpa terkunci/ditolak — berguna kalau sering ganti HP saat ujian, tapi satu akun jadi bisa dipakai di banyak perangkat sekaligus.</p></div>
+          </div>
+        </div>
       </div>
 
-      <div class="panel">
-        <div class="toolbar">
-          <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--c-muted)">
-            Filter Kelas:
-            <select id="filter-kelas-login" onchange="Guru.renderTabelStatusLogin()" style="width:auto;flex:1"><option value="">Semua Kelas</option></select>
+      <!-- Daftar perangkat siswa -->
+      <div class="panel sw-panel">
+        <div class="toolbar sw-bar">
+          <label class="sw-filter-kelas">
+            <span>Filter Kelas</span>
+            <select id="filter-kelas-login" onchange="Guru.renderTabelStatusLogin()"><option value="">Semua Kelas</option></select>
           </label>
-          <button class="accent small" title="Lepas perangkat semua siswa pada kelas yang dipilih di Filter Kelas (pilih 'Semua Kelas' untuk seluruh siswa)" onclick="Guru.resetDeviceKelas('filter-kelas-login')">🔓 Lepas Semua Perangkat</button>
-          <button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-login', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-login" aria-live="polite"></span>
+          <div class="toolbar-actions">
+            <span class="segar-info" id="segar-info-tab-login" aria-live="polite"></span>
+            <button class="accent small" title="Lepas perangkat semua siswa pada kelas yang dipilih di Filter Kelas (pilih 'Semua Kelas' untuk seluruh siswa)" onclick="Guru.resetDeviceKelas('filter-kelas-login')"><i class="fa-solid fa-unlock-keyhole"></i> Lepas Semua Perangkat</button>
+            <button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-login', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button>
+          </div>
         </div>
-        <div class="filter-bar"><input type="search" id="cari-login" placeholder="🔍 Cari nama / username..." oninput="Guru.renderTabelStatusLogin()" autocomplete="off"><span class="filter-info" id="cari-login-info"></span></div>
+        <div class="filter-bar"><span class="sw-cari"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="cari-login" placeholder="Cari nama / username" oninput="Guru.renderTabelStatusLogin()" autocomplete="off"></span><span class="filter-info" id="cari-login-info"></span></div>
         <div id="tabel-status-login">Memuat...</div>
       </div>
     </section>
@@ -926,47 +999,62 @@
         <span class="menu-hero-medali" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>
       </header>
 
-      <div class="panel">
-        <h3>👤 Akun Saya</h3>
-        <p class="subtitle">Ubah nama, username, atau password yang dipakai untuk masuk ke Portal Guru.</p>
-        <div class="field"><label>Nama Lengkap</label><input type="text" id="akun-nama"></div>
-        <div class="field"><label>Username</label><input type="text" id="akun-username"></div>
-        <hr style="border:none;border-top:1px solid var(--c-line);margin:1.2rem 0">
-        <div class="field">
-          <label>Password Saat Ini</label>
-          <div style="display:flex;gap:.4rem">
-            <input type="password" id="akun-password-lama" autocomplete="current-password" placeholder="Wajib diisi untuk konfirmasi">
-            <button type="button" class="secondary icon" tabindex="-1" title="Lihat/sembunyikan sandi" onclick="toggleLihatSandi('akun-password-lama', this)">👁️</button>
+      <div class="pg-grup"><span>Akun &amp; Identitas</span></div>
+
+      <div class="panel pg-panel">
+        <div class="pg-kepala">
+          <span class="pg-ikon"><i class="fa-solid fa-user-shield"></i></span>
+          <div><h3>Akun Saya</h3><p>Ubah nama, username, atau password untuk masuk ke Portal Guru.</p></div>
+        </div>
+        <div class="pg-grid pg-grid-2">
+          <div class="field"><label>Nama Lengkap</label><input type="text" id="akun-nama"></div>
+          <div class="field"><label>Username</label><input type="text" id="akun-username"></div>
+        </div>
+        <div class="pg-sekat"><span>Ganti Password</span></div>
+        <div class="pg-grid pg-grid-3">
+          <div class="field">
+            <label>Password Saat Ini</label>
+            <div class="pg-sandi">
+              <input type="password" id="akun-password-lama" autocomplete="current-password" placeholder="Wajib diisi untuk konfirmasi">
+              <button type="button" class="secondary icon" tabindex="-1" title="Lihat/sembunyikan sandi" onclick="toggleLihatSandi('akun-password-lama', this)">👁️</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Password Baru</label>
+            <div class="pg-sandi">
+              <input type="password" id="akun-password-baru" autocomplete="new-password" placeholder="Kosongkan jika tidak ingin ganti password">
+              <button type="button" class="secondary icon" tabindex="-1" title="Lihat/sembunyikan sandi" onclick="toggleLihatSandi('akun-password-baru', this)">👁️</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ulangi Password Baru</label>
+            <div class="pg-sandi">
+              <input type="password" id="akun-password-baru2" autocomplete="new-password">
+              <button type="button" class="secondary icon" tabindex="-1" title="Lihat/sembunyikan sandi" onclick="toggleLihatSandi('akun-password-baru2', this)">👁️</button>
+            </div>
           </div>
         </div>
-        <div class="field">
-          <label>Password Baru</label>
-          <div style="display:flex;gap:.4rem">
-            <input type="password" id="akun-password-baru" autocomplete="new-password" placeholder="Kosongkan jika tidak ingin ganti password">
-            <button type="button" class="secondary icon" tabindex="-1" title="Lihat/sembunyikan sandi" onclick="toggleLihatSandi('akun-password-baru', this)">👁️</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Ulangi Password Baru</label>
-          <div style="display:flex;gap:.4rem">
-            <input type="password" id="akun-password-baru2" autocomplete="new-password">
-            <button type="button" class="secondary icon" tabindex="-1" title="Lihat/sembunyikan sandi" onclick="toggleLihatSandi('akun-password-baru2', this)">👁️</button>
-          </div>
-        </div>
-        <button class="accent" onclick="Guru.simpanAkun()">Simpan Perubahan Akun</button>
+        <div class="pg-aksi"><button class="accent" onclick="Guru.simpanAkun()"><i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Akun</button></div>
       </div>
 
-      <div class="panel">
-        <h3>🏷️ Identitas Aplikasi (Logo &amp; Nama CBT)</h3>
-        <p class="subtitle">Ganti logo dan nama aplikasi sesuai nama sekolah/instansi Anda. Begitu disimpan,
+      <div class="panel pg-panel">
+        <div class="pg-kepala">
+          <span class="pg-ikon"><i class="fa-solid fa-id-badge"></i></span>
+          <div><h3>Identitas Aplikasi <span class="pg-sub">Logo &amp; Nama CBT</span></h3><p>Sesuaikan logo dan nama aplikasi dengan sekolah/instansi Anda.</p></div>
+        </div>
+        <details class="pg-lipat">
+          <summary><span class="pg-lipat-ikon"><i class="fa-solid fa-circle-info"></i></span>Penjelasan lengkap<span class="pg-lipat-hint">Klik untuk membuka</span></summary>
+          <p>Ganti logo dan nama aplikasi sesuai nama sekolah/instansi Anda. Begitu disimpan,
           perubahan otomatis muncul di halaman login, sidebar, dan judul tab browser di semua perangkat —
           termasuk HP siswa — saat mereka membuka atau memuat ulang aplikasi, tanpa perlu update apa pun di
           perangkat masing-masing.</p>
-        <div class="field"><label>Nama Aplikasi</label>
-          <input type="text" id="branding-nama" placeholder="mis. ANBK SMP Negeri 2 Seririt">
-        </div>
-        <div class="field">
-          <label>Logo Aplikasi <span class="subtitle" style="display:inline">— opsional, kosongkan untuk pakai ikon bawaan</span></label>
+        </details>
+        <div class="pg-grid pg-grid-brand">
+          <div class="field"><label>Nama Aplikasi</label>
+            <input type="text" id="branding-nama" placeholder="mis. ANBK SMP Negeri 2 Seririt">
+          </div>
+          <div class="field">
+          <label>Logo Aplikasi <span class="pg-opsi">opsional</span></label>
           <div class="media-upload-grid" style="grid-template-columns:minmax(180px,260px)">
             <div class="media-upload-box">
               <div class="media-upload-label">🖼 Logo CBT<br><span>JPG/PNG/WebP · Maks 10 MB · idealnya persegi</span></div>
@@ -977,16 +1065,22 @@
               <button type="button" class="danger small hidden" id="branding-logo-hapus-btn" style="margin-top:.5rem;width:100%" onclick="Guru.hapusLogoAplikasi()">🗑 Hapus Logo</button>
             </div>
           </div>
+          <p class="pg-catatan">Kosongkan untuk memakai ikon bawaan.</p>
+          </div>
         </div>
-        <button class="accent" style="margin-top:.6rem" onclick="Guru.simpanBranding()">Simpan Identitas Aplikasi</button>
+        <div class="pg-aksi"><button class="accent" onclick="Guru.simpanBranding()"><i class="fa-solid fa-floppy-disk"></i> Simpan Identitas Aplikasi</button></div>
       </div>
 
-      <div class="panel" id="panel-tampilan">
-        <h3>🎨 Tampilan &amp; Tema</h3>
-        <p class="subtitle">Berlaku untuk portal guru dan portal siswa. Setiap perubahan langsung terlihat di seluruh aplikasi (pratinjau); klik <b>Simpan Tema</b> di bagian bawah agar tersimpan.</p>
+      <div class="pg-grup"><span>Tampilan</span></div>
+
+      <div class="panel pg-panel" id="panel-tampilan">
+        <div class="pg-kepala">
+          <span class="pg-ikon"><i class="fa-solid fa-palette"></i></span>
+          <div><h3>Tampilan &amp; Tema</h3><p>Berlaku untuk portal guru dan siswa. Perubahan langsung terlihat sebagai pratinjau; klik <b>Simpan Tema</b> agar tersimpan.</p></div>
+        </div>
 
         <div class="tm-sec">
-          <h4>1. Warna</h4>
+          <h4><span class="pg-no">1</span> Warna</h4>
           <div class="tm-utama">
             <div class="swatch-field"><label for="tema-primary">Warna utama</label><input type="color" id="tema-primary" oninput="Guru.ubahWarnaUtama()"></div>
             <div class="field"><label for="tema-harmoni">Harmoni warna lain</label><select id="tema-harmoni" onchange="Guru.ubahWarnaUtama()"></select></div>
@@ -994,12 +1088,12 @@
           <label class="tm-check"><input type="checkbox" id="tema-selaras" checked> Ubah juga warna sekunder, aksen, latar &amp; teks mengikuti warna utama</label>
           <p class="tm-hint">Pilih satu warna utama — seluruh warna aplikasi (sidebar, tombol, kartu, latar, grafik, tabel) ikut berubah selaras.</p>
           <div class="tm-seg" id="tema-mode-seg">
-            <button type="button" data-m="light" onclick="Guru.setMode('light')">☀️ Terang</button>
-            <button type="button" data-m="dark" onclick="Guru.setMode('dark')">🌙 Gelap</button>
-            <button type="button" data-m="auto" onclick="Guru.setMode('auto')">🖥️ Ikut Perangkat</button>
+            <button type="button" data-m="light" onclick="Guru.setMode('light')"><i class="fa-solid fa-sun"></i> Terang</button>
+            <button type="button" data-m="dark" onclick="Guru.setMode('dark')"><i class="fa-solid fa-moon"></i> Gelap</button>
+            <button type="button" data-m="auto" onclick="Guru.setMode('auto')"><i class="fa-solid fa-desktop"></i> Ikut Perangkat</button>
           </div>
           <div id="palet-preset-list" class="palet-preset-list"></div>
-          <div class="tm-actions"><button class="secondary" onclick="Guru.acakPalet()">🎲 Acak Palet Warna</button></div>
+          <div class="tm-actions"><button class="secondary" onclick="Guru.acakPalet()"><i class="fa-solid fa-dice"></i> Acak Palet Warna</button></div>
           <details class="tm-det">
             <summary>Atur warna satu per satu (lanjutan)</summary>
             <div class="theme-swatches" style="margin-top:.8rem">
@@ -1012,17 +1106,17 @@
         </div>
 
         <div class="tm-sec">
-          <h4>2. Gaya Tampilan</h4>
+          <h4><span class="pg-no">2</span> Gaya Tampilan</h4>
           <p class="tm-hint">Pilih gaya UI supaya tidak bosan. Kartu bertanda paket (mis. Portal Navy Magenta) ikut mengganti warna; yang lain memakai warna Anda saat ini.</p>
-          <div class="tm-seg" id="gaya-filter"><button type="button" class="on" data-f="semua" onclick="Guru.filterGaya('semua')">Semua</button><button type="button" data-f="terang" onclick="Guru.filterGaya('terang')">☀️ Terang</button><button type="button" data-f="gelap" onclick="Guru.filterGaya('gelap')">🌙 Gelap</button><button type="button" data-f="paket" onclick="Guru.filterGaya('paket')">🎨 Paket + warna</button></div>
+          <div class="tm-seg" id="gaya-filter"><button type="button" class="on" data-f="semua" onclick="Guru.filterGaya('semua')">Semua</button><button type="button" data-f="terang" onclick="Guru.filterGaya('terang')"><i class="fa-solid fa-sun"></i> Terang</button><button type="button" data-f="gelap" onclick="Guru.filterGaya('gelap')"><i class="fa-solid fa-moon"></i> Gelap</button><button type="button" data-f="paket" onclick="Guru.filterGaya('paket')"><i class="fa-solid fa-swatchbook"></i> Paket + warna</button></div>
           <div id="gaya-galeri" class="gaya-galeri"></div>
           <div class="tm-actions">
-            <button class="violet" onclick="Guru.acakGaya()">🎲 Acak Gaya</button>
-            <button class="secondary" onclick="Guru.acakTotal()">✨ Acak Gaya + Warna</button>
+            <button class="violet" onclick="Guru.acakGaya()"><i class="fa-solid fa-dice"></i> Acak Gaya</button>
+            <button class="secondary" onclick="Guru.acakTotal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Acak Gaya + Warna</button>
           </div>
           <p class="tm-hint" style="margin-top:.6rem">Acak Gaya meracik kombinasi baru setiap kali diklik — jumlah kemungkinannya praktis tak terbatas.</p>
           <details class="tm-det">
-            <summary>🛠️ Studio Gaya — racik sendiri</summary>
+            <summary>Studio Gaya — racik sendiri</summary>
             <div class="tm-studio">
           <div class="st"><label for="st-r">Kelengkungan sudut <b id="st-r-v"></b></label><input type="range" id="st-r" min="0" max="40" oninput="Guru.studio('r', this.value)"></div>
           <div class="st"><label for="st-elev">Kekuatan bayangan <b id="st-elev-v"></b></label><input type="range" id="st-elev" min="0" max="100" oninput="Guru.studio('elev', this.value)"></div>
@@ -1044,7 +1138,7 @@
         </div>
 
         <div class="tm-sec">
-          <h4>3. Ganti Otomatis (biar tidak bosan)</h4>
+          <h4><span class="pg-no">3</span> Ganti Otomatis <span class="pg-sub">biar tidak bosan</span></h4>
           <div class="field" style="max-width:420px">
             <select id="tema-rot">
               <option value="tetap">Tetap — selalu memakai tema di atas</option>
@@ -1056,51 +1150,99 @@
         </div>
 
         <details class="tm-det" style="margin-bottom:1rem">
-          <summary>📋 Kode Gaya — bagikan / cadangkan tampilan</summary>
+          <summary>Kode Gaya — bagikan / cadangkan tampilan</summary>
           <div class="tm-kode" style="margin-top:.8rem">
             <input type="text" id="tema-kode" placeholder="Kode gaya muncul di sini, atau tempel kode untuk memakainya">
-            <button class="secondary" onclick="Guru.salinKodeGaya()">Salin Kode</button>
-            <button class="secondary" onclick="Guru.terapkanKodeGaya()">Terapkan Kode</button>
+            <button class="secondary" onclick="Guru.salinKodeGaya()"><i class="fa-solid fa-copy"></i> Salin Kode</button>
+            <button class="secondary" onclick="Guru.terapkanKodeGaya()"><i class="fa-solid fa-check"></i> Terapkan Kode</button>
           </div>
         </details>
 
         <div class="tm-savebar">
-          <button class="accent" onclick="Guru.simpanTema()">💾 Simpan Tema</button>
-          <button class="secondary" onclick="Guru.batalTema()">↩ Batalkan Perubahan</button>
+          <button class="accent" onclick="Guru.simpanTema()"><i class="fa-solid fa-floppy-disk"></i> Simpan Tema</button>
+          <button class="secondary" onclick="Guru.batalTema()"><i class="fa-solid fa-rotate-left"></i> Batalkan Perubahan</button>
         </div>
       </div>
 
-      <div class="panel">
-        <h3>☁️ Koneksi Google Sheets</h3>
-        <p class="subtitle">Hubungkan aplikasi ke Google Sheets (lewat URL Web App Google Apps Script) supaya data tersinkron ke semua perangkat, atau lepas koneksi untuk kembali ke Mode Lokal.</p>
-        <p id="pengaturan-status-server" class="subtitle" style="font-weight:600"></p>
-        <button class="accent" onclick="UI.bukaPengaturanServer()">Atur Koneksi Google Sheets</button>
+      <div class="pg-grup"><span>Data &amp; Cadangan</span></div>
+
+      <div class="panel pg-panel">
+        <div class="pg-kepala">
+          <span class="pg-ikon"><i class="fa-solid fa-cloud"></i></span>
+          <div><h3>Koneksi Google Sheets</h3><p>Hubungkan ke Google Sheets agar data tersinkron ke semua perangkat, atau kembali ke Mode Lokal.</p></div>
+        </div>
+        <details class="pg-lipat">
+          <summary><span class="pg-lipat-ikon"><i class="fa-solid fa-circle-info"></i></span>Penjelasan lengkap<span class="pg-lipat-hint">Klik untuk membuka</span></summary>
+          <p>Hubungkan aplikasi ke Google Sheets (lewat URL Web App Google Apps Script) supaya data tersinkron ke semua perangkat, atau lepas koneksi untuk kembali ke Mode Lokal.</p>
+        </details>
+        <div class="pg-baris-aksi">
+          <p id="pengaturan-status-server" class="subtitle pg-status" style="font-weight:600"></p>
+          <button class="accent" onclick="UI.bukaPengaturanServer()"><i class="fa-solid fa-plug"></i> Atur Koneksi Google Sheets</button>
+        </div>
       </div>
 
-      <div class="panel hidden" id="pengaturan-sync-guru">
-        <h3>🗄️ Opsi Cadangan</h3>
-        <p class="subtitle">Paksa tulis data ujian yang sedang berlangsung (jawaban/status siswa) ke Google Sheets sekarang juga, tanpa menunggu jeda otomatis sekitar 1 menit. Pakai kalau angka di Pemantauan, Rekap, atau Analisis terasa belum update. Untuk memperbarui tampilan sebuah halaman, gunakan tombol <strong>Segarkan</strong> di halaman tersebut.</p>
-        <button type="button" class="secondary" onclick="Guru.paksaSinkronSekarang()"><i class="fa-solid fa-cloud-arrow-up"></i> Kirim ke Spreadsheet</button>
+      <div class="panel pg-panel" id="panel-cadangan-json">
+        <div class="pg-kepala">
+          <span class="pg-ikon"><i class="fa-solid fa-box-archive"></i></span>
+          <div><h3>Cadangan &amp; Pindah Akun <span class="pg-sub">JSON</span></h3><p>Unduh seluruh data guru sebagai satu file, lalu unggah di akun Gmail lain agar data tidak hilang.</p></div>
+        </div>
+        <details class="pg-lipat">
+          <summary><span class="pg-lipat-ikon"><i class="fa-solid fa-circle-info"></i></span>Penjelasan lengkap<span class="pg-lipat-hint">Klik untuk membuka</span></summary>
+          <p>Unduh seluruh data guru (Bank Soal, Ujian, Data Siswa, dan paket Survei) sebagai satu file <strong>.json</strong>. Jika nanti ingin pindah ke akun Gmail / Google Sheets lain, buka aplikasi di akun baru lalu <strong>unggah file ini</strong> agar datanya tidak hilang. Berlaku di Mode Lokal maupun Mode Server.</p>
+        </details>
+        <div class="pg-kartu-aksi">
+          <div class="pg-aksi-kartu">
+            <span class="pg-aksi-ikon"><i class="fa-solid fa-download"></i></span>
+            <button type="button" class="accent" onclick="Guru.unduhCadanganJson()"><i class="fa-solid fa-download"></i> Unduh Cadangan (.json)</button>
+            <p>File berisi password siswa &amp; kunci jawaban — simpan di tempat aman dan jangan dibagikan.</p>
+          </div>
+          <div class="pg-aksi-kartu">
+            <span class="pg-aksi-ikon"><i class="fa-solid fa-upload"></i></span>
+            <input type="file" id="input-cadangan-json" accept=".json,application/json" class="hidden" onchange="Guru.pulihkanDariJson(event)">
+            <button type="button" class="secondary" onclick="document.getElementById('input-cadangan-json').click()"><i class="fa-solid fa-upload"></i> Unggah &amp; Pulihkan Cadangan</button>
+            <p>Data dari file ditambahkan ke akun ini. Siswa dengan username yang sudah ada, ujian dengan token yang sudah ada, dan soal yang sama persis dilewati supaya tidak ganda.</p>
+          </div>
+        </div>
       </div>
 
-      <div class="panel">
-        <h3>🔁 Sinkronisasi Paksa (lapisan kedua)</h3>
-        <p class="subtitle">
+      <div class="panel pg-panel hidden" id="pengaturan-sync-guru">
+        <div class="pg-kepala">
+          <span class="pg-ikon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+          <div><h3>Opsi Cadangan</h3><p>Paksa tulis data ujian yang sedang berlangsung ke Google Sheets sekarang juga.</p></div>
+        </div>
+        <details class="pg-lipat">
+          <summary><span class="pg-lipat-ikon"><i class="fa-solid fa-circle-info"></i></span>Penjelasan lengkap<span class="pg-lipat-hint">Klik untuk membuka</span></summary>
+          <p>Paksa tulis data ujian yang sedang berlangsung (jawaban/status siswa) ke Google Sheets sekarang juga, tanpa menunggu jeda otomatis sekitar 1 menit. Pakai kalau angka di Pemantauan, Rekap, atau Analisis terasa belum update. Untuk memperbarui tampilan sebuah halaman, gunakan tombol <strong>Segarkan</strong> di halaman tersebut.</p>
+        </details>
+        <div class="pg-aksi pg-aksi-kiri"><button type="button" class="secondary" onclick="Guru.paksaSinkronSekarang()"><i class="fa-solid fa-cloud-arrow-up"></i> Kirim ke Spreadsheet</button></div>
+      </div>
+
+      <div class="panel pg-panel">
+        <div class="pg-kepala">
+          <span class="pg-ikon"><i class="fa-solid fa-arrows-rotate"></i></span>
+          <div><h3>Sinkronisasi Paksa <span class="pg-sub">lapisan kedua</span></h3><p>Tarik atau kirim ulang data secara manual sebagai lapisan cadangan.</p></div>
+        </div>
+        <details class="pg-lipat">
+          <summary><span class="pg-lipat-ikon"><i class="fa-solid fa-circle-info"></i></span>Penjelasan lengkap<span class="pg-lipat-hint">Klik untuk membuka</span></summary>
+          <p>
           Data guru (soal/ujian/siswa) normalnya sudah langsung terkirim ke Google Sheets setiap kali disimpan, dan
           tiap tab menarik ulang data otomatis tiap beberapa detik saat Mode Server aktif. Dua tombol ini adalah
           <strong>lapisan cadangan manual</strong> untuk berjaga-jaga, atau untuk memindahkan data yang sempat dibuat
           saat masih Mode Lokal ke Google Sheets begitu Mode Server diaktifkan.
-        </p>
-        <div class="row" style="align-items:flex-start">
-          <div class="field">
-            <button class="secondary" style="width:100%" onclick="Guru.tarikDataDariSheetPaksa()">⬇ Tarik Data dari Spreadsheet Sekarang</button>
-            <p class="subtitle" style="margin-top:.4rem">Menarik ulang seluruh Bank Soal, Ujian, dan Data Siswa dari
+          </p>
+        </details>
+        <div class="pg-kartu-aksi">
+          <div class="pg-aksi-kartu">
+            <span class="pg-aksi-ikon"><i class="fa-solid fa-cloud-arrow-down"></i></span>
+            <button class="secondary" onclick="Guru.tarikDataDariSheetPaksa()"><i class="fa-solid fa-download"></i> Tarik Data dari Spreadsheet Sekarang</button>
+            <p>Menarik ulang seluruh Bank Soal, Ujian, dan Data Siswa dari
               Google Sheets saat ini juga (tanpa menunggu 8 detik), sekaligus menyimpan salinannya sebagai cadangan
               lokal di perangkat ini.</p>
           </div>
-          <div class="field">
-            <button class="secondary" style="width:100%" onclick="Guru.kirimDataLokalKeSheetPaksa()">⬆ Kirim Data Lokal ke Spreadsheet Sekarang</button>
-            <p class="subtitle" style="margin-top:.4rem">Mengirim seluruh data yang ada di penyimpanan lokal (Mode
+          <div class="pg-aksi-kartu">
+            <span class="pg-aksi-ikon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+            <button class="secondary" onclick="Guru.kirimDataLokalKeSheetPaksa()"><i class="fa-solid fa-upload"></i> Kirim Data Lokal ke Spreadsheet Sekarang</button>
+            <p>Mengirim seluruh data yang ada di penyimpanan lokal (Mode
               Lokal) perangkat ini — Bank Soal, Data Siswa, Ujian — ke Google Sheets yang sedang terhubung. Pakai
               sekali saat pertama kali pindah dari Mode Lokal ke Mode Server; mengulanginya akan membuat data ganda.</p>
           </div>
@@ -1521,7 +1663,7 @@
 
 <!-- ======================= KONFIRMASI DATA PESERTA (setelah login) ======================= -->
 <div id="siswa-portal" class="anbk-page hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" data-aksi="kembali" onclick="Anbk.kembaliKeKonfirmasiData()"><i class="fa-solid fa-key"></i> Ganti Token</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" data-aksi="kembali" onclick="Anbk.kembaliKeKonfirmasiData()"><i class="fa-solid fa-key"></i> Ganti Token</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
   <main class="anbk-wrap anbk-konf">
     <section class="anbk-card anbk-card-token">
       <div class="anbk-token-row">Token : <b id="kd-token-tampil">------</b> <button type="button" class="anbk-btn anbk-btn-green anbk-btn-xs" id="kd-salin" onclick="Anbk.salinTokenAktif(this)" aria-label="Salin token" title="Salin token"><i class="fa-regular fa-copy"></i> <span>Salin</span></button> <button type="button" class="anbk-btn anbk-btn-primary anbk-btn-xs" id="kd-refresh" onclick="Anbk.segarkanToken(true)">Refresh</button></div>
@@ -1557,7 +1699,7 @@
 
 <!-- ======================= PORTAL SISWA: DASHBOARD & MENU ======================= -->
 <div id="sw-screen" class="anbk-page am-scope hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" onclick="PortalSiswa.mulaiSimulasi()"><i class="fa-solid fa-play"></i> Mulai Simulasi</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" onclick="PortalSiswa.mulaiSimulasi()"><i class="fa-solid fa-play"></i> Mulai Simulasi</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
   <div class="sw-wrap">
     <aside class="sw-card sw-side" id="sw-side" aria-label="Menu siswa"></aside>
     <main class="sw-main" id="sw-isi" aria-live="polite"></main>
@@ -1567,7 +1709,7 @@
 
 <!-- ======================= KONFIRMASI TES (setelah token benar) ======================= -->
 <div id="tes-konfirmasi-screen" class="anbk-page hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" data-aksi="kembali" onclick="Anbk.kembaliKeKonfirmasiData()"><i class="fa-solid fa-key"></i> Ganti Token</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user" onclick="Anbk.menuUser(event)" role="button" tabindex="0"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span><div class="anbk-usermenu hidden"><button type="button" data-aksi="kembali" onclick="Anbk.kembaliKeKonfirmasiData()"><i class="fa-solid fa-key"></i> Ganti Token</button><button type="button" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div></div></div></header>
   <main class="anbk-center">
     <section class="anbk-card anbk-card-tes">
       <h2>Konfirmasi Tes</h2>
@@ -1586,7 +1728,7 @@
 
 <!-- ======================= LAYAR UJIAN ======================= -->
 <div id="ujian-screen" class="anbk-page hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <main class="anbk-wrap anbk-wrap-ujian">
     <section class="anbk-card anbk-card-ujian">
       <div class="anbk-u-top">
@@ -1659,7 +1801,7 @@
 
 <!-- ======================= KONFIRMASI SELESAI TES ======================= -->
 <div id="modal-kumpul" class="anbk-page anbk-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="kumpul-judul">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <main class="anbk-center">
     <section class="anbk-card anbk-card-selesai">
       <h2 id="kumpul-judul">Konfirmasi Tes</h2>
@@ -1688,7 +1830,7 @@
 
 <!-- ======================= SURVEI KARAKTER / SULINGJAR (setelah tes) ======================= -->
 <div id="survei-screen" class="anbk-page hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <main class="anbk-wrap anbk-wrap-ujian">
     <section class="anbk-card anbk-card-ujian">
       <div class="anbk-u-top">
@@ -1713,7 +1855,7 @@
 
 <!-- ======================= UNGGAH BUKTI ORAK-ORIK (setelah nilai terkirim, sebelum nilai tampil) ======================= -->
 <div id="bukti-screen" class="anbk-page anbk-legacy hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <div class="bukti-card">
     <div class="bukti-terkirim"><i class="fa-solid fa-circle-check"></i><div><b>Jawaban Anda sudah terkirim</b><span id="bukti-terkirim-sub">Nilai Anda sudah tersimpan aman di server.</span></div></div>
     <p class="hasil-eyebrow">Langkah Terakhir</p>
@@ -1738,7 +1880,7 @@
 
 <!-- ======================= HASIL UJIAN ======================= -->
 <div id="hasil-screen" class="anbk-page anbk-legacy hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <div class="hasil-card" id="hasil-card">
     <div class="hasil-icon-wrap" id="hasil-icon-wrap">
       <i class="fa-solid fa-check" id="hasil-icon"></i>
@@ -1764,7 +1906,7 @@
 
 <!-- ======================= DETAIL JAWABAN (siswa) ======================= -->
 <div id="detail-screen" class="anbk-page anbk-legacy hidden">
-  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI ANBK</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
+  <header class="anbk-hero"><div class="anbk-hero-in"><div class="anbk-brand"><img class="anbk-logo-tw" src="icons/tutwuri.png" alt="Tut Wuri Handayani"><img class="anbk-logo-sch" src="icons/smpn2.png" alt="SMP Negeri 2 Seririt"><div class="anbk-brand-t"><b>PUSMENDIK</b><span>APLIKASI TKA</span></div></div><div class="anbk-user"><span class="anbk-user-nama"></span><span class="anbk-user-ico"><i class="fa-solid fa-graduation-cap"></i></span></div></div></header>
   <div class="detail-wrap">
     <div class="detail-top">
       <button type="button" class="secondary" onclick="ExamEngine.tutupDetailJawaban()"><i class="fa-solid fa-arrow-left"></i> Kembali ke Hasil</button>
@@ -1802,7 +1944,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=93"></script>
+<script src="app.js?v=96"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=34"></script>
@@ -1818,7 +1960,11 @@
 <script src="portal-siswa.js?v=10"></script>
 <script src="tombol-kembali.js?v=6"></script>
 <script src="foto-profil.js?v=3"></script>
-<script src="tombol.js?v=3"></script>
+<script src="tombol.js?v=5"></script>
+<script src="hasil-mewah.js?v=1"></script>
+<script src="popup-blokir.js?v=1"></script>
+<script src="siswa-mewah.js?v=1"></script>
+<script src="saran.js?v=1"></script>
 <script src="pwa.js?v=1"></script>
 </body>
 </html>

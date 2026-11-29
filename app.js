@@ -3879,6 +3879,7 @@ const Auth = {
         Anbk.tampilKonfirmasiData();
         Siswa.terapkanStatusBlokir(res.user.blokir);
         Siswa.mulaiPing();
+        if (res.user.blokir && res.user.blokir.aktif && typeof PopupBlokir !== 'undefined') PopupBlokir.tampil(res.user.blokir); // pop up mewah: akun diblokir + alasan guru
         BuktiUI.pulihkanTertunda(); // login ulang saat masih punya unggahan bukti tertunda -> langsung kembali ke halaman unggah
       }
     } finally {
@@ -7087,20 +7088,24 @@ const Guru = {
 
   _barisSiswaHtml_(s) {
     const st = Guru.statusLoginSiswa_(s);
-    const labelLogin = st === 'aktif' ? '🟢 Sedang login' : (st === 'idle' ? '🟡 Login, tidak aktif' : '⚪ Belum login');
+    const labelLogin = st === 'aktif' ? 'Sedang login' : (st === 'idle' ? 'Login, tidak aktif' : 'Belum login');
     const kelasBadge = st === 'belum' ? 'no' : 'ok';
+    const salin = (nilai, jenis) => `<button type="button" class="btn-salin-token" title="Salin ${jenis.toLowerCase()}" aria-label="Salin ${jenis.toLowerCase()} ${escapeHtml_(s.nama)}" data-salin="${escapeHtml_(nilai)}" onclick="salinNilai(this, '${jenis}')"><i class="fa-regular fa-copy"></i></button>`;
     return `<tr>
-        <td>${typeof FotoProfil !== 'undefined' ? FotoProfil.miniGuru(s) : ''}</td>
-        <td style="white-space:nowrap">${escapeHtml_(s.username)} <button type="button" class="btn-salin-token" title="Salin username" aria-label="Salin username ${escapeHtml_(s.nama)}" data-salin="${escapeHtml_(s.username)}" onclick="salinNilai(this, 'Username')">📋</button></td><td style="white-space:nowrap">${escapeHtml_(s.password)} <button type="button" class="btn-salin-token" title="Salin password" aria-label="Salin password ${escapeHtml_(s.nama)}" data-salin="${escapeHtml_(s.password)}" onclick="salinNilai(this, 'Password')">📋</button></td><td>${escapeHtml_(s.nama)}</td><td>${escapeHtml_(s.nisn || '')}</td><td>${escapeHtml_(s.kelas)}</td>
-        <td><span class="badge ${kelasBadge}" title="${s.lastPing ? 'Aktif terakhir: ' + escapeHtml_(formatSudahBerapaLama(s.lastPing)) : 'Belum ada aktivitas tercatat'}">${labelLogin}</span>${s.online && s.lastPing ? `<div style="font-size:.76rem;color:var(--c-muted);margin-top:.15rem">${escapeHtml_(formatSudahBerapaLama(s.lastPing))}</div>` : ''}
-          ${s.blokir ? `<br><span class="badge no" title="${escapeHtml_(s.blokirAlasan || 'Tanpa alasan')}">🚫 Diblokir</span>${s.blokirAlasan ? `<div style="font-size:.78rem;color:var(--c-muted);margin-top:.2rem">${escapeHtml_(s.blokirAlasan)}</div>` : ''}` : ''}</td>
+        <td class="sw-foto">${typeof FotoProfil !== 'undefined' ? FotoProfil.miniGuru(s) : ''}</td>
+        <td class="sw-user"><span class="sw-kode">${escapeHtml_(s.username)}</span>${salin(s.username, 'Username')}</td>
+        <td class="sw-pass"><span class="sw-kode">${escapeHtml_(s.password)}</span>${salin(s.password, 'Password')}</td>
+        <td class="sw-nama">${escapeHtml_(s.nama)}</td>
+        <td class="sw-nisn">${escapeHtml_(s.nisn || '')}</td>
+        <td class="sw-kelas"><span class="sw-kelas-pil">${escapeHtml_(s.kelas)}</span></td>
+        <td class="sw-status"><span class="badge sw-st sw-st-${st} ${kelasBadge}" title="${s.lastPing ? 'Aktif terakhir: ' + escapeHtml_(formatSudahBerapaLama(s.lastPing)) : 'Belum ada aktivitas tercatat'}">${labelLogin}</span>${s.online && s.lastPing ? `<div class="sw-waktu">${escapeHtml_(formatSudahBerapaLama(s.lastPing))}</div>` : ''}${s.blokir ? `<div class="sw-blokir-info"><span class="badge no sw-st sw-st-blokir" title="${escapeHtml_(s.blokirAlasan || 'Tanpa alasan')}"><i class="fa-solid fa-ban"></i> Diblokir</span>${s.blokirAlasan ? `<div class="sw-alasan">${escapeHtml_(s.blokirAlasan)}</div>` : ''}</div>` : ''}</td>
         <td class="aksi">
           ${s.blokir
-            ? `<button class="ok small" onclick="Guru.bukaBlokirSiswa('${s.id}')">✅ Buka Blokir</button>`
-            : `<button class="secondary small" onclick="Guru.blokirSiswa('${s.id}')">🚫 Blokir</button>`}
-          ${s.online ? `<button class="secondary small" onclick="Guru.resetDevice('${s.id}')">Lepas Kunci</button>` : ''}
-          <button class="secondary small" onclick="Guru.bukaEditSiswa('${s.id}')">Ubah</button>
-          <button class="danger small" onclick="Guru.hapusSiswa('${s.id}')">Hapus</button>
+            ? `<button class="ok small" onclick="Guru.bukaBlokirSiswa('${s.id}')"><i class="fa-solid fa-lock-open"></i> Buka Blokir</button>`
+            : `<button class="secondary small" onclick="Guru.blokirSiswa('${s.id}')"><i class="fa-solid fa-ban"></i> Blokir</button>`}
+          ${s.online ? `<button class="secondary small" onclick="Guru.resetDevice('${s.id}')"><i class="fa-solid fa-unlock-keyhole"></i> Lepas Kunci</button>` : ''}
+          <button class="secondary small" onclick="Guru.bukaEditSiswa('${s.id}')"><i class="fa-solid fa-pen"></i> Ubah</button>
+          <button class="danger small" onclick="Guru.hapusSiswa('${s.id}')"><i class="fa-solid fa-trash-can"></i> Hapus</button>
         </td>
       </tr>`;
   },
@@ -7120,7 +7125,7 @@ const Guru = {
     dasar.forEach(s => { hit[Guru.statusLoginSiswa_(s)]++; });
     const ring = document.getElementById('ringkas-login-siswa');
     if (ring) ring.innerHTML = semua.length
-      ? `<span><b>${hit.aktif}</b> 🟢 sedang login</span><span><b>${hit.idle}</b> 🟡 login, tidak aktif</span><span><b>${hit.belum}</b> ⚪ belum login</span><span>dari <b>${dasar.length}</b> siswa</span>`
+      ? `<span class="sw-chip sw-chip-aktif"><i class="sw-dot sw-dot-aktif"></i><b>${hit.aktif}</b> sedang login</span><span class="sw-chip sw-chip-idle"><i class="sw-dot sw-dot-idle"></i><b>${hit.idle}</b> login, tidak aktif</span><span class="sw-chip sw-chip-belum"><i class="sw-dot sw-dot-belum"></i><b>${hit.belum}</b> belum login</span><span class="sw-chip sw-chip-total">dari <b>${dasar.length}</b> siswa</span>`
       : '';
 
     const lolosLogin = (s) => {
@@ -7138,10 +7143,10 @@ const Guru = {
 
     const urutNama = (a, b) => String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' });
     const urutKelas = (a, b) => String(a || '').localeCompare(String(b || ''), 'id', { numeric: true });
-    const LABEL = { aktif: '🟢 Sedang login', idle: '🟡 Login, tidak aktif', belum: '⚪ Belum login / sudah keluar' };
+    const LABEL = { aktif: '<i class="sw-dot sw-dot-aktif"></i>Sedang login', idle: '<i class="sw-dot sw-dot-idle"></i>Login, tidak aktif', belum: '<i class="sw-dot sw-dot-belum"></i>Belum login / sudah keluar' };
     const urutStatus = ['aktif', 'idle', 'belum'];
     const NKOL = 8;
-    const barisGrup = (teks, jml, tingkat) => `<tr class="grup-siswa"><td colspan="${NKOL}" style="background:${tingkat === 1 ? 'rgba(13,110,253,.10)' : 'rgba(128,128,128,.12)'};font-weight:700;padding:.45rem .7rem">${teks} <span style="font-weight:500;color:var(--c-muted)">(${jml} siswa)</span></td></tr>`;
+    const barisGrup = (teks, jml, tingkat) => `<tr class="grup-siswa grup-t${tingkat}"><td colspan="${NKOL}"><span class="sw-grup-teks">${teks}</span> <span class="sw-grup-jml">${jml} siswa</span></td></tr>`;
 
     let isi = '';
     if (kelompok === 'login') {
@@ -7154,12 +7159,12 @@ const Guru = {
       kelasList.forEach(k => {
         const g = data.filter(s => String(s.kelas || '').trim() === k);
         const h = { aktif: 0, idle: 0 }; g.forEach(s => { const st = Guru.statusLoginSiswa_(s); if (st !== 'belum') h[st]++; });
-        const ket = `Kelas ${escapeHtml_(k || '(tanpa kelas)')} — 🟢 ${h.aktif} aktif · 🟡 ${h.idle} tidak aktif`;
+        const ket = `Kelas ${escapeHtml_(k || '(tanpa kelas)')}<span class="sw-grup-sub"><i class="sw-dot sw-dot-aktif"></i>${h.aktif} aktif<i class="sw-dot sw-dot-idle"></i>${h.idle} tidak aktif</span>`;
         isi += barisGrup(ket, g.length, 1);
         if (kelompok === 'kelas-login') {
           urutStatus.forEach(st => {
             const gg = g.filter(s => Guru.statusLoginSiswa_(s) === st).sort(urutNama);
-            if (gg.length) isi += barisGrup('&nbsp;&nbsp;' + LABEL[st], gg.length, 2) + gg.map(Guru._barisSiswaHtml_).join('');
+            if (gg.length) isi += barisGrup(LABEL[st], gg.length, 2) + gg.map(Guru._barisSiswaHtml_).join('');
           });
         } else {
           isi += g.slice().sort(urutNama).map(Guru._barisSiswaHtml_).join('');
@@ -7169,9 +7174,9 @@ const Guru = {
       isi = data.map(Guru._barisSiswaHtml_).join('');
     }
 
-    cont.innerHTML = (jmlBlokir ? `<p class="subtitle" style="margin-bottom:.6rem">🚫 <strong>${jmlBlokir}</strong> akun siswa sedang diblokir (tidak bisa mengikuti kuis).</p>` : '') +
-      `<table class="ledger"><thead><tr><th>Foto</th><th>Username</th><th>Password</th><th>Nama</th><th>NISN</th><th>Kelas</th><th>Status Login</th><th></th></tr></thead><tbody>` +
-      isi + `</tbody></table>`;
+    cont.innerHTML = (jmlBlokir ? `<p class="subtitle sw-info-blokir"><i class="fa-solid fa-ban"></i> <strong>${jmlBlokir}</strong> akun siswa sedang diblokir (tidak bisa mengikuti kuis).</p>` : '') +
+      `<div class="sw-tabel-bungkus"><table class="ledger"><thead><tr><th>Foto</th><th>Username</th><th>Password</th><th>Nama</th><th>NISN</th><th>Kelas</th><th>Status Login</th><th></th></tr></thead><tbody>` +
+      isi + `</tbody></table></div>`;
   },
 
   bukaEditSiswa(id) {
@@ -7254,8 +7259,8 @@ const Guru = {
       judul: 'Blokir Akun Siswa', tipe: 'danger', ikon: 'fa-user-lock',
       pesan: `Akun **${s.nama}** tidak akan bisa mengikuti kuis selama diblokir. Teman sekelasnya tetap bisa mengerjakan.`,
       rincian: [['Siswa', s.nama], ['Kelas', s.kelas]],
-      label: 'Alasan (opsional, terlihat oleh siswa)', nilai: 'Tidak serius mengerjakan soal kuis', multiline: true, maksimal: 200,
-      chips: ['Tidak serius mengerjakan soal kuis', 'Menjawab asal-asalan', 'Melanggar tata tertib ujian'],
+      label: 'Alasan blokir (pilih salah satu atau ketik sendiri — tampil di pop up siswa)', nilai: 'Tidak serius mengerjakan soal kuis', multiline: true, maksimal: 200,
+      chips: ['Tidak serius mengerjakan soal kuis', 'Menjawab asal-asalan', 'Melanggar tata tertib ujian', 'Mencoba berbuat curang', 'Mengganggu teman saat ujian'],
       teksYa: 'Blokir Akun'
     });
     if (alasan === null) return; // dibatalkan
@@ -7321,8 +7326,8 @@ const Guru = {
     if (btnAktif) btnAktif.classList.toggle('active', !!aktif);
     if (btnNonaktif) btnNonaktif.classList.toggle('active', !aktif);
     if (teks) teks.innerHTML = aktif
-      ? '<span class="badge ok">🔒 Aktif</span> — tiap akun siswa terkunci ke satu perangkat saat login/ujian.'
-      : '<span class="badge no">🔓 Tidak Aktif</span> — siswa boleh login dari perangkat mana pun, tidak ada yang terkunci.';
+      ? '<span class="badge ok sl-lock-badge"><i class="fa-solid fa-lock"></i> Aktif</span><span>tiap akun siswa terkunci ke satu perangkat saat login/ujian.</span>'
+      : '<span class="badge no sl-lock-badge"><i class="fa-solid fa-lock-open"></i> Tidak Aktif</span><span>siswa boleh login dari perangkat mana pun, tidak ada yang terkunci.</span>';
   },
 
   async setPengaturanLockDevice(aktif) {
@@ -7363,20 +7368,20 @@ const Guru = {
     tampilkanInfoFilter_('cari-login-info', data.length, semua.length);
     if (semua.length === 0) { cont.innerHTML = '<p class="subtitle">Belum ada data siswa.</p>'; return; }
     if (data.length === 0) { cont.innerHTML = `<p class="subtitle">Tidak ada siswa yang cocok${filterKelas ? ` di kelas "${escapeHtml_(filterKelas)}"` : ''} dengan pencarian ini.</p>`; return; }
-    cont.innerHTML = `<table class="ledger"><thead><tr><th>Nama</th><th>Kelas</th><th>Username</th><th>Status</th><th>Device ID Terkunci</th><th>Terakhir Aktif</th><th></th></tr></thead><tbody>` +
+    cont.innerHTML = `<div class="sw-tabel-bungkus"><table class="ledger"><thead><tr><th>Nama</th><th>Kelas</th><th>Username</th><th>Status</th><th>Device ID Terkunci</th><th>Terakhir Aktif</th><th></th></tr></thead><tbody>` +
       data.map(s => `<tr>
-        <td>${escapeHtml_(s.nama)}</td><td>${escapeHtml_(s.kelas)}</td><td>${escapeHtml_(s.username)}</td>
-        <td><span class="badge ${s.online ? 'ok' : 'no'}">${s.online ? '🔒 Terkunci' : '🔓 Bebas'}</span></td>
-        <td style="font-family:monospace;font-size:.8rem">${s.deviceId ? escapeHtml_(s.deviceId) : '-'}</td>
-        <td style="font-size:.85rem">${s.lastPing ? formatSudahBerapaLama(s.lastPing) : '-'}</td>
-        <td class="aksi">${s.online ? `<button class="secondary small" onclick="Guru.resetDevice('${s.id}')">🔓 Buka Kunci Akun</button>` : ''}</td>
-      </tr>`).join('') + `</tbody></table>
-      <p class="subtitle" style="margin-top:.8rem">
+        <td class="sw-nama">${escapeHtml_(s.nama)}</td><td class="sw-kelas"><span class="sw-kelas-pil">${escapeHtml_(s.kelas)}</span></td><td class="sw-user"><span class="sw-kode">${escapeHtml_(s.username)}</span></td>
+        <td class="sw-status"><span class="badge sl-st ${s.online ? 'sl-kunci' : 'sl-bebas'}"><i class="fa-solid ${s.online ? 'fa-lock' : 'fa-lock-open'}"></i> ${s.online ? 'Terkunci' : 'Bebas'}</span></td>
+        <td class="sl-device">${s.deviceId ? `<span class="sl-device-id">${escapeHtml_(s.deviceId)}</span>` : '<span class="sl-kosong">-</span>'}</td>
+        <td class="sl-waktu">${s.lastPing ? formatSudahBerapaLama(s.lastPing) : '<span class="sl-kosong">-</span>'}</td>
+        <td class="aksi">${s.online ? `<button class="secondary small sl-buka" onclick="Guru.resetDevice('${s.id}')"><i class="fa-solid fa-unlock-keyhole"></i> Buka Kunci Akun</button>` : ''}</td>
+      </tr>`).join('') + `</tbody></table></div>
+      <p class="subtitle sl-catatan"><i class="fa-solid fa-circle-info"></i><span>
         Satu akun siswa hanya bisa dipakai di satu perangkat (HP/komputer) dalam satu waktu, ditandai lewat
         <strong>Device ID</strong> di atas. Kalau siswa perlu pindah ke perangkat lain (HP rusak, ganti komputer,
-        dsb.) sementara statusnya masih "🔒 Terkunci", klik <strong>"Buka Kunci Akun"</strong> di baris siswa
+        dsb.) sementara statusnya masih "Terkunci", klik <strong>"Buka Kunci Akun"</strong> di baris siswa
         tersebut agar ia bisa login dari perangkat yang baru.
-      </p>`;
+      </span></p>`;
   },
 
   async tambahSiswaManual() {
@@ -7931,6 +7936,124 @@ const Guru = {
       if (r.ok) berhasilUjian++;
     }
     toast(`Selesai: ${berhasilSoal} soal, ${berhasilSiswa} siswa, ${berhasilUjian} ujian terkirim ke Google Sheets.`, 'success');
+    Guru.muatBankSoal(); Guru.muatDaftarSiswa(); Guru.muatDaftarUjian();
+  },
+
+  // ---------------- CADANGAN & PINDAH AKUN (JSON) ----------------
+  // Unduh: Bank Soal + Ujian + Data Siswa + Paket Survei milik guru ini -> satu file .json.
+  // Unggah: data dari file ditambahkan ke akun/penyimpanan yang sedang dipakai (Mode Lokal atau
+  // Server), memakai aksi API yang sama dengan impor biasa. ID soal diberi ulang, lalu soal_ids
+  // tiap ujian dipetakan ke ID baru. Data yang sudah ada (siswa/ujian/soal) dilewati agar tidak ganda.
+  async unduhCadanganJson() {
+    toast('Menyiapkan cadangan...');
+    const gid = state.user.id;
+    const [rSoal, rSiswa, rUjian, rSurvei] = await Promise.all([
+      api('getBankSoal', { guruId: gid }),
+      api('getDaftarSiswa', {}),
+      api('getDaftarUjian', { guruId: gid }),
+      api('getPaketSurvei', { guruId: gid })
+    ]);
+    if (!rSoal.ok || !rSiswa.ok || !rUjian.ok) {
+      toast('Gagal menyiapkan cadangan: ' + (rSoal.error || rSiswa.error || rUjian.error || 'tidak diketahui'), 'error');
+      return;
+    }
+    const berkas = {
+      format: 'cbt-cadangan', versi: 1, dibuat: new Date().toISOString(),
+      mode: modeServerAktif() ? 'server' : 'lokal',
+      data: {
+        bankSoal: rSoal.data || [],
+        siswa: (rSiswa.data || []).map(s => ({
+          username: s.username, password: s.password, nama: s.nama, kelas: s.kelas,
+          nisn: s.nisn || '', jenis_kelamin: s.jenis_kelamin || '', tempat_lahir: s.tempat_lahir || '', tanggal_lahir: s.tanggal_lahir || '',
+          blokir: s.blokir ? 'ya' : '', blokir_alasan: s.blokirAlasan || '', blokir_sejak: s.blokirSejak || ''
+        })),
+        ujian: rUjian.data || [],
+        paketSurvei: (rSurvei && rSurvei.ok && rSurvei.data) ? rSurvei.data : []
+      }
+    };
+    const d = berkas.data;
+    const tgl = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([JSON.stringify(berkas)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cadangan-cbt-' + tgl + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast(`Cadangan diunduh: ${d.bankSoal.length} soal, ${d.siswa.length} siswa, ${d.ujian.length} ujian, ${d.paketSurvei.length} paket survei.`, 'success');
+  },
+
+  async pulihkanDariJson(ev) {
+    const input = ev.target;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    let berkas = null;
+    try { berkas = JSON.parse(await file.text()); } catch (e) { berkas = null; }
+    const d = berkas && berkas.format === 'cbt-cadangan' && berkas.data;
+    if (!d) { toast('File bukan cadangan yang valid. Gunakan file .json hasil "Unduh Cadangan".', 'error'); return; }
+    const lSoal = Array.isArray(d.bankSoal) ? d.bankSoal : [];
+    const lSiswa = Array.isArray(d.siswa) ? d.siswa : [];
+    const lUjian = Array.isArray(d.ujian) ? d.ujian : [];
+    const lSurvei = Array.isArray(d.paketSurvei) ? d.paketSurvei : [];
+    if (lSoal.length + lSiswa.length + lUjian.length + lSurvei.length === 0) { toast('File cadangan kosong.', 'error'); return; }
+    if (!(await Dialog.konfirmasi({
+      judul: 'Pulihkan Data dari Cadangan?', tipe: 'warning', ikon: 'fa-upload',
+      pesan: 'Data dari file akan **ditambahkan** ke akun ini. Siswa (username sama), ujian (token sama), dan soal yang persis sama akan dilewati. Data yang sudah ada tidak diubah.',
+      rincian: [['Soal', String(lSoal.length)], ['Siswa', String(lSiswa.length)], ['Ujian', String(lUjian.length)], ['Paket survei', String(lSurvei.length)]],
+      teksYa: 'Ya, Pulihkan'
+    }))) return;
+
+    toast('Memulihkan data...');
+    const gid = state.user.id;
+    const [eSoal, eSiswa, eUjian] = await Promise.all([
+      api('getBankSoal', { guruId: gid }), api('getDaftarSiswa', {}), api('getDaftarUjian', { guruId: gid })
+    ]);
+    if (!eSoal.ok || !eSiswa.ok || !eUjian.ok) { toast('Gagal membaca data akun ini: ' + (eSoal.error || eSiswa.error || eUjian.error || 'tidak diketahui'), 'error'); return; }
+    const sigSoal = s => [s.kategori, s.subkategori, s.tipe, s.pertanyaan, s.opsi_json, s.kunci_json].map(x => String(x == null ? '' : x).trim().toLowerCase()).join('\u0001');
+    const adaSoal = new Map((eSoal.data || []).map(s => [sigSoal(s), s.id]));
+    const adaUser = new Set((eSiswa.data || []).map(s => String(s.username).trim().toLowerCase()));
+    const adaToken = new Set((eUjian.data || []).map(u => String(u.token)));
+
+    let nSoal = 0, nSiswa = 0, nUjian = 0, nSurvei = 0, lewat = 0, gagal = 0;
+    const petaId = {};
+
+    // 1) Soal (yang sudah ada dipetakan ke ID soal yang ada, supaya ujian tetap tersambung)
+    const baruSoal = [], idLamaBaru = [];
+    lSoal.forEach(s => {
+      const sig = sigSoal(s);
+      if (adaSoal.has(sig)) { petaId[s.id] = adaSoal.get(sig); lewat++; return; }
+      const c = Object.assign({}, s); delete c.id; delete c.dibuat; c.guru_id = gid;
+      baruSoal.push(c); idLamaBaru.push(s.id); adaSoal.set(sig, null);
+    });
+    if (baruSoal.length) {
+      const r = await api('importSoal', { soalList: JSON.stringify(baruSoal) });
+      if (r.ok) { nSoal = r.count; idLamaBaru.forEach((lama, i) => { if (r.ids && r.ids[i]) petaId[lama] = r.ids[i]; }); }
+      else gagal += baruSoal.length;
+    }
+    // 2) Siswa
+    const baruSiswa = lSiswa.filter(s => {
+      const u = String(s.username || '').trim().toLowerCase();
+      if (!u || adaUser.has(u)) { lewat++; return false; }
+      adaUser.add(u); return true;
+    });
+    if (baruSiswa.length) {
+      const r = await api('importSiswa', { siswaList: JSON.stringify(baruSiswa) });
+      if (r.ok) nSiswa = r.count; else gagal += baruSiswa.length;
+    }
+    // 3) Ujian (soal_ids dipetakan ke ID baru)
+    for (const u of lUjian) {
+      if (u.token && adaToken.has(String(u.token))) { lewat++; continue; }
+      const c = Object.assign({}, u); delete c.id; c.guru_id = gid;
+      c.soal_ids = String(u.soal_ids || '').split(',').filter(Boolean).map(x => petaId[x] || x).join(',');
+      const r = await api('simpanUjian', { ujian: JSON.stringify(c) });
+      if (r.ok) { nUjian++; if (u.token) adaToken.add(String(u.token)); } else gagal++;
+    }
+    // 4) Paket survei (jika kategori+jenis sama sudah ada, akan ditimpa oleh isi cadangan)
+    for (const p of lSurvei) {
+      const r = await api('simpanPaketSurvei', { guruId: gid, kategori: p.kategori, jenis: p.jenis, butir: p.butir_json });
+      if (r.ok) nSurvei++; else gagal++;
+    }
+    toast(`Pemulihan selesai: ${nSoal} soal, ${nSiswa} siswa, ${nUjian} ujian, ${nSurvei} paket survei` + (lewat ? `; ${lewat} dilewati (sudah ada)` : '') + (gagal ? `; ${gagal} gagal` : '') + '.', gagal ? 'error' : 'success');
     Guru.muatBankSoal(); Guru.muatDaftarSiswa(); Guru.muatDaftarUjian();
   }
 };

@@ -6,7 +6,7 @@
     '✏': 'fa-pen', '🗑': 'fa-trash-can', '👁': 'fa-eye', '↩': 'fa-rotate-left', '🗄': 'fa-box-archive',
     '🔓': 'fa-lock-open', '🔒': 'fa-lock', '🚫': 'fa-ban', '✅': 'fa-circle-check', '⏱': 'fa-clock',
     '⬇': 'fa-download', '⏸': 'fa-pause', '▶': 'fa-play', '🔑': 'fa-key', '🛡': 'fa-shield-halved',
-    '⚠': 'fa-triangle-exclamation', '➕': 'fa-plus', '🔄': 'fa-rotate', '📥': 'fa-file-import', '📤': 'fa-file-export', '🖨': 'fa-print'
+    '⚠': 'fa-triangle-exclamation', '➕': 'fa-plus', '🔄': 'fa-rotate', '📥': 'fa-file-import', '📤': 'fa-file-export', '🖨': 'fa-print', '🧹': 'fa-broom', '↺': 'fa-rotate-left'
   };
   var RUANG = '#guru-portal, #detail-screen, .modal';
   var LEWATI = '.btn-salin-token, .rt-btn, .soal-grid button, [data-no-ikon]';
@@ -36,6 +36,9 @@
   var POLA_LEMBUT = /^\s*(segarkan|atur tes|muat ulang|pratinjau)\b/i;
   function tandaiUnduh(btn) {
     if (!btn.matches('.tgl, .rt-btn, .btn-salin-token, .nav-tab, .soal-grid button, [data-no-ikon], .danger, .ok, .warn, .accent') && POLA_LEMBUT.test(btn.textContent || '')) btn.classList.add('btn-aksi-lembut');
+    if (!btn.matches('.danger, .accent, .tgl, .rt-btn, .nav-tab') && /^\s*hitung ulang/i.test(btn.textContent || '') && !btn.classList.contains('btn-unduh')) {
+      btn.classList.remove('btn-aksi-lembut'); btn.classList.add('btn-unduh', 'bu-calc'); btn.dataset.unduh = '1'; return;
+    }
     if (btn.dataset.unduh === '1' || btn.matches(SKIP_UNDUH)) return;
     var cls = btn.className || '';
     if (/\b(danger|ok|warn)\b/.test(cls)) return;
