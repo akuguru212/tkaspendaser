@@ -613,12 +613,12 @@ const Survei = (function () {
       $('sv-nomor').textContent = 'Petunjuk Pengerjaan';
       box.innerHTML = `<div class="sv-pad"><div class="sv-intro"><i class="fa-solid ${J.ikon}"></i><h3>${esc(J.nama)}</h3></div>
         <p class="sv-p">Terima kasih telah menyelesaikan tes. Selanjutnya Anda diminta mengisi <b>${esc(J.nama)}</b> sebanyak <b>${total} butir</b>${adaMatriks() ? ' dalam <b>' + hl.length + ' halaman</b>' : ''}.</p>
-        <ul class="sv-ul"><li><b>Jawaban jujur Anda sangat berarti bagi sekolah.</b> Pilihlah jawaban yang paling menggambarkan keadaan Anda yang sebenarnya, bukan jawaban yang menurut Anda &quot;paling baik&quot;.</li>
-        ${S.durasiMenit > 0 ? `<li>Waktu pengerjaan survei: <b>${S.durasiMenit} menit</b>, dihitung sejak Anda menekan <b>MULAI SURVEI</b>. Bila waktu habis, jawaban yang sudah diisi terkirim otomatis.</li>` : ''}
-        <li>Semua butir <b>wajib dijawab</b>. Bacalah setiap pernyataan dengan teliti.</li>
-        <li>Anda akan mendapat <b>Nilai Kesungguhan</b> (0–100). Mengisi terlalu cepat, memilih pola jawaban yang sama terus-menerus, atau menjawab pernyataan yang berlawanan secara bertentangan <b>menurunkan nilai</b> dan membuat hasil survei Anda tidak dapat dipercaya.</li>
-        <li>Anda dapat kembali ke ${adaMatriks() ? 'halaman' : 'butir'} sebelumnya untuk mengubah jawaban sebelum menekan <b>Selesai</b>.</li>
-        <li>Jawaban Anda dipakai untuk memperbaiki lingkungan dan pembelajaran di sekolah.</li></ul></div>`;
+        <ul class="sv-ul"><li class="svp-jujur"><b>Jawaban jujur Anda sangat berarti bagi sekolah.</b> Pilihlah jawaban yang paling menggambarkan keadaan Anda yang sebenarnya, bukan jawaban yang menurut Anda &quot;paling baik&quot;.</li>
+        ${S.durasiMenit > 0 ? `<li class="svp-waktu">Waktu pengerjaan survei: <b>${S.durasiMenit} menit</b>, dihitung sejak Anda menekan <b>MULAI SURVEI</b>. Bila waktu habis, jawaban yang sudah diisi terkirim otomatis.</li>` : ''}
+        <li class="svp-wajib">Semua butir <b>wajib dijawab</b>. Bacalah setiap pernyataan dengan teliti.</li>
+        <li class="svp-nilai">Anda akan mendapat <b>Nilai Kesungguhan</b> (0–100). Mengisi terlalu cepat, memilih pola jawaban yang sama terus-menerus, atau menjawab pernyataan yang berlawanan secara bertentangan <b>menurunkan nilai</b> dan membuat hasil survei Anda tidak dapat dipercaya.</li>
+        <li class="svp-kembali">Anda dapat kembali ke ${adaMatriks() ? 'halaman' : 'butir'} sebelumnya untuk mengubah jawaban sebelum menekan <b>Selesai</b>.</li>
+        <li class="svp-guna">Jawaban Anda dipakai untuk memperbaiki lingkungan dan pembelajaran di sekolah.</li></ul></div>`;
       nav.innerHTML = `<span></span><button type="button" class="anbk-btn anbk-btn-primary" onclick="Survei.mulai()"><span>MULAI SURVEI</span> <i class="fa-solid fa-circle-chevron-right"></i></button><span></span>`;
     } else if (S.tahap === 'butir') {
       const p = hl[S.idx]; const awal = p.idx[0] + 1;

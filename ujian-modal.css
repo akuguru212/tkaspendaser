@@ -87,12 +87,17 @@
 /* ikon info (keterangan kecil di ujung kartu) */
 #modal-ujian .field > label:has(> .ujm-info) { position: relative; }
 .ujm-info { position: relative; flex: 0 0 auto; margin-left: auto; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; cursor: help; font-size: .95rem; color: #b8902e; background: #fbf4df; border: 1px solid #e5cf93; transition: background .15s, color .15s, transform .15s; }
-.ujm-info:hover, .ujm-info:focus, .ujm-info:focus-within { outline: none; color: #fff7de; background: linear-gradient(145deg, #1d4577, #0f2a52); border-color: #c9a24a; transform: scale(1.06); }
+.ujm-info:hover, .ujm-info.buka { outline: none; color: #fff7de; background: linear-gradient(145deg, #1d4577, #0f2a52); border-color: #c9a24a; transform: scale(1.06); }
 .ujm-info-tip {
   position: absolute; right: -4px; top: calc(100% + 10px); z-index: 30; width: min(320px, 78vw); padding: .7rem .9rem; border-radius: 12px; text-align: left; white-space: normal;
   font-size: .78rem; font-weight: 500; line-height: 1.5; letter-spacing: 0; color: #f3f6fb; background: linear-gradient(135deg, #0f2a52, #1d4577); border: 1px solid #c9a24a;
   box-shadow: 0 16px 30px -12px rgba(10, 24, 52, .65); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none;
 }
 .ujm-info-tip::before { content: ""; position: absolute; right: 12px; top: -6px; width: 10px; height: 10px; transform: rotate(45deg); background: #0f2a52; border-left: 1px solid #c9a24a; border-top: 1px solid #c9a24a; }
-.ujm-info:hover .ujm-info-tip, .ujm-info:focus .ujm-info-tip, .ujm-info:focus-within .ujm-info-tip { opacity: 1; visibility: visible; transform: none; }
+.ujm-info:hover .ujm-info-tip, .ujm-info.buka .ujm-info-tip { opacity: 1; visibility: visible; transform: none; }
+/* kartu yang balonnya sedang terbuka dinaikkan, supaya balon tidak tertutup kartu di bawahnya */
+#modal-ujian .field > label:has(> .ujm-info:hover), #modal-ujian .field > label:has(> .ujm-info.buka) { z-index: 3; }
+/* balon dibuka ke atas bila ruang di bawah tidak cukup */
+.ujm-info.ujm-atas .ujm-info-tip { top: auto; bottom: calc(100% + 10px); }
+.ujm-info.ujm-atas .ujm-info-tip::before { top: auto; bottom: -6px; transform: rotate(225deg); }
 @media (prefers-reduced-motion: reduce) { .ujm-info, .ujm-info-tip { transition: none; } }

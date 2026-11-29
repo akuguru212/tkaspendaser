@@ -1,3 +1,27 @@
+# v43z110 — Halo mewah di belakang ikon nilai (menggantikan sinar berputar)
+
+- Sinar tipis berputar seperti jarum/matahari di belakang ikon ekspresi (Hasil Ujian dan Hasil Survei) diganti **halo mewah**: cincin emas tipis, kilau lembut berwarna sesuai kategori yang menyapu pelan, dan enam permata kecil yang mengorbit lambat (±30 detik per putaran), dengan denyut cahaya halus. Mati otomatis bila perangkat memakai "kurangi gerakan".
+- Hanya tampilan. Diubah: `hasil-mewah.css` (v8), `index.html` (nomor versi), `sw.js` (`spendaser-v2-hp137`). `Code.gs` tidak berubah.
+
+# v43z109 — Ikon ekspresi nilai berganti-ganti (Literasi, Numerasi, Survei)
+
+- Ikon ekspresi di layar nilai kini **berganti otomatis tiap ±3 detik** (4 ekspresi per kategori, dengan efek "pop"): **Kurang** = sedih, menangis sesenggukan, mata berkaca-kaca, kecewa; **Memadai** = datar, tersenyum, lega, canggung; **Baik** = tertawa lebar, senyum mata tertutup, mata hati, ngakak; **Istimewa** = piala, mata bintang, kacamata hitam, topi pesta.
+- Berlaku di Hasil Ujian (Literasi & Numerasi) dan Hasil Survei (satu fungsi yang sama). Ekspresi pertama = tampilan lama. Perangkat dengan "kurangi gerakan" hanya menampilkan ekspresi pertama, tanpa pergantian.
+- Nilai, kategori, konfeti, dan alur tidak berubah. Diubah: `hasil-mewah.js` (v2), `hasil-mewah.css` (v7), `index.html` (nomor versi), `sw.js` (`spendaser-v2-hp136`). `Code.gs` tidak berubah.
+
+# v43z108 — Layar "Petunjuk Pengerjaan" Survei elegan & mewah
+
+- **Judul "Petunjuk Pengerjaan"** (dan judul tahap survei lain) di header biru pada HP tidak lagi hitam/abu-abu pekat; kini putih-emas terang dan terbaca jelas.
+- Kartu petunjuk: bilah atas navy-emas, bingkai emas halus, **medali ikon navy-emas** pada judul survei (judul memakai huruf serif, garis emas di bawahnya), dan tiap butir petunjuk menjadi **kartu berikon medali** (hati = jujur, jam pasir = waktu, papan centang = wajib dijawab, penghargaan = Nilai Kesungguhan, putar balik = kembali, tunas = manfaat bagi sekolah) menggantikan titik hitam.
+- Pil waktu/terjawab berbingkai emas tipis, tombol **MULAI SURVEI** emas mewah dengan kilau (selaras tombol LIHAT HASIL TES).
+- Hanya berlaku di layar petunjuk survei (kecuali warna judul header di HP). Isi teks, data, urutan, dan fungsi tidak berubah; layar lain tidak tersentuh. Gerak kilau mati bila perangkat memakai "kurangi gerakan".
+- File baru: `survei-petunjuk.css`. Diubah: `survei.js` (hanya menambah nama kelas `svp-*` pada butir petunjuk), `index.html` (tag CSS, `survei.js?v=35`), `sw.js` (`spendaser-v2-hp135`). `Code.gs` tidak berubah.
+
+# v43z107 — Perbaikan ikon info modal Buat Ujian
+
+- Balon keterangan ⓘ tidak lagi **tertutup kartu di bawahnya** (kartu yang balonnya terbuka dinaikkan) dan kini **hilang saat kursor digeser** dari ikon. Di layar sentuh: ketuk ikon untuk membuka/menutup, ketuk di mana saja atau tekan Esc untuk menutup; menggulir modal juga menutupnya. Balon otomatis dibuka ke atas bila ruang di bawah tertutup tombol Simpan.
+- File baru: `ujian-modal.js`. Diubah: `ujian-modal.css` (v3), `index.html` (tag JS, atribut onclick lama pada ikon dihapus), `sw.js` (`spendaser-v2-hp134`). `Code.gs` tidak berubah.
+
 # v43z106 — "Pilih ujian terlebih dahulu" elegan di semua menu
 
 - Tulisan polos **"Pilih ujian terlebih dahulu."** yang menempel ke garis bingkai kini menjadi **kartu petunjuk mewah** (medali navy-emas berikon daftar, judul, keterangan, hiasan garis emas, bingkai putus-putus emas dengan ruang napas). Berlaku di semua menu yang memakainya: Rekap Nilai, Hasil Survei, Hasil Tes, Analisis Soal, Log Pelanggaran, dan Pemantauan Ujian.

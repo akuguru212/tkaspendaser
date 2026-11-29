@@ -30,13 +30,29 @@
   };
 
   // ---------- ikon ekspresi (SVG sebaris, tanpa gambar eksternal) ----------
+  // v43z109: tiap kategori kini punya 4 ekspresi yang tampil bergantian (siklus CSS murni, tanpa timer JS).
+  // Ekspresi pertama = tampilan lama. Dipakai bersama oleh Hasil Ujian (Literasi/Numerasi) dan Hasil Survei.
   function moodSvg(kode) {
     const u = 'hm' + (++uid);
+    const T = '#3a2410';
+    const bintang = (cx, cy, r, fill, stroke) => { let d = ''; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ' ' + (cy + Math.sin(a) * rr).toFixed(1); } return `<path d="${d}Z" fill="${fill}" stroke="${stroke}" stroke-width="1" stroke-linejoin="round"/>`; };
+    const garis = (d, w) => `<path d="${d}" fill="none" stroke="${T}" stroke-width="${w || 3.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const pipi = (y, a) => `<circle cx="26" cy="${y}" r="5.5" fill="#ff6b6b" opacity="${a}"/><circle cx="74" cy="${y}" r="5.5" fill="#ff6b6b" opacity="${a}"/>`;
+    const keringat = (x, y) => `<path class="hm-sweat" d="M${x} ${y}Q${x - 3.6} ${y + 6} ${x} ${y + 9}Q${x + 3.6} ${y + 6} ${x} ${y}Z" fill="#6cc4ff" stroke="#2c8fd6" stroke-width=".8"/>`;
+    const tetes = (x, cls) => `<path class="hm-tear ${cls}" d="M${x} 54Q${x - 3.4} 60 ${x} 64Q${x + 3.4} 60 ${x} 54Z" fill="#6cc4ff" stroke="#2c8fd6" stroke-width=".8"/>`;
+    const kuning = `<radialGradient id="${u}f" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#f0a500"/></radialGradient>`;
+    const biru = `<radialGradient id="${u}f" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#f1f6ff"/><stop offset=".55" stop-color="#bcd1f3"/><stop offset="1" stop-color="#8aa9de"/></radialGradient>`;
+    const dasar = `<circle cx="50" cy="50" r="40" fill="url(#${u}f)" stroke="rgba(120,70,0,.3)" stroke-width="1.5"/><ellipse cx="37" cy="29" rx="16" ry="8.5" fill="#fff" opacity=".4" transform="rotate(-20 37 29)"/>`;
+    const mata = (y, rx, ry) => `<g class="hm-eyes"><ellipse cx="37" cy="${y}" rx="${rx}" ry="${ry}" fill="${T}"/><ellipse cx="63" cy="${y}" rx="${rx}" ry="${ry}" fill="${T}"/><circle cx="38.6" cy="${y - 2.4}" r="1.6" fill="#fff"/><circle cx="64.6" cy="${y - 2.4}" r="1.6" fill="#fff"/></g>`;
+    const hati = (cx, cy) => `<path class="hm-hb" d="M${cx} ${cy + 8}C${cx - 9} ${cy + 2} ${cx - 9} ${cy - 7} ${cx - 4} ${cy - 7}C${cx - 1.6} ${cy - 7} ${cx} ${cy - 5} ${cx} ${cy - 4}C${cx} ${cy - 5} ${cx + 1.6} ${cy - 7} ${cx + 4} ${cy - 7}C${cx + 9} ${cy - 7} ${cx + 9} ${cy + 2} ${cx} ${cy + 8}Z" fill="#ff3b6b" stroke="#c4143f" stroke-width=".9"/>`;
+    const pk = (x, y, cls) => `<g transform="translate(${x} ${y})"><path class="hm-tw ${cls}" d="M0 -8Q1 -1 8 0Q1 1 0 8Q-1 1 -8 0Q-1 -1 0 -8Z" fill="#ffe27a" stroke="#e0a100" stroke-width=".6"/></g>`;
+    const bungkus = (defs, faces) => `<svg class="hm-mood hm-m-${kode}" viewBox="0 0 100 100" aria-hidden="true"><defs>${defs}</defs>${faces.map((f, i) => `<g class="hm-v v${i}">${f}</g>`).join('')}</svg>`;
+
     if (kode === 'istimewa') {
-      const spark = (x, y, cls) => `<g transform="translate(${x} ${y})"><path class="hm-tw ${cls}" d="M0 -8Q1 -1 8 0Q1 1 0 8Q-1 1 -8 0Q-1 -1 0 -8Z" fill="#ffe27a" stroke="#e0a100" stroke-width=".6"/></g>`;
-      return `<svg class="hm-mood hm-m-istimewa" viewBox="0 0 100 100" aria-hidden="true"><defs>
-        <linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffd24d"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs>
-        ${spark(14, 24, 'a')}${spark(87, 18, 'b')}${spark(90, 62, 'c')}${spark(10, 66, 'd')}
+      const spark = pk;
+      const emas = `<linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffd24d"/><stop offset="1" stop-color="#c98a00"/></linearGradient>`;
+      const cincin = `<circle cx="50" cy="50" r="44" fill="none" stroke="#ffd24d" stroke-width="2" opacity=".75"/>`;
+      const piala = `${spark(14, 24, 'a')}${spark(87, 18, 'b')}${spark(90, 62, 'c')}${spark(10, 66, 'd')}
         <g class="hm-body">
           <path d="M33 27H23Q21 47 38 51" fill="none" stroke="url(#${u}g)" stroke-width="5" stroke-linecap="round"/>
           <path d="M67 27H77Q79 47 62 51" fill="none" stroke="url(#${u}g)" stroke-width="5" stroke-linecap="round"/>
@@ -47,30 +63,51 @@
           <rect x="31" y="75" width="38" height="10" rx="3" fill="url(#${u}g)" stroke="#b27a00" stroke-width="1.2"/>
           <rect x="38" y="78.5" width="24" height="3" rx="1.5" fill="#8a5a00" opacity=".35"/>
           <ellipse class="hm-shine" cx="50" cy="40" rx="20" ry="22" fill="#fff" opacity=".2"/>
-        </g></svg>`;
+        </g>`;
+      const mulutBesar = `<path d="M31 58Q50 88 69 58Z" fill="#5b2a14" stroke="${T}" stroke-width="1.6" stroke-linejoin="round"/><path d="M40 71Q50 65 60 71Q50 78 40 71Z" fill="#ff8b98"/>`;
+      const bintangMata = `<g class="hm-body">${cincin}${dasar}${bintang(37, 42, 10.5, '#ff9f1c', '#b45f00')}${bintang(63, 42, 10.5, '#ff9f1c', '#b45f00')}${pipi(58, .3)}${mulutBesar}</g>${spark(10, 20, 'a')}${spark(90, 22, 'c')}`;
+      const kacamata = `<g class="hm-body">${cincin}${dasar}
+        <path d="M23 36H48V47Q48 56 40 56H31Q23 56 23 47Z" fill="#1b1b24" stroke="#000" stroke-width="1.2"/><path d="M52 36H77V47Q77 56 69 56H60Q52 56 52 47Z" fill="#1b1b24" stroke="#000" stroke-width="1.2"/>
+        <path d="M48 41Q50 39 52 41" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M27 40L36 40M56 40L65 40" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        ${pipi(62, .28)}<path d="M30 63Q50 82 70 63Q50 69 30 63Z" fill="#5b2a14" stroke="${T}" stroke-width="1.6" stroke-linejoin="round"/></g>${spark(88, 20, 'b')}${spark(11, 64, 'd')}`;
+      const pesta = `<g class="hm-body">${cincin}${dasar}${mata(47, 4.4, 5.6)}${pipi(60, .3)}${mulutBesar.replace(/M31 58Q50 88 69 58Z/, 'M32 60Q50 86 68 60Z')}
+        <path d="M50 -9L33 24L67 24Z" fill="#ff5fa2" stroke="#b3185f" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M43 6L57 6M39 15L61 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+        <circle cx="50" cy="-10" r="4.6" fill="#ffd24d" stroke="#c98a00" stroke-width="1"/></g>
+        <circle cx="12" cy="36" r="2.6" fill="#3fb6ff"/><circle cx="90" cy="40" r="2.6" fill="#ff6fae"/><circle cx="84" cy="74" r="2.2" fill="#7c3aed"/><circle cx="16" cy="76" r="2.2" fill="#16a34a"/>${spark(90, 14, 'b')}`;
+      return bungkus(emas + kuning, [piala, bintangMata, kacamata, pesta]);
     }
-    const kuning = `<radialGradient id="${u}f" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#f0a500"/></radialGradient>`;
-    const biru = `<radialGradient id="${u}f" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#f1f6ff"/><stop offset=".55" stop-color="#bcd1f3"/><stop offset="1" stop-color="#8aa9de"/></radialGradient>`;
-    const dasar = `<circle cx="50" cy="50" r="40" fill="url(#${u}f)" stroke="rgba(120,70,0,.3)" stroke-width="1.5"/><ellipse cx="37" cy="29" rx="16" ry="8.5" fill="#fff" opacity=".4" transform="rotate(-20 37 29)"/>`;
-    const mata = (y, rx, ry) => `<g class="hm-eyes"><ellipse cx="37" cy="${y}" rx="${rx}" ry="${ry}" fill="#3a2410"/><ellipse cx="63" cy="${y}" rx="${rx}" ry="${ry}" fill="#3a2410"/><circle cx="38.6" cy="${y - 2.4}" r="1.6" fill="#fff"/><circle cx="64.6" cy="${y - 2.4}" r="1.6" fill="#fff"/></g>`;
     if (kode === 'baik') {
-      return `<svg class="hm-mood hm-m-baik" viewBox="0 0 100 100" aria-hidden="true"><defs>${kuning}</defs><g class="hm-body">${dasar}${mata(43, 4.6, 6.2)}
-        <circle cx="26" cy="56" r="5.5" fill="#ff6b6b" opacity=".32"/><circle cx="74" cy="56" r="5.5" fill="#ff6b6b" opacity=".32"/>
-        <path d="M30 57Q50 85 70 57Q50 63 30 57Z" fill="#5b2a14" stroke="#3a2410" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M41 70Q50 64 59 70Q50 77 41 70Z" fill="#ff8b98"/></g></svg>`;
+      const grin = `<g class="hm-body">${dasar}${mata(43, 4.6, 6.2)}${pipi(56, .32)}
+        <path d="M30 57Q50 85 70 57Q50 63 30 57Z" fill="#5b2a14" stroke="${T}" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M41 70Q50 64 59 70Q50 77 41 70Z" fill="#ff8b98"/></g>`;
+      const senyum = `<g class="hm-body">${dasar}<g class="hm-eyes">${garis('M29 46Q37 36 45 46', 3.8)}${garis('M55 46Q63 36 71 46', 3.8)}</g>${pipi(57, .42)}${garis('M32 60Q50 80 68 60', 3.8)}</g>`;
+      const cinta = `<g class="hm-body">${dasar}${hati(37, 44)}${hati(63, 44)}${pipi(58, .32)}${garis('M34 62Q50 80 66 62Q50 68 34 62Z', 3)}</g>`;
+      const ngakak = `<g class="hm-body">${dasar}${garis('M31 37L44 44L31 51', 3.8)}${garis('M69 37L56 44L69 51', 3.8)}${pipi(58, .38)}
+        <path d="M29 56Q50 92 71 56Z" fill="#5b2a14" stroke="${T}" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 72Q50 64 61 72Q50 80 39 72Z" fill="#ff8b98"/></g>`;
+      return bungkus(kuning, [grin, senyum, cinta, ngakak]);
     }
     if (kode === 'memadai') {
-      return `<svg class="hm-mood hm-m-memadai" viewBox="0 0 100 100" aria-hidden="true"><defs>${kuning}</defs><g class="hm-body">${dasar}${mata(46, 4.4, 5.6)}
-        <path d="M28 35L44 39" stroke="#3a2410" stroke-width="3.4" stroke-linecap="round"/><path d="M72 35L56 39" stroke="#3a2410" stroke-width="3.4" stroke-linecap="round"/>
-        <circle cx="26" cy="58" r="5" fill="#ff6b6b" opacity=".25"/><circle cx="74" cy="58" r="5" fill="#ff6b6b" opacity=".25"/>
-        <path d="M36 64Q50 72 64 64" fill="none" stroke="#3a2410" stroke-width="3.6" stroke-linecap="round"/></g></svg>`;
+      const datar = `<g class="hm-body">${dasar}${mata(46, 4.4, 5.6)}${garis('M28 35L44 39')}${garis('M72 35L56 39')}${pipi(58, .25)}${garis('M36 64Q50 72 64 64', 3.6)}</g>`;
+      const senyum = `<g class="hm-body">${dasar}${mata(44, 4.4, 5.8)}${pipi(58, .3)}${garis('M34 62Q50 77 66 62', 3.6)}</g>`;
+      const lega = `<g class="hm-body">${dasar}<g class="hm-eyes">${garis('M29 46Q37 53 45 46', 3.6)}${garis('M55 46Q63 53 71 46', 3.6)}</g>${garis('M29 38Q37 34 45 38', 2.6)}${garis('M55 38Q63 34 71 38', 2.6)}${pipi(58, .3)}${garis('M38 64Q50 72 62 64', 3.6)}</g>`;
+      const canggung = `<g class="hm-body">${dasar}${mata(46, 4.4, 5.6)}${garis('M28 38L44 33')}${garis('M72 38L56 33')}${pipi(58, .25)}
+        <path d="M34 62Q50 76 66 62Q50 66 34 62Z" fill="#5b2a14" stroke="${T}" stroke-width="1.8" stroke-linejoin="round"/>${keringat(78, 22)}</g>`;
+      return bungkus(kuning, [datar, senyum, lega, canggung]);
     }
-    // kurang: wajah sedih dengan air mata jatuh
-    const tetes = (x, cls) => `<path class="hm-tear ${cls}" d="M${x} 54Q${x - 3.4} 60 ${x} 64Q${x + 3.4} 60 ${x} 54Z" fill="#6cc4ff" stroke="#2c8fd6" stroke-width=".8"/>`;
-    return `<svg class="hm-mood hm-m-kurang" viewBox="0 0 100 100" aria-hidden="true"><defs>${biru}</defs><g class="hm-body">${dasar}${mata(47, 4.4, 5.6)}
-      <path d="M27 40L43 33" stroke="#3a2410" stroke-width="3.4" stroke-linecap="round"/><path d="M73 40L57 33" stroke="#3a2410" stroke-width="3.4" stroke-linecap="round"/>
-      ${tetes(32, 'a')}${tetes(68, 'b')}
-      <path d="M36 70Q50 58 64 70" fill="none" stroke="#3a2410" stroke-width="3.6" stroke-linecap="round"/></g></svg>`;
+    // kurang: empat gaya sedih/menangis
+    const sedih = `<g class="hm-body">${dasar}${mata(47, 4.4, 5.6)}${garis('M27 40L43 33')}${garis('M73 40L57 33')}${tetes(32, 'a')}${tetes(68, 'b')}${garis('M36 70Q50 58 64 70', 3.6)}</g>`;
+    const sedu = `<g class="hm-body">${dasar}${garis('M30 40L44 46L30 52', 3.8)}${garis('M70 40L56 46L70 52', 3.8)}
+      <path d="M33 53Q28 65 31 78M67 53Q72 65 69 78" fill="none" stroke="#6cc4ff" stroke-width="4.4" stroke-linecap="round" opacity=".8"/>${tetes(30, 'a')}${tetes(70, 'b')}
+      <path d="M34 76Q50 56 66 76Z" fill="#5b2a14" stroke="${T}" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+    const memelas = `<g class="hm-body">${dasar}
+      <ellipse cx="37" cy="46" rx="7.6" ry="8.8" fill="${T}"/><ellipse cx="63" cy="46" rx="7.6" ry="8.8" fill="${T}"/>
+      <circle cx="39.6" cy="42" r="3.2" fill="#fff"/><circle cx="65.6" cy="42" r="3.2" fill="#fff"/><circle cx="34" cy="49.5" r="1.6" fill="#fff"/><circle cx="60" cy="49.5" r="1.6" fill="#fff"/>
+      <path d="M29 55Q37 60 45 55M55 55Q63 60 71 55" fill="none" stroke="#6cc4ff" stroke-width="2.6" stroke-linecap="round"/>
+      ${garis('M27 36L43 29')}${garis('M73 36L57 29')}${tetes(33, 'a')}${garis('M40 70Q50 64 60 70', 3.4)}</g>`;
+    const kecewa = `<g class="hm-body">${dasar}<g class="hm-eyes">${garis('M29 46Q37 53 45 46', 3.8)}${garis('M55 46Q63 53 71 46', 3.8)}</g>${garis('M28 38L44 40')}${garis('M72 38L56 40')}${garis('M37 71Q50 62 63 71', 3.6)}${keringat(79, 24)}</g>`;
+    return bungkus(biru, [sedih, sedu, memelas, kecewa]);
   }
 
   // ---------- angka naik ----------

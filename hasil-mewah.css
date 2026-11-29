@@ -111,13 +111,22 @@
     0 0 38px color-mix(in srgb, var(--hm-c2) 65%, transparent);
   animation: hm-pop .8s cubic-bezier(.2,1.3,.35,1) both;
 }
-/* berkas sinar berputar di luar piringan */
+/* v43z110 — halo mewah di luar piringan (menggantikan sinar "jarum"): cincin emas tipis, kilau lembut yang
+   menyapu pelan, dan enam permata kecil yang mengorbit lambat. Berdenyut halus; mati bila "kurangi gerakan". */
 .hm-orb:not(#_)::before {
   content: ""; position: absolute; z-index: -1; inset: -42px; border-radius: 50%; pointer-events: none;
-  background: repeating-conic-gradient(from var(--hm-a), color-mix(in srgb, var(--hm-c2) 70%, transparent) 0 3.5deg, transparent 3.5deg 15deg);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 54%, #000 62%, transparent 100%);
-          mask-image: radial-gradient(closest-side, transparent 54%, #000 62%, transparent 100%);
-  animation: hm-spin 22s linear infinite;
+  background:
+    radial-gradient(circle at 84% 50%, #fff 0 1.6px, rgba(255,236,160,.95) 2.2px, rgba(255,214,102,0) 5px),
+    radial-gradient(circle at 66.8% 79.2%, #fff 0 1.1px, rgba(255,236,160,.85) 1.6px, rgba(255,214,102,0) 3.8px),
+    radial-gradient(circle at 33.2% 79.2%, #fff 0 1.6px, rgba(255,236,160,.95) 2.2px, rgba(255,214,102,0) 5px),
+    radial-gradient(circle at 16% 50%, #fff 0 1.1px, rgba(255,236,160,.85) 1.6px, rgba(255,214,102,0) 3.8px),
+    radial-gradient(circle at 33.2% 20.8%, #fff 0 1.6px, rgba(255,236,160,.95) 2.2px, rgba(255,214,102,0) 5px),
+    radial-gradient(circle at 66.8% 20.8%, #fff 0 1.1px, rgba(255,236,160,.85) 1.6px, rgba(255,214,102,0) 3.8px),
+    radial-gradient(circle closest-side, transparent 66%, rgba(255,214,102,.75) 67%, rgba(255,243,191,.35) 67.8%, transparent 69%),
+    conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--hm-c2) 80%, transparent) 55deg, transparent 120deg, transparent 180deg, color-mix(in srgb, var(--hm-c2) 50%, transparent) 235deg, transparent 300deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 52%, #000 62%, #000 70%, transparent 100%);
+          mask-image: radial-gradient(closest-side, transparent 52%, #000 62%, #000 70%, transparent 100%);
+  animation: hm-turn 30s linear infinite, hm-breath 4.6s ease-in-out infinite;
 }
 /* gelombang cahaya yang memancar */
 .hm-orb:not(#_)::after {
@@ -139,6 +148,12 @@
 .hm-m-istimewa .hm-tw  { animation: hm-twinkle 1.6s ease-in-out infinite; }
 .hm-m-istimewa .hm-tw.b { animation-delay: .4s; } .hm-m-istimewa .hm-tw.c { animation-delay: .8s; } .hm-m-istimewa .hm-tw.d { animation-delay: 1.2s; }
 .hm-m-istimewa .hm-shine { animation: hm-shine 2.8s ease-in-out infinite; }
+
+/* v43z109 — ekspresi bergantian (4 per kategori, tiap ekspresi tampil ~3,2 dtk; pergantian dengan efek "pop") */
+.hm-mood .hm-v { transform-origin: 50% 50%; opacity: 0; animation: hm-vcycle 12.8s ease-in-out infinite both; }
+.hm-mood .hm-v.v1 { animation-delay: 3.2s; } .hm-mood .hm-v.v2 { animation-delay: 6.4s; } .hm-mood .hm-v.v3 { animation-delay: 9.6s; }
+.hm-mood .hm-hb { animation: hm-heartbeat .9s ease-in-out infinite; }
+.hm-mood .hm-sweat { animation: hm-sweatk 2s ease-in infinite; }
 
 /* ============================================================================
    4) HASIL UJIAN
@@ -299,6 +314,8 @@
 /* ============================================================================
    8) ANIMASI
    ============================================================================ */
+@keyframes hm-turn { to { transform: rotate(360deg); } }
+@keyframes hm-breath { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
 @keyframes hm-spin    { to { --hm-a: 360deg; } }
 @keyframes hm-rot     { to { transform: rotate(360deg); } }
 @keyframes hm-glow    { 0%, 100% { opacity: .75; transform: translateY(-50%) scale(1); } 50% { opacity: 1; transform: translateY(-50%) scale(1.07); } }
@@ -311,6 +328,9 @@
 @keyframes hm-droop   { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(5%) rotate(2deg); } }
 @keyframes hm-tear    { 0% { transform: translateY(-4px) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px) scale(1); opacity: 0; } }
 @keyframes hm-float   { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6%) rotate(2deg); } }
+@keyframes hm-vcycle { 0% { opacity: 0; transform: scale(.55) rotate(-9deg); } 3% { opacity: 1; transform: scale(1.1) rotate(2deg); } 5% { transform: scale(1) rotate(0); } 21% { opacity: 1; transform: scale(1); } 24.5% { opacity: 0; transform: scale(.65) rotate(7deg); } 100% { opacity: 0; transform: scale(.65); } }
+@keyframes hm-heartbeat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.22); } }
+@keyframes hm-sweatk { 0% { transform: translateY(-3px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(12px); opacity: 0; } }
 @keyframes hm-twinkle { 0%, 100% { transform: scale(.2); opacity: .2; } 50% { transform: scale(1.15); opacity: 1; } }
 @keyframes hm-shine   { 0%, 100% { opacity: .15; } 50% { opacity: .75; } }
 @keyframes hm-bar     { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -326,6 +346,7 @@
   .logo-kilau::after, .hm-orb, .hm-orb::before, .hm-orb::after, .hm-mood *, .hm-bezel,
   #hasil-screen .hasil-btn-beranda::after, #survei-screen #sv-btn-lanjut::after, .sv-total::after, .sv-bar-b i { animation: none !important; }
   #hasil-screen .skor-ring.hm-on #hasil-skor-progress { transition: none !important; }
+  .hm-mood .hm-v { opacity: 0; } .hm-mood .hm-v.v0 { opacity: 1 !important; } .hm-mood .hm-v:not(.v0) { display: none; }
 }
 
 
