@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="saran.css?v=2">
 <link rel="stylesheet" href="siswa-halaman.css?v=1">
 <link rel="stylesheet" href="pengumuman.css?v=4">
-<link rel="stylesheet" href="unduh-pembahasan.css?v=1">
+<link rel="stylesheet" href="unduh-pembahasan.css?v=2">
 <link rel="stylesheet" href="ujian-modal.css?v=3">
 <link rel="stylesheet" href="memuat-mewah.css?v=2">
 <link rel="stylesheet" href="survei-petunjuk.css?v=1">
@@ -1998,7 +1998,7 @@
     <p class="detail-ringkas" id="detail-ringkas-p"><span>Nilai: <strong id="detail-nilai">0</strong></span> · <span id="detail-ringkas"></span></p>
     <p class="detail-info" id="detail-info-p">Periksa jawaban Anda. Jika menurut Anda kunci jawaban keliru, catat nomor soalnya dan sampaikan ke guru.</p>
     <div class="dj-pdf-bar hidden" id="dj-pdf-bar">
-      <button type="button" class="dj-pdf-btn" id="btn-unduh-pdf-detail" onclick="UnduhPembahasan.unduh()"><span class="dj-pdf-ikon"><i class="fa-solid fa-file-pdf"></i></span><span class="dj-pdf-teks"><b>Unduh PDF Pembahasan</b><small id="dj-pdf-sub">Simpan untuk belajar</small></span><i class="fa-solid fa-download dj-pdf-panah"></i></button>
+      <button type="button" class="dj-pdf-btn" data-no-ikon id="btn-unduh-pdf-detail" onclick="UnduhPembahasan.unduh()"><span class="dj-pdf-ikon"><i class="fa-solid fa-file-pdf"></i></span><span class="dj-pdf-teks"><b>Unduh PDF Pembahasan</b><small id="dj-pdf-sub">Simpan untuk belajar</small></span><i class="fa-solid fa-download dj-pdf-panah"></i></button>
     </div>
     <div class="detail-tabs" id="detail-tabs-soal">
       <button type="button" class="detail-tab active" id="detail-tab-salah" onclick="ExamEngine.gantiFilterDetail('salah')">Yang Salah</button>
