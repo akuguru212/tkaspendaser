@@ -1,3 +1,10 @@
+# v43z111 — Gerimis sendu terlihat jelas (nilai kurang) & animasi Memadai diperkaya
+
+- **Kurang:** gerimis sebelumnya ada tetapi terlalu tipis, pucat, dan singkat (±3 detik) sehingga nyaris tak terlihat. Kini tetesnya lebih banyak, lebih pekat, berekor memudar, tiga nuansa biru, turun miring lembut selama ±6,5 detik.
+- **Memadai:** letupan bintang emas lebih banyak, ditambah dua letupan dari sisi kiri-kanan dan hujan konfeti emas tipis.
+- **Baik & Istimewa:** tidak diubah (popper konfeti meriah sudah berjalan). Berlaku di Hasil Ujian (Literasi/Numerasi) dan Hasil Survei. Perangkat dengan "kurangi gerakan"/"hapus animasi" tetap tidak menampilkan efek ini.
+- Diubah: `hasil-mewah.js` (v3), `index.html` (nomor versi), `sw.js` (`spendaser-v2-hp138`). `Code.gs` tidak berubah.
+
 # v43z110 — Halo mewah di belakang ikon nilai (menggantikan sinar berputar)
 
 - Sinar tipis berputar seperti jarum/matahari di belakang ikon ekspresi (Hasil Ujian dan Hasil Survei) diganti **halo mewah**: cincin emas tipis, kilau lembut berwarna sesuai kategori yang menyapu pelan, dan enam permata kecil yang mengorbit lambat (±30 detik per putaran), dengan denyut cahaya halus. Mati otomatis bila perangkat memakai "kurangi gerakan".

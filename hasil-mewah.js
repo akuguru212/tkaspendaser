@@ -171,8 +171,9 @@
       }
     }
     function gerimis(n) {
-      for (let i = 0; i < n && p.length < 400; i++) {
-        p.push({ x: rnd(-20, W + 20), y: rnd(-40, -5), vx: rnd(-30, -10), vy: rnd(420, 620), g: 0, drag: 0, len: rnd(10, 18), umur: 0, maks: 3.2, tipe: 'd', a: rnd(.25, .5) });
+      const nada = ['#5f8fd4', '#7fa6dd', '#a3c0ee'];
+      for (let i = 0; i < n && p.length < 600; i++) {
+        p.push({ x: rnd(-20, W + 40), y: rnd(-60, -5), vx: rnd(-46, -18), vy: rnd(430, 640), g: 0, drag: 0, len: rnd(16, 30), lw: rnd(1.5, 2.3), warna: pilih(nada), umur: 0, maks: 3.4, tipe: 'd', a: rnd(.5, .85) });
       }
     }
     function gambarBintang(r) {
@@ -196,7 +197,9 @@
         if (q.y > H + 40 || q.x < -60 || q.x > W + 60 || q.umur > q.maks) { p.splice(i, 1); continue; }
         const sisa = q.maks - q.umur, alfa = sisa < .7 ? Math.max(0, sisa / .7) : 1;
         if (q.tipe === 'd') {
-          ctx.globalAlpha = q.a * alfa; ctx.strokeStyle = '#7fa6dd'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + q.vx * .02, q.y - q.len); ctx.stroke();
+          const ex = q.x + q.vx * .035, ey = q.y - q.len, gr = ctx.createLinearGradient(q.x, q.y, ex, ey);
+          gr.addColorStop(0, q.warna); gr.addColorStop(1, 'rgba(127,166,221,0)');
+          ctx.globalAlpha = q.a * alfa; ctx.strokeStyle = gr; ctx.lineWidth = q.lw; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(ex, ey); ctx.stroke();
           continue;
         }
         q.rot += q.vr * dt; q.wob += q.wv * dt;
@@ -235,9 +238,12 @@
         nanti(900, () => meriam(45, 950));
         nanti(900, () => pancar(2200, 18, (k) => hujanKonfeti(k, w)));
       } else if (kode === 'memadai') {
-        nanti(300, () => ledak({ x: W / 2, y: H * .5, n: 30, sudut: -90, sebar: 120, kec: 430, g: 720, warna: w, bentuk: [2, 2, 1], ukuran: .9 }));
+        nanti(300, () => ledak({ x: W / 2, y: H * .5, n: 48, sudut: -90, sebar: 130, kec: 470, g: 720, warna: w, bentuk: [2, 2, 1], ukuran: .95 }));
+        nanti(900, () => { ledak({ x: W * .15, y: H * .55, n: 22, sudut: -70, sebar: 70, kec: 520, g: 760, warna: w, bentuk: [2, 1], ukuran: .85 }); ledak({ x: W * .85, y: H * .55, n: 22, sudut: -110, sebar: 70, kec: 520, g: 760, warna: w, bentuk: [2, 1], ukuran: .85 }); });
+        nanti(1000, () => pancar(1800, 12, (k) => hujanKonfeti(k, w)));
       } else {
-        nanti(400, () => pancar(3200, 14, (k) => gerimis(k)));
+        nanti(300, () => gerimis(34));
+        nanti(400, () => pancar(6500, 42, (k) => gerimis(k)));
       }
       jalan();
     }
