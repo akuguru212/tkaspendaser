@@ -82,14 +82,37 @@
       <div id="login-error" class="anbk-err" role="alert"></div>
       <p id="login-mode-status" class="anbk-modestatus"></p>
       <!-- Peringatan mode gelap: tampil hanya bila HP memakai mode gelap (browser bawaan sebagian HP menggelapkan paksa halaman web). -->
-      <div id="login-peringatan-gelap" class="hidden" role="note" style="margin-top:.9rem;padding:.7rem .85rem;border-radius:12px;background:#fff7dd;border:1px solid #e8b100;color:#4a3600;font-size:.82rem;line-height:1.5;text-align:left">
-        <strong style="display:block;margin-bottom:.15rem">&#9728;&#65039; Mode gelap HP terdeteksi</strong>
-        Agar tampilan aplikasi terang dan terbaca jelas, buka aplikasi ini lewat <b>Chrome</b>, atau matikan mode gelap pada browser / pengaturan Tampilan HP Anda.
-        <span style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem">
-          <a href="#" id="gelap-buka-chrome" class="hidden" style="flex:1 1 auto;text-align:center;padding:.5rem .8rem;border-radius:999px;background:#1b2559;color:#ffe08a;font-weight:700;text-decoration:none;border:1px solid #f2c35b">Buka di Chrome</a>
-          <a href="#" id="gelap-salin" style="flex:1 1 auto;text-align:center;padding:.5rem .8rem;border-radius:999px;background:#fff;color:#4a3600;font-weight:700;text-decoration:none;border:1px solid #e8b100">Salin tautan</a>
-        </span>
-        <span id="gelap-info" style="display:block;margin-top:.4rem;font-size:.75rem"></span>
+      <style>
+        #login-peringatan-gelap { position: relative; margin: 1.1rem 0 0; padding: 1rem 1.05rem 1rem 1.05rem; border-radius: 18px; text-align: left; overflow: hidden;
+          background: radial-gradient(ellipse 70% 120% at 100% 0%, rgba(255,214,102,.30), transparent 60%), linear-gradient(160deg, #fffdf5 0%, #fff6d9 100%);
+          border: 1px solid #ecc86a; box-shadow: 0 16px 28px -18px rgba(27,37,89,.55), 0 0 0 3px rgba(242,195,91,.16), inset 0 1px 0 #fff; color: #3d3216; }
+        #login-peringatan-gelap::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, #d9a21b 22%, #fff0b0 50%, #d9a21b 78%, transparent); }
+        #login-peringatan-gelap .pg-kepala { display: flex; align-items: center; gap: .75rem; margin-bottom: .55rem; }
+        #login-peringatan-gelap .pg-ikon { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; color: #ffe08a;
+          background: linear-gradient(145deg, #2b3a8c, #141c47); border: 1px solid #f2c35b; box-shadow: 0 8px 14px -6px rgba(20,28,71,.75), 0 0 0 3px rgba(242,195,91,.28), inset 0 1px 0 rgba(255,255,255,.3); }
+        #login-peringatan-gelap .pg-judul { margin: 0; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; line-height: 1.25;
+          background: linear-gradient(180deg, #1b2559 0%, #3a4aa0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #1b2559; }
+        #login-peringatan-gelap .pg-isi { display: block; font-size: .8rem; line-height: 1.6; color: #4a3f22; }
+        #login-peringatan-gelap .pg-isi b { color: #1b2559; }
+        #login-peringatan-gelap .pg-aksi { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .8rem; }
+        #login-peringatan-gelap .pg-btn { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .6rem .9rem; border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .02em; text-decoration: none; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+        #login-peringatan-gelap .pg-btn:active { transform: translateY(1px) scale(.99); }
+        #login-peringatan-gelap .pg-utama { color: #ffe08a; background: linear-gradient(135deg, #141c47 0%, #2b3a8c 100%); border: 1px solid #f2c35b; box-shadow: 0 10px 18px -10px rgba(27,37,89,.9), inset 0 1px 0 rgba(255,255,255,.25); }
+        #login-peringatan-gelap .pg-kedua { color: #5a4300; background: linear-gradient(180deg, #ffffff, #fff4cc); border: 1px solid #e0b54a; box-shadow: 0 8px 14px -10px rgba(150,100,0,.6), inset 0 1px 0 #fff; }
+        #login-peringatan-gelap #gelap-info { display: block; margin-top: .5rem; font-size: .74rem; font-weight: 600; color: #7a5a00; }
+        #login-peringatan-gelap #gelap-info:empty { display: none; }
+      </style>
+      <div id="login-peringatan-gelap" class="hidden" role="note">
+        <div class="pg-kepala">
+          <span class="pg-ikon" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
+          <p class="pg-judul" id="gelap-judul">Mode gelap HP terdeteksi</p>
+        </div>
+        <span class="pg-isi" id="gelap-isi">Agar tampilan aplikasi terang dan terbaca jelas, buka aplikasi ini lewat <b>Chrome</b>, atau matikan mode gelap pada browser / pengaturan Tampilan HP Anda.</span>
+        <div class="pg-aksi">
+          <a href="#" id="gelap-buka-chrome" class="pg-btn pg-utama hidden"><i class="fa-brands fa-chrome"></i> Buka di Chrome</a>
+          <a href="#" id="gelap-salin" class="pg-btn pg-kedua"><i class="fa-regular fa-copy"></i> Salin tautan</a>
+        </div>
+        <span id="gelap-info" role="status"></span>
       </div>
       <script>
         (function () {
@@ -99,16 +122,30 @@
             if (!el || !mq) return;
             // iPhone/iPad: Safari & Chrome iOS tidak menggelapkan halaman web secara paksa, jadi peringatan tidak diperlukan.
             var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-            var ubah = function () { el.classList.toggle('hidden', ios || !mq.matches); };
+            var ua = navigator.userAgent;
+            var bukanChrome = !/Chrome\//i.test(ua) || /SamsungBrowser|OPR\/|UCBrowser|UCWEB|MiuiBrowser|VivoBrowser|HeyTapBrowser|Edg|; wv\)/i.test(ua);
+            // Browser bawaan HP (Samsung Internet, Vivo, Oppo, dll.) sering menggelapkan halaman tanpa melaporkan mode gelap ke situs,
+            // jadi di browser tersebut peringatan ditampilkan walau mode gelap tidak terdeteksi.
+            var oem = /Android/i.test(ua) && bukanChrome;
+            var ubah = function () {
+              var gelap = !!mq.matches;
+              el.classList.toggle('hidden', ios || !(gelap || oem));
+              var j = document.getElementById('gelap-judul'), t = document.getElementById('gelap-isi');
+              if (!gelap && oem) {
+                if (j) j.textContent = 'Tampilan terlihat gelap?';
+                if (t) t.innerHTML = 'Browser bawaan HP bisa menggelapkan halaman web. Jika aplikasi tampak gelap, buka lewat <b>Chrome</b> atau matikan mode gelap pada browser Anda.';
+              } else {
+                if (j) j.textContent = 'Mode gelap HP terdeteksi';
+                if (t) t.innerHTML = 'Agar tampilan aplikasi terang dan terbaca jelas, buka aplikasi ini lewat <b>Chrome</b>, atau matikan mode gelap pada browser / pengaturan Tampilan HP Anda.';
+              }
+            };
             ubah();
             // Halaman web tidak bisa mematikan pengaturan browser, tetapi bisa membuka dirinya di Chrome (Android) atau menyalin tautan.
             var info = document.getElementById('gelap-info');
             var btnChrome = document.getElementById('gelap-buka-chrome');
             var btnSalin = document.getElementById('gelap-salin');
             var url = location.href.split('#')[0];
-            var ua = navigator.userAgent;
-            var bukanChrome = !/Chrome\//i.test(ua) || /SamsungBrowser|OPR\/|UCBrowser|UCWEB|MiuiBrowser|VivoBrowser|HeyTapBrowser|Edg|; wv\)/i.test(ua);
-            if (btnChrome && /Android/i.test(ua) && bukanChrome) {
+            if (btnChrome && oem) {
               btnChrome.classList.remove('hidden');
               btnChrome.addEventListener('click', function (e) {
                 e.preventDefault();
