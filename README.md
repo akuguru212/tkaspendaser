@@ -1,3 +1,25 @@
+# v43z147 — Simulasi Selesai, Grafik & Riwayat Perkembangan: Literasi & Numerasi berpasangan (Rerata Litnum N)
+
+- **Perbaikan:** menu Simulasi Selesai, Grafik Perkembangan (Portal Siswa) dan menu Perkembangan Siswa (guru) memakai pembersihan judul tes versi lama, sehingga "Literasi + Sulingjar (1)" dan "Numerasi + Survei Karakter (1)" terpisah menjadi dua tes dan nilainya tidak berpasangan. Kini penanda survei dibuang dan keduanya masuk satu kelompok **Rerata Litnum 1**, dst., sama dengan Leaderboard guru dan Leaderboard Portal Siswa (v43z146).
+- Aturan label disamakan dengan `labelTesOto` di `leaderboard.js`.
+- Diubah: `perkembangan.js` (fungsi `labelTes` saja; `perkembangan.js?v=4` di `index.html`), `sw.js` (`spendaser-v2-hp176`). **Code.gs tidak berubah di versi ini.**
+- Tidak diubah: tampilan, perhitungan tren/rata-rata, `portal-siswa.js` (penanganan judul lama tetap ada tetapi tidak lagi terpakai), Leaderboard.
+
+# v43z146 — Leaderboard Portal Siswa: Literasi & Numerasi berpasangan (Rerata Litnum N)
+
+- **Perbaikan:** Leaderboard di Portal Siswa memakai pembersihan judul tes yang sama dengan Leaderboard guru versi lama, sehingga "Literasi + Sulingjar (1)" dan "Numerasi + Survei Karakter (1)" terpisah menjadi dua tes ("+ Sulingjar (1)" dan "+ Survei Karakter (1)") dan nilai Literasi/Numerasi siswa tidak berpasangan. Kini penanda survei dibuang dan keduanya masuk satu kelompok **Rerata Litnum 1**, dst. (2, 3, ...), sama persis dengan menu Leaderboard guru.
+- Aturan label disamakan dengan `labelTesOto` di `leaderboard.js` (diuji: hasil identik untuk 16 contoh judul).
+- Diubah: `Code.gs` (fungsi `ptLabelTes_` saja; **wajib tempel ulang & deploy versi baru**), `app.js` (salinan `ptLabelTes_` untuk Mode Lokal; `app.js?v=110` di `index.html`), `sw.js` (`spendaser-v2-hp175`).
+- Tidak diubah: tampilan/filter Leaderboard Portal Siswa, aturan peringkat, Simulasi Selesai/Grafik Perkembangan, Leaderboard guru dan Survei.
+
+# v43z145 — Leaderboard: Literasi & Numerasi berpasangan + filter dropdown Rerata Litnum
+
+- **Perbaikan:** ujian berjudul "Literasi + Sulingjar (1)" dan "Numerasi + Survei Karakter (1)" sebelumnya tampil sebagai dua tes terpisah ("+ Sulingjar (1)" dan "+ Survei Karakter (1)") sehingga nilai Literasi dan Numerasi tidak berpasangan. Kini penanda survei dibuang dan keduanya masuk satu kelompok **Rerata Litnum 1**, dst. (2, 3, ...).
+- **Filter baru (dropdown) "Peringkat berdasarkan"** di menu Leaderboard: *Rerata Litnum 1*, *Rerata Litnum 2*, ..., dan *Seluruh Tes* (rata-rata semua tes). Nilai Akhir = rata-rata Literasi dan Numerasi pada tes yang sama.
+- **Leaderboard Survei diperbaiki dengan cara yang sama:** Sulingjar dan Survei Karakter kini berpasangan dalam kelompok Rerata Litnum N, dan pilihan tes berupa dropdown (+ Seluruh Tes). `leaderboard-survei.js` (v7).
+- Tidak diubah: Portal Siswa, Code.gs, app.js, Atur Tes manual, aturan peringkat/waktu.
+- Diubah: `leaderboard.js` (v10), `index.html` (teks keterangan + `leaderboard.js?v=10`), `sw.js` (`spendaser-v2-hp173`). **Tidak perlu deploy ulang Code.gs.**
+
 # v43z144 — Pop up peringatan sebelum SELESAI TES bila akan terkena blokir otomatis
 
 - Saat siswa menekan **SELESAI TES** padahal masih di bawah batas minimal pengerjaan, muncul pop up: *"Jika jawaban dikumpulkan sekarang, akun Anda akan diblokir permanen karena terdeteksi mengerjakan dengan tidak teliti dan tidak serius."* Pilihan: **Kembali Mengerjakan** atau **Tetap Kumpulkan**.

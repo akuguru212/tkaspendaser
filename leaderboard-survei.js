@@ -54,6 +54,16 @@ const LeaderboardSurvei = (function () {
     t = t.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').trim();
     return t.replace(/^[\s\-–—:|\/,_.]+|[\s\-–—:|\/,_.]+$/g, '').trim();
   }
+  // Judul "Literasi + Sulingjar (1)" & "Numerasi + Survei Karakter (1)" harus masuk kelompok yang SAMA: kata Literasi/Numerasi dan
+  // penanda survei dibuang; sisa berupa nomor "(1)" diberi nama "Rerata Litnum 1" (sama dengan Leaderboard tes).
+  function labelTesOto(judul) {
+    let t = labelBersih(judul);
+    t = t.replace(/[+&]?\s*\b(survei\s+karakter|survei|sulingjar)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^[\s+&\-–—:|\/,_.]+|[\s+&\-–—:|\/,_.]+$/g, '').trim();
+    const m = t.match(/^\(?\s*(\d+)\s*\)?$/);
+    if (m) return 'Rerata Litnum ' + m[1];
+    return t || 'Tes';
+  }
   function jenisUjian(u) { try { return Survei.jenisUntukUjian(u, state.guru.paketSurvei) || ''; } catch (e) { return ''; } }
   function kelompok() {
     const atur = bacaAtur(), peta = new Map();
@@ -62,7 +72,7 @@ const LeaderboardSurvei = (function () {
       const ov = atur[u.id] || {};
       let key, label;
       if (ov.tes) { key = 'n:' + ov.tes; label = 'Tes ' + ov.tes; }
-      else { label = labelBersih(u.judul) || 'Tes'; key = 'a:' + norm(label); }
+      else { label = labelTesOto(u.judul); key = 'a:' + norm(label); }
       let t = peta.get(key);
       if (!t) { t = { key, label, karakter: [], sulingjar: [] }; peta.set(key, t); }
       t[jenis].push(u.id);
@@ -273,8 +283,9 @@ const LeaderboardSurvei = (function () {
       return;
     }
     const h = S.hasil = hitung(g);
-    chipsTes.innerHTML = g.tesList.map((t, i) => `<button type="button" class="lb-chip${S.tes === t.key ? ' on' : ''}" onclick="LeaderboardSurvei.pilihTes(${i})">${esc(t.label)}</button>`).join('') +
-      `<button type="button" class="lb-chip${S.tes === 'semua' ? ' on' : ''}" onclick="LeaderboardSurvei.pilihTes('semua')"><i class="fa-solid fa-chart-line"></i> Rata-rata Seluruh Tes</button>`;
+    chipsTes.innerHTML = `<select id="ls-pilih-tes" class="lb-pilih-tes" aria-label="Peringkat berdasarkan" style="max-width:100%;min-width:240px" onchange="LeaderboardSurvei.pilihTes(this.value)">` +
+      g.tesList.map((t, i) => `<option value="${i}"${S.tes === t.key ? ' selected' : ''}>${esc(t.label)}</option>`).join('') +
+      `<option value="semua"${S.tes === 'semua' ? ' selected' : ''}>Seluruh Tes (rata-rata semua tes)</option></select>`;
     chipsKelas.innerHTML = `<button type="button" class="lb-chip${!S.kelas ? ' on' : ''}" onclick="LeaderboardSurvei.pilihKelas(-1)">Semua Kelas</button>` +
       h.kelasList.map((k, i) => `<button type="button" class="lb-chip${S.kelas === k ? ' on' : ''}" onclick="LeaderboardSurvei.pilihKelas(${i})">${esc(k)}</button>`).join('');
     const waktu = S.waktu ? new Date(S.waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';

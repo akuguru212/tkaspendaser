@@ -239,6 +239,17 @@ const Leaderboard = (function () {
     t = t.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').trim();
     return t.replace(/^[\s\-–—:|\/,_.]+|[\s\-–—:|\/,_.]+$/g, '').trim();
   }
+  // Label tes otomatis. Judul seperti "Literasi + Sulingjar (1)" dan "Numerasi + Survei Karakter (1)" harus jatuh ke
+  // kelompok yang SAMA: kata Literasi/Numerasi dan penanda survei (+ Sulingjar / + Survei Karakter / + Survei) dibuang,
+  // sisa yang hanya berupa nomor "(1)" diberi nama "Rerata Litnum 1".
+  function labelTesOto(judul) {
+    let t = labelBersih(judul);
+    t = t.replace(/[+&]?\s*\b(survei\s+karakter|survei|sulingjar)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^[\s+&\-–—:|\/,_.]+|[\s+&\-–—:|\/,_.]+$/g, '').trim();
+    const m = t.match(/^\(?\s*(\d+)\s*\)?$/);
+    if (m) return 'Rerata Litnum ' + m[1];
+    return t || 'Tes';
+  }
   function kelompok() {
     const atur = bacaAtur();
     const peta = new Map();
@@ -249,7 +260,7 @@ const Leaderboard = (function () {
       if (!jenis) return;
       let key, label;
       if (ov.tes) { key = 'n:' + ov.tes; label = 'Tes ' + ov.tes; }
-      else { label = labelBersih(u.judul) || 'Tes'; key = 'a:' + norm(label); }
+      else { label = labelTesOto(u.judul); key = 'a:' + norm(label); }
       let t = peta.get(key);
       if (!t) { t = { key, label, literasi: [], numerasi: [] }; peta.set(key, t); }
       t[jenis].push(u.id);
@@ -538,8 +549,9 @@ const Leaderboard = (function () {
     }
 
     const h = S.hasil = hitung(g);
-    chipsTes.innerHTML = g.tesList.map((t, i) => `<button type="button" class="lb-chip${S.tes === t.key ? ' on' : ''}" onclick="Leaderboard.pilihTes(${i})">${esc(t.label)}</button>`).join('') +
-      `<button type="button" class="lb-chip${S.tes === 'semua' ? ' on' : ''}" onclick="Leaderboard.pilihTes('semua')"><i class="fa-solid fa-chart-line"></i> Rata-rata Seluruh Tes</button>`;
+    chipsTes.innerHTML = `<select id="lb-pilih-tes" class="lb-pilih-tes" aria-label="Peringkat berdasarkan" style="max-width:100%;min-width:240px" onchange="Leaderboard.pilihTes(this.value)">` +
+      g.tesList.map((t, i) => `<option value="${i}"${S.tes === t.key ? ' selected' : ''}>${esc(t.label)}</option>`).join('') +
+      `<option value="semua"${S.tes === 'semua' ? ' selected' : ''}>Seluruh Tes (rata-rata semua tes)</option></select>`;
     chipsKelas.innerHTML = `<button type="button" class="lb-chip${!S.kelas ? ' on' : ''}" onclick="Leaderboard.pilihKelas(-1)">Semua Kelas</button>` +
       h.kelasList.map((k, i) => `<button type="button" class="lb-chip${S.kelas === k ? ' on' : ''}" onclick="Leaderboard.pilihKelas(${i})">${esc(k)}</button>`).join('');
 

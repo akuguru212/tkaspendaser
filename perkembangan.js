@@ -112,10 +112,17 @@ const Perkembangan = (function () {
     return a >= 0 ? 'literasi' : 'numerasi';
   }
   const jenisItem = (it) => jenisTeks(it.judul) || jenisTeks(it.kategori) || 'lainnya';
+  // Label tes otomatis (sama dengan labelTesOto di leaderboard.js guru). Judul "Literasi + Sulingjar (1)" dan
+  // "Numerasi + Survei Karakter (1)" harus jatuh ke kelompok yang SAMA: kata Literasi/Numerasi dan penanda survei
+  // (+ Sulingjar / + Survei Karakter / + Survei) dibuang; sisa yang hanya berupa nomor "(1)" diberi nama "Rerata Litnum 1".
   function labelTes(judul) {
     let t = String(judul || '').replace(/literasi|numerasi/gi, ' ');
     t = t.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').trim();
     t = t.replace(/^[\s\-–—:|\/,_.]+|[\s\-–—:|\/,_.]+$/g, '').trim();
+    t = t.replace(/[+&]?\s*\b(survei\s+karakter|survei|sulingjar)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^[\s+&\-–—:|\/,_.]+|[\s+&\-–—:|\/,_.]+$/g, '').trim();
+    const m = t.match(/^\(?\s*(\d+)\s*\)?$/);
+    if (m) return 'Rerata Litnum ' + m[1];
     return t || 'Tes';
   }
   function urutTes(list) {
