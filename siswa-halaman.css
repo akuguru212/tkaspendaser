@@ -88,6 +88,14 @@
 }
 #sw-screen #lb-siswa button.lb-chip:focus-visible:not(#_):not(#__) { outline: 3px solid rgba(226, 180, 74, .6); outline-offset: 2px; }
 #sw-screen #lb-siswa button.lb-chip > i { font-size: .82rem; }
+#sw-screen #lb-siswa select.lb-pilih-tes:not(#_):not(#__) {
+  box-sizing: border-box; cursor: pointer; display: block; width: 100%; max-width: 440px; min-height: 42px; padding: 0 2.6rem 0 1.1rem; margin: 0;
+  font: 650 .8rem/1 'Poppins', sans-serif; letter-spacing: .01em; color: #1c2f4a; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--lb-gold) 50%, #ffffff);
+  background-color: #fff; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%231c2f4a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat; background-position: right 1.05rem center; background-size: 12px 8px; -webkit-appearance: none; appearance: none; text-overflow: ellipsis;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .95) inset, 0 5px 12px -8px rgba(18, 42, 82, .45); -webkit-tap-highlight-color: transparent;
+}
+#sw-screen #lb-siswa select.lb-pilih-tes:focus-visible:not(#_):not(#__) { outline: 3px solid rgba(226, 180, 74, .6); outline-offset: 2px; border-color: var(--lb-gold); }
 #sw-screen #lb-siswa .lb-pod.saya { outline: 3px solid #1b5fb0; outline-offset: 4px; }
 #sw-screen #lb-siswa tr.lb-me td { background: linear-gradient(90deg, #fff2c7, #fffaf0) !important; }
 #sw-screen #lb-siswa tr.lb-me td:first-child { box-shadow: inset 4px 0 0 #1b5fb0; }

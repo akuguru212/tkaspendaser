@@ -1,3 +1,14 @@
+# v43z149 — Pembersihan kode: hapus `judulTes` yang tidak lagi terpakai
+
+- **Dihapus:** fungsi `judulTes` di `portal-siswa.js` (penanganan judul lama "+ Sulingjar (1)"). Sejak `labelTes` diperbaiki (v43z147), tanda `+`/`&` di tepi label sudah dibuang sehingga fungsi ini tidak pernah aktif dan hanya mengembalikan label apa adanya. Kartu tes di Simulasi Selesai kini memakai `t.label` langsung; tampilan tidak berubah.
+- Diubah: `portal-siswa.js` (`portal-siswa.js?v=16` di `index.html`), `sw.js` (`spendaser-v2-hp178`). **Code.gs tidak berubah di versi ini.**
+
+# v43z148 — Leaderboard Portal Siswa: filter "Peringkat berdasarkan" menjadi dropdown
+
+- **Perubahan tampilan:** pilihan tes di Leaderboard Portal Siswa kini berupa dropdown (seperti Leaderboard guru), bukan deretan tombol, supaya tetap rapi bila Rerata Litnum bertambah banyak. Pilihan "Rata-rata Seluruh Tes" tetap di urutan pertama; tombol **Cakupan** (Kelas / Seluruh Sekolah) tidak berubah.
+- Diubah: `portal-siswa.js` (hanya pembuatan kontrol filter tes; `portal-siswa.js?v=15`), `siswa-halaman.css` (gaya dropdown; `siswa-halaman.css?v=2`), `index.html`, `sw.js` (`spendaser-v2-hp177`). **Code.gs tidak berubah di versi ini.**
+- Tidak diubah: data, aturan peringkat, kartu peringkat saya, podium, tabel.
+
 # v43z147 — Simulasi Selesai, Grafik & Riwayat Perkembangan: Literasi & Numerasi berpasangan (Rerata Litnum N)
 
 - **Perbaikan:** menu Simulasi Selesai, Grafik Perkembangan (Portal Siswa) dan menu Perkembangan Siswa (guru) memakai pembersihan judul tes versi lama, sehingga "Literasi + Sulingjar (1)" dan "Numerasi + Survei Karakter (1)" terpisah menjadi dua tes dan nilainya tidak berpasangan. Kini penanda survei dibuang dan keduanya masuk satu kelompok **Rerata Litnum 1**, dst., sama dengan Leaderboard guru dan Leaderboard Portal Siswa (v43z146).
