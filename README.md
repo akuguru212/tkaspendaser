@@ -1,3 +1,55 @@
+# v43z144 — Pop up peringatan sebelum SELESAI TES bila akan terkena blokir otomatis
+
+- Saat siswa menekan **SELESAI TES** padahal masih di bawah batas minimal pengerjaan, muncul pop up: *"Jika jawaban dikumpulkan sekarang, akun Anda akan diblokir permanen karena terdeteksi mengerjakan dengan tidak teliti dan tidak serius."* Pilihan: **Kembali Mengerjakan** atau **Tetap Kumpulkan**.
+- Pop up **tidak menampilkan angka batas minimal maupun sisa waktu minimalnya**. Pop up tidak muncul bila batas minimal 0 (mati) atau waktu minimal sudah terlewati.
+- Aturan blokir otomatis tidak diubah (tetap diputuskan di server). Pengumpulan otomatis karena waktu habis tidak memunculkan pop up.
+- Diubah: `Code.gs` (respons mulai ujian membawa `minMenit` & `pakaiDetik`; **tempel ulang & deploy versi baru**), `app.js`, `index.html` (`app.js?v=109`), `sw.js` (`spendaser-v2-hp172`).
+
+# v43z143 — Blokir otomatis bila siswa mengerjakan terlalu cepat (batas waktu minimal)
+
+- **Kolom baru di Kelola Ujian > Buat/Ubah Ujian:** *Batas minimal pengerjaan (menit)*. Siswa yang mengumpulkan jawaban **lebih cepat** dari batas ini dianggap tidak serius/asal jawab, sehingga **akunnya diblokir otomatis** dan tidak bisa login sampai guru membuka blokir (Data Siswa > Buka Blokir). Isi **0** (bawaan) = fitur mati, jadi ujian yang sudah ada tidak berubah. Batas harus lebih kecil dari durasi ujian.
+- Alasan blokir tercatat otomatis, mis. "Terdeteksi mengerjakan soal tidak serius atau asal jawab (Numerasi selesai dalam 9 menit; batas minimal 15 menit)", dan tampil di pop up siswa serta daftar Data Siswa. Rekap Nilai menandai sesinya "Terlalu cepat" (filter kecepatan yang sudah ada).
+- Waktu dihitung **di server** dari saat siswa menekan Mulai Ujian sampai jawaban dikumpulkan, sehingga tidak bisa dipalsukan dari HP siswa. Nilai tetap tersimpan, tetapi tidak ditampilkan ke siswa yang terblokir.
+- Memakai mekanisme Blokir Akun yang sudah ada (login ditolak, pop up alasan, tombol Buka Blokir guru). Peringatan "menjawab terlalu cepat" yang lama tidak diubah.
+- Diubah: `Code.gs` (kolom `min_menit` dibuat otomatis oleh skema; **wajib tempel ulang & deploy versi baru**), `app.js` (kolom di modal ujian, Mode Lokal, layar siswa), `index.html` (kolom isian, `app.js?v=108`), `sw.js` (`spendaser-v2-hp171`).
+
+# v43z142 — Kotak pencarian, dropdown, dan filter selebar kolom & mewah di HP
+
+- Di layar HP (<= 640px), semua kotak pencarian, dropdown, dan kotak centang filter di menu guru kini selebar kolom (sama dengan tombol di atasnya), bertinggi seragam, bersudut membulat, berbingkai emas halus, dan bercincin fokus emas. Sebelumnya lebarnya bervariasi (154-320 px dalam kolom 345 px).
+- Berlaku di Rekap Nilai, Rekap Keikutsertaan, Leaderboard, Leaderboard Survei, Hasil Survei, Analisis Soal, Hasil Literasi & Numerasi, Analisis Materi, Perkembangan Siswa, Log Pelanggaran, Pemantauan Ujian, Saran & Masukan, serta pilihan kelas di Data Siswa dan Status Login.
+- Hanya tampilan. Isi, urutan, dan fungsi tidak diubah; latar dropdown tidak disentuh agar panahnya tetap utuh.
+- Diubah: `rapikan-hp.css` (v5), `index.html` (satu nomor versi), `sw.js` (`spendaser-v2-hp170`). `app.js` dan `Code.gs` tidak berubah.
+
+# v43z141 — Deretan tombol di semua menu guru rapi di HP (pola sama dengan Rekap Nilai)
+
+- Hasil pemeriksaan 19 menu guru di layar HP (360 dan 412 px). Tombol yang sebelumnya bertumpuk dengan lebar berbeda-beda kini rapi: pilihan ujian dan Segarkan selebar kartu, tombol aksi berpasangan 2 kolom sama lebar dan sama tinggi (tombol ganjil terakhir mengisi satu baris penuh), keterangan "Diperbarui" di tengah di bawah Segarkan.
+- Menu yang dirapikan: Bank Soal, Kelola Ujian, Rekap Keikutsertaan, Leaderboard, Leaderboard Survei, Hasil Survei, Analisis Soal, Hasil Literasi & Numerasi, Analisis Materi, Perkembangan Siswa, Log Pelanggaran, Pemantauan Ujian, Saran & Masukan. Beranda: tombol sapaan ganjil terakhir (Leaderboard) kini selebar kartu. Pengaturan: dua tombol Sinkronisasi Paksa tidak lagi keluar dari kartu, dan tiga pilihan Mode Tampilan tidak lagi melewati tepi di layar 360 px.
+- Hanya tampilan di layar <= 640px. Nama, isi, urutan fungsi, dan perilaku tombol tidak diubah; Rekap Nilai (v43z140), Data Siswa, Status Login, dan Pengumuman tidak disentuh.
+- Diubah: `rapikan-hp.css` (v4), `index.html` (satu nomor versi), `sw.js` (`spendaser-v2-hp169`). `app.js` dan `Code.gs` tidak berubah.
+
+# v43z140 — Rekap Nilai di HP: deretan tombol rapi, mewah, dan elegan
+
+- Di HP, tombol di atas tabel Rekap Nilai yang sebelumnya bertumpuk dengan lebar berbeda-beda kini tampil rapi: pilihan ujian dan Segarkan selebar kartu, enam aksi (Unduh sesuai filter, Semua Kelas, Evaluasi Jawaban Salah, Cetak Detail Kelas, Semua Ujian, Hitung Ulang Nilai) menjadi ubin 2 kolom berukuran sama dengan ikon medali berwarna, dan dua tombol hapus berdampingan di baris tersendiri.
+- Hanya tampilan di layar <= 640px dan hanya di Rekap Nilai. Nama, isi, urutan fungsi, dan perilaku tombol tidak diubah; menu lain tidak berubah.
+- Diubah: `rapikan-hp.css` (v3), `index.html`, `sw.js` (`spendaser-v2-hp168`). `app.js` dan `Code.gs` tidak berubah.
+
+# v43z139 — Portal siswa: Rincian Nilai per Tes tampil sebagai kartu di HP
+
+- Di HP, tabel "Rincian Nilai per Tes" (menu Grafik) kini tiap tes jadi satu kartu berlabel (Literasi, Numerasi, Rata-rata, Perubahan, Rata-rata kelas), sehingga nilai langsung terlihat tanpa menggeser. Layar > 680px tidak berubah (diuji identik piksel); halaman siswa lain tidak berubah.
+- Diubah: `portal-siswa.js` (v14; hanya menambah kelas dan label pada tabel itu), `rapikan-hp.css` (v2), `index.html`, `sw.js` (`spendaser-v2-hp167`). `app.js` dan `Code.gs` tidak berubah.
+
+# v43z138 — Rapikan tampilan HP (tombol Beranda, pil judul, label Pemantauan)
+
+- Hasil pemeriksaan semua menu guru dan portal siswa di layar HP (360 dan 412 px) dengan data contoh: tidak ada halaman atau tabel yang melebar keluar layar. Tabel lebar (Leaderboard, Analisis Soal, Perkembangan, dll.) berada di dalam pembungkus yang bisa digeser.
+- **Diperbaiki (hanya layar <= 640px):** (1) Beranda guru: tombol di kartu sambutan tidak lagi terpotong di tepi kanan; (2) pil kecil di judul kartu (Device Lock di Status Login; Logo & Nama CBT, JSON, dll. di Pengaturan) tidak lagi terbelah/terpotong; (3) Pemantauan Ujian: label PELANGGARAN tidak putus di tengah kata.
+- File baru: `rapikan-hp.css`. Diubah: `index.html` (satu tag CSS), `sw.js` (`spendaser-v2-hp166`, plus daftar file). `app.js` dan `Code.gs` tidak berubah; menu lain tidak berubah (dibandingkan sebelum dan sesudah).
+
+# v43z137 — Rekap Nilai rapi di HP (kartu siswa mewah)
+
+- **Masalah:** di HP tabel Rekap Nilai (11–13 kolom) melebar jauh keluar dari kartu, karena aturan `tombol.css` mematikan gulir pembungkus tabel padahal tabel tidak berubah jadi kartu.
+- **Perbaikan:** di layar ≤640px tiap siswa tampil sebagai kartu (nama, kelas, nilai besar, kategori, rincian berlabel, tombol aksi) berbingkai emas, dengan batang "Pilih semua yang tampil". Tablet/desktop tidak berubah (diuji identik piksel).
+- File baru: `rekap-hp.css`. Diubah: `app.js` (satu baris: Rekap Nilai selalu jadi kartu di HP), `index.html` (tag CSS, `app.js?v=107`), `sw.js` (`spendaser-v2-hp165`). `Code.gs` tidak berubah.
+
 # v43z112 — Memadai: hujan bintang emas lembut
 
 - Efek nilai **Memadai** diganti: satu letupan kecil bintang dari tengah, lalu bintang emas/krem turun pelan dan memudar (tanpa letupan samping dan tanpa konfeti warna-warni), agar tingkatannya jelas: Kurang = gerimis sendu, Memadai = hujan bintang emas lembut, Baik = popper meriah, Istimewa = paling meriah.

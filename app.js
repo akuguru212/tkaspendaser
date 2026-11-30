@@ -3699,7 +3699,10 @@ const LocalBackend = (function () {
           sisaDetik: Math.max(Math.floor(sisaMs / 1000), 0),
           maxPelanggaran: Number(ujian.max_pelanggaran) || 999,
           antiCurang: antiCurangUjian_(ujian),
-          pelanggaranSaatIni: existing ? Number(existing.pelanggaran) || 0 : 0
+          pelanggaranSaatIni: existing ? Number(existing.pelanggaran) || 0 : 0,
+          // Untuk pop up peringatan sebelum SELESAI TES (angka batas tidak ditampilkan ke siswa). 0 = tidak berlaku.
+          minMenit: ((Math.floor(Number(ujian.min_menit)) || 0) > 0 && !((Number(ujian.durasi_menit) || 0) > 0 && (Math.floor(Number(ujian.min_menit)) || 0) >= (Number(ujian.durasi_menit) || 0))) ? Math.floor(Number(ujian.min_menit)) : 0,
+          pakaiDetik: Math.max(0, Math.floor((Date.now() - new Date(sesiObj.mulai).getTime()) / 1000)) || 0
         };
       }
       case 'simpanJawaban': {
@@ -3753,8 +3756,28 @@ const LocalBackend = (function () {
         const modeBuktiSub = modeBuktiLokal(D.ujian.find(u => u.id === sesi.ujian_id));
         if (sesi.status === 'selesai') return { ok: true, nilai: sesi.nilai, lulus: sesi.lulus, sudahSelesai: true, buktiOrek: modeBuktiSub };
         const jawaban = JSON.parse(data.jawaban || '{}');
+        // Blokir otomatis (Mode Lokal): dikumpulkan lebih cepat dari batas minimal ujian (min_menit).
+        const ujSub = D.ujian.find(u => u.id === sesi.ujian_id);
+        const minSub = ujSub ? (Math.floor(Number(ujSub.min_menit)) || 0) : 0;
+        const durSub = ujSub ? (Number(ujSub.durasi_menit) || 0) : 0;
+        const pakaiSub = Date.now() - new Date(sesi.mulai).getTime();
+        const kenaBlokir = minSub > 0 && !(durSub > 0 && minSub >= durSub) && Number.isFinite(pakaiSub) && pakaiSub < minSub * 60000;
         const hasil = hitungDanSelesaikanSesi(D, sesi, jawaban, 'selesai');
         if (data.cepat) { sesi.cepat_json = String(data.cepat).slice(0, 3000); simpan(); }
+        if (kenaBlokir) {
+          const menitPakai = Math.max(0, Math.round(pakaiSub / 6000) / 10), teks = pakaiSub < 60000 ? Math.max(1, Math.round(pakaiSub / 1000)) + ' detik' : String(menitPakai).replace('.', ',') + ' menit';
+          const alasanOto = 'Terdeteksi mengerjakan soal tidak serius atau asal jawab (' + String(ujSub.judul || 'ujian') + ' selesai dalam ' + teks + '; batas minimal ' + minSub + ' menit)';
+          let oc = null; try { oc = sesi.cepat_json ? JSON.parse(sesi.cepat_json) : null; } catch (e) { oc = null; }
+          if (!oc || typeof oc !== 'object') oc = { v: 1, w: 0, t: 0, r: 0, n: 0, k: 0, m: 0, d: 0, a: [], no: [] };
+          oc.t = 1; oc.b = 1; oc.m = menitPakai; oc.d = durSub;
+          oc.a = ['Dikumpulkan dalam ' + teks + ', di bawah batas minimal ' + minSub + ' menit. Diblokir otomatis.'].concat(Array.isArray(oc.a) ? oc.a : []).slice(0, 4);
+          sesi.cepat_json = JSON.stringify(oc);
+          const sSub = D.siswa.find(x => String(x.id) === String(sesi.siswa_id));
+          const sejakOto = new Date().toISOString();
+          if (sSub) { sSub.blokir = 'ya'; sSub.blokir_alasan = alasanOto; sSub.blokir_sejak = sejakOto; sSub.blokir_massal = ''; }
+          simpan();
+          return { ok: true, nilai: hasil.nilai, lulus: hasil.lulus, blokirOtomatis: true, blokirInfo: { aktif: true, alasan: alasanOto, sejak: sejakOto } };
+        }
         return { ok: true, nilai: hasil.nilai, lulus: hasil.lulus, detail: hasil.detail, buktiOrek: modeBuktiSub };
       }
       case 'getDetailJawaban': {
@@ -4572,6 +4595,7 @@ const UI = {
     document.getElementById('ujian-survei-tampil').checked = ujian ? (String(ujian.survei_tampil) === 'true') : true; // ujian baru: nilai survei tampil ke siswa (latihan)
     { const sd = document.getElementById('ujian-survei-durasi'); if (sd) sd.value = ujian && Number(ujian.survei_durasi_menit) > 0 ? Math.floor(Number(ujian.survei_durasi_menit)) : 0; } // 0 = tanpa batas waktu
     { const ac = document.getElementById('ujian-anti-curang'); if (ac) ac.value = (ujian ? antiCurangUjian_(ujian) : true) ? '1' : '0'; }
+    { const mm = document.getElementById('ujian-min-menit'); if (mm) mm.value = ujian && Number(ujian.min_menit) > 0 ? Math.floor(Number(ujian.min_menit)) : 0; } // 0 = blokir otomatis "terlalu cepat" mati
     { const tt = document.getElementById('ujian-tampil-token'); if (tt) tt.value = (ujian ? tokenTampilUjian_(ujian) : true) ? '1' : '0'; }
     { const fa = document.getElementById('field-token-awal'); if (fa) fa.style.display = ujian ? 'none' : ''; const ta = document.getElementById('ujian-token-awal'); if (ta) ta.value = ''; }
     Survei.setDraft(ujian ? (ujian.survei_butir || '') : '');
@@ -6228,6 +6252,11 @@ const Guru = {
       { const up = document.getElementById('ujian-unduh-pdf'); if (up) ujian.unduh_pdf = up.checked; } // izinkan siswa mengunduh PDF pembahasan
       if (!ujian.id) ujian.token_kelas = (document.getElementById('ujian-token-awal') || {}).value === 'kunci' ? '[]' : ''; // ujian baru: semua kelas, atau dikunci dulu
       { const ac = document.getElementById('ujian-anti-curang'); if (ac) ujian.anti_curang = ac.value === '0' ? '0' : '1'; } // anti curang aktif/nonaktif: per ujian
+      { // batas waktu minimal mengerjakan (menit); 0 = mati. Harus lebih kecil dari durasi ujian.
+        const mm = document.getElementById('ujian-min-menit'); const n = mm ? Math.max(0, Math.floor(Number(mm.value)) || 0) : 0;
+        if (n > 0 && ujian.durasi_menit > 0 && n >= ujian.durasi_menit) { toast('Batas minimal pengerjaan harus lebih kecil dari durasi ujian.', 'error'); return; }
+        ujian.min_menit = n;
+      }
       { const tt = document.getElementById('ujian-tampil-token'); if (tt) ujian.tampil_token = tt.value === '0' ? '0' : '1'; } // tampil/sembunyikan token di layar siswa: per ujian
       ujian.bukti_orek = document.getElementById('ujian-bukti-orek').value; // '' | 'wajib' | 'opsional'
       ujian.survei = document.getElementById('ujian-survei').value; // '' | 'auto' | 'karakter' | 'sulingjar'
@@ -8671,6 +8700,8 @@ const Siswa = {
     state.sesiId = res.sesiId;
     state.soal = res.soal;
     state.sisaDetik = res.sisaDetik;
+    state.minMenit = Number(res.minMenit) || 0;                          // batas minimal (menit) -> hanya untuk pop up peringatan
+    state.mulaiLokalMs = Date.now() - (Number(res.pakaiDetik) || 0) * 1000; // patokan waktu mulai mengerjakan di perangkat ini
     state.maxPelanggaran = res.maxPelanggaran;
     state.pelanggaran = res.pelanggaranSaatIni;
     state.idxSoal = 0;
@@ -9831,8 +9862,23 @@ const KumpulUI = {
     document.removeEventListener('keydown', KumpulUI._esc);
   },
   lompat(i) { KumpulUI.tutup(); Siswa.lompatKeSoal(i); },
-  kirim() {
+  // True bila jawaban dikumpulkan SEKARANG akan memicu blokir otomatis (masih di bawah batas minimal pengerjaan).
+  // Hanya untuk peringatan; keputusan blokir tetap di server.
+  akanDiblokir_() {
+    const min = Number(state.minMenit) || 0;
+    if (min <= 0 || !state.mulaiLokalMs) return false;
+    return (Date.now() - state.mulaiLokalMs) < min * 60000;
+  },
+  async kirim() {
     if (KumpulUI._el('kumpul-btn-ya').disabled) return;
+    if (KumpulUI.akanDiblokir_()) {
+      const lanjut = await Dialog.konfirmasi({
+        judul: 'Akun Akan Diblokir Permanen', tipe: 'danger', ikon: 'fa-user-lock',
+        pesan: 'Jika jawaban dikumpulkan sekarang, **akun Anda akan diblokir permanen** karena terdeteksi mengerjakan dengan tidak teliti dan tidak serius.',
+        teksBatal: 'Kembali Mengerjakan', teksYa: 'Tetap Kumpulkan'
+      });
+      if (!lanjut) { KumpulUI.tutup(); return; } // kembali ke soal
+    }
     KumpulUI.tutup();
     ExamEngine.submitUjian();
   },
@@ -10015,6 +10061,15 @@ const ExamEngine = {
     KumpulUI.tampilKirim(alasan);
     const res = await api('submitUjian', { sesiId: state.sesiId, jawaban: JSON.stringify(state.jawaban), cepat: (window.PeringatanCepat ? window.PeringatanCepat.ringkas() : '') });
     hapusCacheLokal(state.sesiId);
+    if (res.ok && res.blokirOtomatis) {
+      // Dikumpulkan terlalu cepat (di bawah batas minimal ujian): akun diblokir otomatis di server. Nilai tidak ditampilkan.
+      await KumpulUI.sukses('Akun Anda diblokir karena terdeteksi mengerjakan terlalu cepat.');
+      KumpulUI.sembunyikanSemua();
+      UI.tampilkan('siswa-portal');
+      Siswa.terapkanStatusBlokir(res.blokirInfo);
+      if (typeof PopupBlokir !== 'undefined') PopupBlokir.tampil(res.blokirInfo);
+      return;
+    }
     if (res.ok) {
       // NILAI SUDAH TERSIMPAN di server di titik ini (submitUjian sukses). Bila guru mengaktifkan bukti
       // orak-orik, siswa diarahkan ke halaman unggah foto DULU; nilai akhir (lulus/remedial) baru tampil setelahnya.
@@ -10619,7 +10674,7 @@ document.addEventListener('visibilitychange', () => {
     document.querySelectorAll('table.ledger').forEach(t => {
       if (t.dataset.kartu === '0') return;
       const ths = Array.from(t.querySelectorAll('thead tr:first-child > th, tr:first-child > th'));
-      if (!ths.length || ths.length > 8) { t.dataset.kartu = '0'; return; }
+      if (!ths.length || (ths.length > 8 && !t.closest('#tabel-rekap'))) { t.dataset.kartu = '0'; return; }
       t.classList.add('ledger-kartu'); t.dataset.kartu = '1';
       const label = ths.map(th => th.textContent.trim());
       t.querySelectorAll('tbody tr, tr').forEach(tr => {

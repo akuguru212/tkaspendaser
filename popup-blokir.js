@@ -53,7 +53,6 @@ const PopupBlokir = (function () {
     el = document.createElement('div');
     el.className = 'pb-backdrop';
     el.innerHTML =
-      '<div class="pb-sirine" aria-hidden="true"><i class="sa"></i><i class="sb"></i><i class="sc"></i></div>' +
       '<div class="pb-card" role="alertdialog" aria-modal="true" aria-labelledby="pb-judul" aria-describedby="pb-pesan">' +
         '<div class="pb-partikel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
         '<span class="pb-sudut s1" aria-hidden="true"></span><span class="pb-sudut s2" aria-hidden="true"></span><span class="pb-sudut s3" aria-hidden="true"></span><span class="pb-sudut s4" aria-hidden="true"></span>' +

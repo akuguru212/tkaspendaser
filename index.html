@@ -55,6 +55,8 @@
 <link rel="stylesheet" href="blokir-mewah.css?v=1">
 <link rel="stylesheet" href="blokir-bahaya.css?v=7">
 <link rel="stylesheet" href="modal-mewah.css?v=1">
+<link rel="stylesheet" href="rekap-hp.css?v=1">
+<link rel="stylesheet" href="rapikan-hp.css?v=5">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -1873,6 +1875,11 @@
       <div class="field"><label>Nilai minimal lulus (KKM)</label><input type="number" id="ujian-kkm" value="75"></div>
       <div class="field"><label>Maksimal pelanggaran sebelum diblokir</label><input type="number" id="ujian-max-pelanggaran" value="3"></div>
     </div>
+    <div class="field">
+      <label for="ujian-min-menit">Batas minimal pengerjaan (menit) — blokir otomatis bila terlalu cepat</label>
+      <input type="number" id="ujian-min-menit" min="0" step="1" value="0" placeholder="0" style="max-width:180px">
+      <p style="font-size:.8rem;color:var(--c-muted);margin:.35rem 0 0">Siswa yang mengumpulkan jawaban lebih cepat dari batas ini dianggap tidak serius/asal jawab: akunnya <strong>diblokir otomatis</strong> dan tidak bisa login sampai guru membuka blokir (menu Data Siswa). Isi <strong>0</strong> = fitur mati. Disarankan sekitar 30–40% dari durasi (mis. durasi 60 menit → 20 menit).</p>
+    </div>
     <div class="ujm-sek"><span class="ujm-sek-ikon"><i class="fa-solid fa-calendar-days"></i></span><span class="ujm-sek-teks">Jadwal Token</span></div>
     <div class="row">
       <div class="field"><label>Jadwal token dibuka</label><input type="datetime-local" id="ujian-mulai"></div>
@@ -2283,7 +2290,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=106"></script>
+<script src="app.js?v=109"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=35"></script>
@@ -2296,7 +2303,7 @@
 <script src="rekap-ikut.js?v=1"></script>
 <script src="laporan-pdf.js?v=3"></script>
 <script src="token-siswa.js?v=3"></script>
-<script src="portal-siswa.js?v=13"></script>
+<script src="portal-siswa.js?v=14"></script>
 <script src="tombol-kembali.js?v=6"></script>
 <script src="foto-profil.js?v=3"></script>
 <script src="tombol.js?v=5"></script>
