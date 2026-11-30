@@ -10,10 +10,13 @@
 /* ---- Latar: tengah malam + "aurora" rubi & emas yang bergeser pelan ---- */
 body .pb-backdrop {
   background: radial-gradient(90% 70% at 50% 40%, rgba(74, 10, 26, .9), rgba(16, 3, 8, .97));
-  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+  /* backdrop-filter TIDAK dipasang di sini: ia membuat elemen "fixed" di dalamnya ikut dihitung sebagai isi yang bisa digulir
+     (layar jadi bisa di-scroll jauh ke bawah/samping). Blur dipindah ke lapisan ::before di bawah. */
+  -webkit-backdrop-filter: none; backdrop-filter: none; overscroll-behavior: contain;
 }
 body .pb-backdrop::before {
-  content: ""; position: fixed; inset: -20%; pointer-events: none; opacity: .9;
+  content: ""; position: fixed; inset: -20%; pointer-events: none;
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
   background:
     radial-gradient(40% 34% at 22% 24%, rgba(235, 50, 80, .46), transparent 70%),
     radial-gradient(40% 34% at 80% 78%, rgba(210, 30, 62, .4), transparent 70%),
@@ -175,8 +178,6 @@ body .pb-backdrop::after { /* dua berkas merah berlawanan arah berputar pelan da
 
 @media (max-width: 420px) { body .pb-backdrop .pb-card { padding: 2.3rem 1.2rem 2.7rem; border-radius: 22px; } body .pb-backdrop .pb-judul { font-size: 1.42rem; } body .pb-backdrop .pb-ikon { width: 92px; height: 92px; } body .pb-backdrop .pb-aksi { padding: 0 .3rem; } .pb-ban { width: 66px; height: 66px; } .pb-sudut { width: 16px; height: 16px; } }
 @media (prefers-reduced-motion: reduce) {
-  .pb-sirine i { animation: none !important; }
-  .pb-sirine .sa, .pb-sirine .sb { opacity: .5; }
   body .pb-backdrop::before, body .pb-backdrop .pb-card, body .pb-backdrop .pb-ikon, body .pb-backdrop .pb-ikon::before, body .pb-backdrop .pb-ikon::after,
   .pb-ban-garis, .pb-partikel i, .pb-sudut, body .pb-backdrop .pb-lencana, body .pb-backdrop .pb-lencana::before, body .pb-backdrop .pb-judul, body .pb-backdrop .pb-pesan,
   body .pb-backdrop .pb-garis, body .pb-backdrop .pb-garis i, body .pb-backdrop .pb-alasan, body .pb-backdrop .pb-aksi, body .pb-backdrop .pb-aksi .pb-kembali::after, body .pb-backdrop::after { animation: none !important; }
