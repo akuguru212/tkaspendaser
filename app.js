@@ -234,16 +234,47 @@ function kelasBeririsan_(a, b) {
   return ka.some(k => kb.includes(k));
 }
 // ---- Token siswa terpilih (lihat Code.gs "TOKEN SISWA TERPILIH"): JSON array id siswa yang token-nya diaktifkan khusus ----
-function siswaKhususUjian_(u) {
+// Waktu tersimpan berupa ISO UTC (mis. "2026-12-01T00:00:00.000Z"); input datetime-local butuh waktu SETEMPAT.
+// Tanpa konversi, jam yang tampil saat Ubah Ujian bergeser (WITA = UTC+8) dan ikut bergeser lagi bila disimpan ulang.
+function isoKeInputLokal_(v) {
+  if (v === null || v === undefined || v === '') return '';
+  const s = String(v).trim();
+  if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(s)) return s.slice(0, 16); // tanpa zona waktu: sudah waktu setempat
+  const d = new Date(s); if (isNaN(d.getTime())) return '';
+  const p = (x) => String(x).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+// Jadwal aktif (opsional) disimpan sbg dua elemen teks di array yg sama: "~dari:<ISO>" & "~sampai:<ISO>" (bukan id siswa).
+function bacaTokenSiswaRaw_(u) {
   const raw = String((u && u.token_siswa) == null ? '' : u.token_siswa).trim();
   if (raw === '') return [];
   try { const a = JSON.parse(raw); if (Array.isArray(a)) return a.map(String); } catch (e) { }
   return [];
 }
-function siswaDiaktifkanKhusus_(u, siswaId) { return !!siswaId && siswaKhususUjian_(u).indexOf(String(siswaId)) >= 0; }
+function siswaKhususUjian_(u) { return bacaTokenSiswaRaw_(u).filter(x => x.charAt(0) !== '~'); }
+function jendelaKhususUjian_(u) {
+  const j = { dari: null, sampai: null };
+  bacaTokenSiswaRaw_(u).forEach(x => { const m = /^~(dari|sampai):(.+)$/.exec(x); if (m) { const t = Date.parse(m[2]); if (!isNaN(t)) j[m[1]] = t; } });
+  return j;
+}
+function siswaTerdaftarKhusus_(u, siswaId) { return !!siswaId && siswaKhususUjian_(u).indexOf(String(siswaId)) >= 0; }
+function siswaDiaktifkanKhusus_(u, siswaId) {
+  if (!siswaTerdaftarKhusus_(u, siswaId)) return false;
+  const j = jendelaKhususUjian_(u), now = Date.now();
+  if (j.dari !== null && now < j.dari) return false;
+  if (j.sampai !== null && now > j.sampai) return false;
+  return true;
+}
 function ringkasTokenKelas_(u) {
   const n = siswaKhususUjian_(u).length;
-  return ringkasTokenKelasSaja_(u) + (n ? '<br><span class="badge ok" title="Token diaktifkan khusus untuk siswa terpilih (lihat tombol Token Siswa)">+ ' + n + ' siswa terpilih</span>' : '');
+  if (!n) return ringkasTokenKelasSaja_(u);
+  const j = jendelaKhususUjian_(u), now = Date.now();
+  const f = (ms) => new Date(ms).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  let kls = 'ok', info = '';
+  if (j.sampai !== null && now > j.sampai) { kls = 'no'; info = ' · berakhir ' + f(j.sampai); }
+  else if (j.dari !== null && now < j.dari) info = ' · mulai ' + f(j.dari);
+  else if (j.sampai !== null) info = ' · sampai ' + f(j.sampai);
+  return ringkasTokenKelasSaja_(u) + '<br><span class="badge ' + kls + '" title="Token diaktifkan khusus untuk siswa terpilih (lihat tombol Token Siswa)">+ ' + n + ' siswa terpilih' + info + '</span>';
 }
 function ringkasTokenKelasSaja_(u) {
   const raw = String((u && u.token_kelas) == null ? '' : u.token_kelas).trim();
@@ -2271,6 +2302,10 @@ function fmtNilai_(n) { if (n === '' || n == null || isNaN(Number(n))) return '-
 function zNilai_(ws) { try { if (!ws || !ws['!ref'] || typeof XLSX === 'undefined') return ws; const rg = XLSX.utils.decode_range(ws['!ref']); for (let c = rg.s.c; c <= rg.e.c; c++) { const h = ws[XLSX.utils.encode_cell({ r: rg.s.r, c })]; if (!h || !/nilai|rata|akhir|literasi|numerasi/i.test(String(h.v))) continue; for (let r = rg.s.r + 1; r <= rg.e.r; r++) { const sel = ws[XLSX.utils.encode_cell({ r, c })]; if (sel && sel.t === 'n') sel.z = '0.00'; } } } catch (e) { /* abaikan */ } return ws; }
 function labelKategori_(nilai) { const l = kategoriNilai_(nilai).label; return l.charAt(0) + l.slice(1).toLowerCase(); }
 function pesanUntukNilai_(nilai, pesanNilaiRaw) {
+  // Pesan khusus nilai TKA (0,00 / 3,33 / 6,67 / ... / 100,00): diutamakan bila nilai siswa persis sama & pesannya terisi.
+  const nTka = Math.round((Number(nilai) || 0) * 100) / 100;
+  const khususTka = parsePesanNilai_(pesanNilaiRaw).find(r => r && r.tka != null && Math.abs(Number(r.tka) - nTka) < 0.005 && String(r.pesan || '').trim());
+  if (khususTka) return String(khususTka.pesan).trim();
   const n = Math.round(Number(nilai) || 0);
   const cocok = r => n >= Number(r.min) && n <= Number(r.max);
   const buatanGuru = parsePesanNilai_(pesanNilaiRaw).find(r => cocok(r) && String(r.pesan || '').trim());
@@ -3124,7 +3159,14 @@ const LocalBackend = (function () {
         if (!Array.isArray(arr) || arr.length > 3000) return { ok: false, error: 'Daftar siswa tidak valid.' };
         const lihat = {}; const unik = [];
         arr.forEach(x => { const t = String(x == null ? '' : x).trim().slice(0, 80); if (t && !lihat[t]) { lihat[t] = 1; unik.push(t); } });
-        D.ujian[ix].token_siswa = unik.length ? JSON.stringify(unik) : '';
+        const tDari = Date.parse(String(data.dari == null ? '' : data.dari)), tSampai = Date.parse(String(data.sampai == null ? '' : data.sampai));
+        if (!isNaN(tDari) && !isNaN(tSampai) && tSampai <= tDari) return { ok: false, error: 'Waktu nonaktif harus setelah waktu aktif.' };
+        const simpanDaftar = unik.slice();
+        if (unik.length) {
+          if (!isNaN(tDari)) simpanDaftar.push('~dari:' + new Date(tDari).toISOString());
+          if (!isNaN(tSampai)) simpanDaftar.push('~sampai:' + new Date(tSampai).toISOString());
+        }
+        D.ujian[ix].token_siswa = unik.length ? JSON.stringify(simpanDaftar) : '';
         const kunci = data.kunciKelas === true || String(data.kunciKelas).toLowerCase() === 'true' || String(data.kunciKelas) === '1';
         if (kunci) D.ujian[ix].token_kelas = '[]';
         simpan();
@@ -3567,7 +3609,9 @@ const LocalBackend = (function () {
         const ujian = pilihUjianByToken_(D.ujian, data.token);
         if (!ujian) return { ok: false, error: 'Token ujian tidak ditemukan.' };
         const now = new Date();
-        const khusus = siswaDiaktifkanKhusus_(ujian, data.siswaId); // siswa terpilih: jadwal tidak berlaku (mis. ujian susulan)
+        let khusus = siswaDiaktifkanKhusus_(ujian, data.siswaId); // siswa terpilih: jadwal tidak berlaku (mis. ujian susulan)
+        // Siswa terpilih yang SUDAH mengerjakan tetap boleh melanjutkan walau jadwal token siswanya berakhir di tengah ujian.
+        if (!khusus && siswaTerdaftarKhusus_(ujian, data.siswaId)) khusus = !!D.sesi.find(s => s.ujian_id === ujian.id && s.siswa_id === data.siswaId && s.status !== 'selesai' && s.status !== 'diblokir');
         if (!khusus && ujian.mulai && now < new Date(ujian.mulai)) return { ok: false, error: 'Ujian belum dibuka.' };
         const batasTelat = ujian.selesai ? new Date(new Date(ujian.selesai).getTime() + (Number(ujian.toleransi_menit) || 0) * 60000) : null;
         if (!khusus && batasTelat && now > batasTelat) return { ok: false, error: 'Waktu akses ujian sudah berakhir.' };
@@ -4501,8 +4545,8 @@ const UI = {
     document.getElementById('ujian-toleransi').value = ujian ? ujian.toleransi_menit : 10;
     document.getElementById('ujian-kkm').value = ujian ? ujian.nilai_lulus : 75;
     document.getElementById('ujian-max-pelanggaran').value = ujian ? ujian.max_pelanggaran : 3;
-    document.getElementById('ujian-mulai').value = ujian && ujian.mulai ? ujian.mulai.slice(0, 16) : '';
-    document.getElementById('ujian-selesai').value = ujian && ujian.selesai ? ujian.selesai.slice(0, 16) : '';
+    document.getElementById('ujian-mulai').value = isoKeInputLokal_(ujian && ujian.mulai);
+    document.getElementById('ujian-selesai').value = isoKeInputLokal_(ujian && ujian.selesai);
     document.getElementById('ujian-acak-soal').checked = ujian ? (String(ujian.acak_soal) === 'true') : true;
     document.getElementById('ujian-acak-opsi').checked = ujian ? (String(ujian.acak_opsi) === 'true') : true;
     document.getElementById('ujian-instruksi-remedial').value = ujian && ujian.instruksi_remedial ? ujian.instruksi_remedial : '';
@@ -4520,6 +4564,7 @@ const UI = {
     if (surveiAda_('muatPaket')) Promise.resolve(Survei.muatPaket()).then(() => Survei.statusForm()).catch(() => { });
     Guru.sinkronDetailPembahasan();
     Guru.muatEditorPesanNilai(ujian && ujian.pesan_nilai);
+    Guru.muatEditorPesanNilaiTka(ujian && ujian.pesan_nilai);
     // null (bukan array kosong) khusus menandai "ujian baru, belum ada
     // pilihan tersimpan" -> semua soal yang cocok otomatis tercentang.
     // Ujian yang sedang diubah selalu punya minimal 1 soal_ids tersimpan.
@@ -4637,6 +4682,7 @@ const Guru = {
       if (akhir && akhir.max === n - 1 && akhir.pesan === teks) akhir.max = n;
       else rows.push({ min: n, max: n, pesan: teks });
     }
+    Guru.ambilPesanNilaiTkaRows_().forEach(r => rows.push(r)); // entri nilai TKA ({tka,pesan}); diabaikan oleh kode pesan 0–100
     if (!rows.length) return { json: '' };
     const json = JSON.stringify(rows);
     if (json.length > 45000) return { error: 'Total pesan terlalu panjang (' + json.length + ' karakter, batas ±45.000). Persingkat beberapa pesan.' };
@@ -4716,6 +4762,167 @@ const Guru = {
         });
         Guru.renderEditorPesanNilai();
         toast(`${dihitung.size} nilai terisi dari Word${kosong ? ` (${kosong} baris kosong dilewati)` : ''}. Klik "Simpan Ujian" untuk menyimpan.`, 'success');
+        if (peringatan.length) Dialog.info({
+          judul: 'Impor Selesai, Ada Baris Dilewati', tipe: 'warning', ikon: 'fa-file-circle-exclamation',
+          pesan: 'Data berhasil diimpor, **tetapi** beberapa baris dilewati:',
+          daftar: peringatan.slice(0, 15).concat(peringatan.length > 15 ? ['...dan ' + (peringatan.length - 15) + ' lainnya.'] : [])
+        });
+      } catch (err) {
+        toast('Gagal membaca file .docx: ' + err.message, 'error');
+      } finally {
+        ev.target.value = '';
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  },
+
+  // ---------------- PESAN HASIL UNTUK NILAI TKA (31 nilai: 0,00 · 3,33 · 6,67 · ... · 100,00) ----------------
+  // Disimpan di JSON pesan_nilai yang sama sebagai {tka:"83.33", pesan} (entri ini diabaikan oleh kode pesan 0–100,
+  // jadi ujian lama tetap aman). Hanya pesan yang BERBEDA dari default yang disimpan, seperti pesan 0–100.
+  NILAI_TKA: Array.from({ length: 31 }, (_, k) => Math.round(k * 10000 / 30) / 100),
+  pesanTkaDraft: [],
+
+  pesanDefaultTka_() {
+    return Guru.NILAI_TKA.map(v => {
+      const n = Math.round(v);
+      const b = DEFAULT_PESAN_NILAI.find(r => n >= Number(r.min) && n <= Number(r.max));
+      return b ? b.pesan : '';
+    });
+  },
+
+  muatEditorPesanNilaiTka(raw) {
+    const arr = Guru.pesanDefaultTka_();
+    parsePesanNilai_(raw).forEach(r => {
+      if (!r || r.tka == null) return;
+      const teks = String(r.pesan || '').trim();
+      if (!teks) return;
+      const k = Guru.NILAI_TKA.findIndex(v => Math.abs(v - Number(r.tka)) < 0.005);
+      if (k >= 0) arr[k] = teks;
+    });
+    Guru.pesanTkaDraft = arr;
+    Guru.renderEditorPesanNilaiTka();
+  },
+
+  renderEditorPesanNilaiTka() {
+    const cont = document.getElementById('pesan-nilai-tka-editor');
+    if (!cont) return;
+    cont.innerHTML = Guru.pesanTkaDraft.map((teks, k) => {
+      const lbl = fmtNilai_(Guru.NILAI_TKA[k]);
+      return `
+      <div class="pesan-nilai-row" style="grid-template-columns:4.8rem 1fr">
+        <div class="pesan-nilai-angka" title="Pesan untuk nilai ${lbl}">${lbl}</div>
+        <textarea rows="2" oninput="Guru.ubahPesanNilaiTka(${k},this.value)" aria-label="Pesan untuk nilai TKA ${lbl}" placeholder="Kosongkan untuk memakai pesan default">${escapeHtml_(teks)}</textarea>
+      </div>`;
+    }).join('');
+    Guru.perbaruiInfoPesanNilaiTka_();
+  },
+
+  ubahPesanNilaiTka(k, teks) {
+    if (k < 0 || k > 30) return;
+    Guru.pesanTkaDraft[k] = teks;
+  },
+
+  perbaruiInfoPesanNilaiTka_() {
+    const el = document.getElementById('pesan-nilai-tka-info');
+    if (!el) return;
+    const terisi = Guru.pesanTkaDraft.filter(t => String(t || '').trim()).length;
+    el.textContent = terisi + ' dari 31 nilai TKA memiliki pesan.';
+  },
+
+  async resetPesanNilaiTka() {
+    if (!(await Dialog.konfirmasi({
+      judul: 'Kembalikan Pesan TKA ke Default?', tipe: 'warning', ikon: 'fa-rotate-left',
+      pesan: 'Semua pesan nilai TKA (31 nilai) di editor akan dikembalikan ke pengaturan default. Pesan nilai 0–100 tidak berubah.\n\nPerubahan baru tersimpan setelah Anda klik **Simpan Ujian**.',
+      teksYa: 'Ya, Kembalikan'
+    }))) return;
+    Guru.muatEditorPesanNilaiTka('');
+  },
+
+  // Draft TKA -> entri JSON; hanya yang berbeda dari default.
+  ambilPesanNilaiTkaRows_() {
+    const def = Guru.pesanDefaultTka_();
+    const rows = [];
+    Guru.NILAI_TKA.forEach((v, k) => {
+      const teks = String((Guru.pesanTkaDraft || [])[k] || '').trim();
+      if (!teks || teks === def[k]) return;
+      rows.push({ tka: v.toFixed(2), pesan: teks });
+    });
+    return rows;
+  },
+
+  // Template Word: tabel 2 kolom (Nilai | Pesan), 31 baris nilai TKA, berisi pesan yang sedang ada di editor.
+  unduhTemplatePesanNilaiTkaDocx() {
+    const rows = Guru.NILAI_TKA.map((v, k) => [fmtNilai_(v), String(Guru.pesanTkaDraft[k] || '')]);
+    const items = [
+      { text: 'TEMPLATE PESAN HASIL PER NILAI TKA — CBT Online', heading: true },
+      { text: 'Isi/ubah kolom "Pesan" pada tabel di bawah. SATU BARIS = SATU NILAI TKA (31 nilai: 0,00 sampai 100,00). Jangan mengubah kolom "Nilai" dan baris judul tabel. Pesan yang dikosongkan akan memakai pesan default. Setelah selesai, simpan file lalu klik "Import TKA dari Word" pada halaman pengaturan ujian, kemudian klik "Simpan Ujian".' },
+      { table: { headers: ['Nilai', 'Pesan'], rows, widths: [1500, 13000] } }
+    ];
+    unduhDocx_('Template_Pesan_Nilai_TKA_CBT.docx', items);
+    toast('Template pesan nilai TKA (.docx) berhasil diunduh.', 'success');
+  },
+
+  // Baca .docx -> isi editor TKA (BELUM tersimpan sampai guru klik Simpan Ujian).
+  // Format utama: tabel kolom Nilai & Pesan. Nilai boleh "83,33" atau "83.33". Cadangan: paragraf "83,33: pesan".
+  async importPesanNilaiTkaDariDocx(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    try { await muatPustaka_('mammoth'); } catch (err) { toast('Pustaka pembaca .docx belum termuat. ' + err.message, 'error'); ev.target.value = ''; return; }
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const hasil = await mammoth.convertToHtml({ arrayBuffer: e.target.result }, { convertImage: mammoth.images.imgElement(() => Promise.resolve({ src: '' })) });
+        const dom = new DOMParser().parseFromString(hasil.value, 'text/html');
+        const teksSel = (td) => {
+          const klon = td.cloneNode(true);
+          klon.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+          const ps = Array.from(klon.querySelectorAll('p'));
+          const t = ps.length ? ps.map(p => p.textContent.trim()).filter(Boolean).join('\n') : klon.textContent.trim();
+          return t.trim();
+        };
+        // "83,33" / "83.33" / "83,3333" -> indeks 0..30 pada NILAI_TKA (toleransi 0,005); selain itu null
+        const cariIndeks = (str) => {
+          const t = String(str || '').replace(/\s+/g, '').replace(',', '.');
+          if (!/^\d{1,3}(\.\d{1,4})?$/.test(t)) return null;
+          const v = Number(t);
+          const k = Guru.NILAI_TKA.findIndex(x => Math.abs(x - v) < 0.005);
+          return k >= 0 ? k : null;
+        };
+        const entri = []; // {k,pesan}
+        const peringatan = [];
+        for (const tbl of Array.from(dom.querySelectorAll('table'))) {
+          const trList = Array.from(tbl.querySelectorAll('tr'));
+          if (!trList.length) continue;
+          const header = Array.from(trList[0].querySelectorAll('th,td')).map(td => kunciHeader_(td.textContent));
+          let iNilai = header.indexOf('nilai'), iPesan = header.indexOf('pesan');
+          if (iNilai < 0 || iPesan < 0) { iNilai = 0; iPesan = 1; }
+          trList.slice(1).forEach((tr, n) => {
+            const sel = Array.from(tr.querySelectorAll('th,td'));
+            if (sel.length <= Math.max(iNilai, iPesan)) return;
+            const teksNilai = sel[iNilai].textContent.trim();
+            const pesan = teksSel(sel[iPesan]);
+            const k = cariIndeks(teksNilai);
+            if (k === null) { if (pesan || teksNilai) peringatan.push('Baris ' + (n + 2) + ': nilai "' + teksNilai + '" bukan salah satu dari 31 nilai TKA.'); return; }
+            entri.push({ k, pesan });
+          });
+        }
+        if (!entri.length) { // cadangan: paragraf biasa
+          dom.querySelectorAll('p').forEach((p, n) => {
+            const m = /^\s*(\d{1,3}(?:[.,]\d{1,4})?)\s*[:=\t)]\s*([\s\S]+)$/.exec(p.textContent);
+            if (!m) return;
+            const k = cariIndeks(m[1]);
+            if (k === null) { peringatan.push('Paragraf ' + (n + 1) + ': nilai "' + m[1] + '" bukan salah satu dari 31 nilai TKA.'); return; }
+            entri.push({ k, pesan: m[2].trim() });
+          });
+        }
+        if (!entri.length) { toast('Tidak ada pesan yang terbaca. Pakai template TKA: tabel dengan kolom "Nilai" dan "Pesan".', 'error'); return; }
+        const dihitung = new Set(); let kosong = 0;
+        entri.forEach(r => {
+          if (!r.pesan) { kosong++; return; }
+          Guru.pesanTkaDraft[r.k] = r.pesan; dihitung.add(r.k);
+        });
+        Guru.renderEditorPesanNilaiTka();
+        toast(`${dihitung.size} nilai TKA terisi dari Word${kosong ? ` (${kosong} baris kosong dilewati)` : ''}. Klik "Simpan Ujian" untuk menyimpan.`, 'success');
         if (peringatan.length) Dialog.info({
           judul: 'Impor Selesai, Ada Baris Dilewati', tipe: 'warning', ikon: 'fa-file-circle-exclamation',
           pesan: 'Data berhasil diimpor, **tetapi** beberapa baris dilewati:',

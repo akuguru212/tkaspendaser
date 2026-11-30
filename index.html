@@ -1973,6 +1973,18 @@
       <p id="pesan-nilai-info" style="font-size:.78rem;color:var(--c-muted);margin:.4rem 0 .3rem"></p>
       <div id="pesan-nilai-editor" class="pesan-nilai-scroll"></div>
     </div>
+    <div class="field">
+      <label>Pesan untuk Siswa Berdasarkan Nilai TKA (0,00 – 100,00)</label>
+      <p style="font-size:.8rem;color:var(--c-muted);margin:0 0 .5rem">Khusus 31 nilai TKA: <strong>0,00 · 3,33 · 6,67 · 10,00 · … · 96,67 · 100,00</strong>. Jika nilai siswa persis sama dengan salah satunya, pesan TKA ini <strong>diutamakan</strong>; bila dikosongkan, dipakai pesan nilai 0 – 100 di atas. <strong>Unduh template Word</strong>, ubah pesannya, lalu <strong>import</strong> — semua nilai terisi sekaligus.</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem">
+        <button type="button" class="secondary small" onclick="Guru.unduhTemplatePesanNilaiTkaDocx()"><i class="fa-solid fa-download"></i> Unduh Template Word TKA</button>
+        <button type="button" class="secondary small" onclick="document.getElementById('input-import-pesan-tka-docx').click()"><i class="fa-solid fa-file-word"></i> Import TKA dari Word (.docx)</button>
+        <input type="file" id="input-import-pesan-tka-docx" accept=".docx" class="hidden" onchange="Guru.importPesanNilaiTkaDariDocx(event)">
+        <button type="button" class="secondary small" onclick="Guru.resetPesanNilaiTka()"><i class="fa-solid fa-rotate-left"></i> Kembalikan TKA ke Default</button>
+      </div>
+      <p id="pesan-nilai-tka-info" style="font-size:.78rem;color:var(--c-muted);margin:.4rem 0 .3rem"></p>
+      <div id="pesan-nilai-tka-editor" class="pesan-nilai-scroll"></div>
+    </div>
     <div class="modal-close-row">
       <button class="secondary" onclick="UI.tutupModal('modal-ujian')">Batal</button>
       <button class="accent" id="btn-simpan-ujian" onclick="Guru.simpanUjian()">Simpan Ujian</button>
@@ -2266,7 +2278,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=100"></script>
+<script src="app.js?v=101"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=35"></script>
@@ -2278,7 +2290,7 @@
 <script src="hasil-tes.js?v=5"></script>
 <script src="rekap-ikut.js?v=1"></script>
 <script src="laporan-pdf.js?v=3"></script>
-<script src="token-siswa.js?v=1"></script>
+<script src="token-siswa.js?v=3"></script>
 <script src="portal-siswa.js?v=13"></script>
 <script src="tombol-kembali.js?v=6"></script>
 <script src="foto-profil.js?v=3"></script>
@@ -2290,6 +2302,7 @@
 <script src="pengumuman.js?v=4"></script>
 <script src="unduh-pembahasan.js?v=1"></script>
 <script src="gulir-kanan.js?v=1"></script>
+<script src="picker-otomatis.js?v=1"></script>
 <script src="memuat-mewah.js?v=2"></script>
 <script src="ujian-modal.js?v=1"></script>
 <script src="pwa.js?v=1"></script>

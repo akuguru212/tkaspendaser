@@ -1,7 +1,7 @@
 /* ============================================================================
    PENGUMUMAN (v43z99x)
    GURU  : Portal Guru > "Pengumuman": tulis, pilih penerima (semua / kelas tertentu), jadwal mulai tayang (tanggal + jam,
-           opsional), batas tanggal tayang (opsional), ubah, hapus, aktifkan/nonaktifkan, tayangkan sekarang, duplikat,
+           opsional), batas tanggal + jam berakhir tayang (opsional), ubah, hapus, aktifkan/nonaktifkan, tayangkan sekarang, duplikat,
            pratinjau, simpan nonaktif (draf), saring menurut status, dan hapus semua yang sudah berakhir.
    SISWA : kartu di Beranda + pop-up sekali untuk pengumuman baru / yang diubah. Hanya tampil di portal
            siswa (#sw-screen), tidak pernah di layar ujian.
@@ -31,6 +31,7 @@ const Pengumuman = (function () {
   const statusDari = (p, now) => {
     if (p.aktif === false) return 'nonaktif';
     if (p.sampai && p.sampai < now.slice(0, 10)) return 'berakhir';
+    if (p.sampai && p.sampaiJam && p.sampai + ' ' + p.sampaiJam <= now) return 'berakhir'; // jam berakhir tayang (opsional)
     if (p.mulai && p.mulai > now) return 'terjadwal';
     return 'tayang';
   };
@@ -54,10 +55,12 @@ const Pengumuman = (function () {
       tulisLokal(semua);
       return { ok: true };
     }
-    const isi = { judul: String(d.judul || '').trim().slice(0, MAKS_JUDUL), isi: String(d.isi || '').trim().slice(0, MAKS_ISI), kelas: JSON.parse(d.kelas || '[]'), sampai: d.sampai || '', mulai: d.mulai || '', diubah: new Date().toISOString() };
+    const isi = { judul: String(d.judul || '').trim().slice(0, MAKS_JUDUL), isi: String(d.isi || '').trim().slice(0, MAKS_ISI), kelas: JSON.parse(d.kelas || '[]'), sampai: d.sampai || '', sampaiJam: d.sampai ? String(d.sampaiJam || '') : '', mulai: d.mulai || '', diubah: new Date().toISOString() };
     if (!isi.judul || !isi.isi) return { ok: false, error: 'Judul dan isi pengumuman wajib diisi.' };
     if (isi.mulai && !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(isi.mulai)) return { ok: false, error: 'Waktu mulai tayang tidak sah.' };
     if (isi.mulai && isi.sampai && isi.sampai < isi.mulai.slice(0, 10)) return { ok: false, error: 'Tanggal berakhir tidak boleh sebelum tanggal mulai tayang.' };
+    if (isi.sampaiJam && !/^\d{2}:\d{2}$/.test(isi.sampaiJam)) return { ok: false, error: 'Jam berakhir tayang tidak sah.' };
+    if (isi.mulai && isi.sampai && isi.sampaiJam && isi.sampai + ' ' + isi.sampaiJam <= isi.mulai) return { ok: false, error: 'Jam berakhir tayang harus setelah waktu mulai tayang.' };
     if (d.id) {
       const p = semua.find((x) => x.id === d.id);
       if (!p) return { ok: false, error: 'Pengumuman tidak ditemukan.' };
@@ -157,7 +160,7 @@ const Pengumuman = (function () {
     nilai: 'pm-sampai', wadah: 'pm-tgl', tombol: 'pm-tgl-btn', teks: 'pm-tgl-teks', x: 'pm-tgl-x', kal: 'pm-kal', kosong: 'Pilih tanggal',
     min: () => { const m = $('pm-mulai').value; return m && m > hariIni() ? m : hariIni(); },
     cepat: [['Besok', 1], ['7 hari', 7], ['30 hari', 30], ['Tanpa batas', 0, true]],
-    saatUbah: () => ringkas()
+    saatUbah: () => { aturJamAkhir(); ringkas(); }
   });
   // "Jadwalkan mulai tayang": kosong = langsung tayang
   const KalMulai = buatKal({
@@ -188,18 +191,28 @@ const Pengumuman = (function () {
     j.disabled = !ada;
     if (!ada) j.value = ''; else if (!j.value) j.value = '07:00';
   }
+  // jam berakhir hanya bisa diisi bila "Tayang sampai tanggal" dipilih; kosong = tayang sampai akhir hari itu
+  function aturJamAkhir() {
+    const ada = !!$('pm-sampai').value, j = $('pm-jam-akhir');
+    j.disabled = !ada;
+    if (!ada) j.value = '';
+  }
+  const akhirGabung = () => { const d = $('pm-sampai').value, j = $('pm-jam-akhir').value; return d && j ? d + ' ' + j : ''; };
+  const jamTeks = (j) => String(j).replace(':', '.');
   const mulaiGabung = () => { const d = $('pm-mulai').value; return d ? d + ' ' + ($('pm-jam').value || '00:00') : ''; };
 
   // ringkasan jadwal di bawah formulir + teks tombol kirim yang menyesuaikan
   function ringkas() {
     const el = $('pm-ringkas');
     if (!el) return;
-    const mulai = mulaiGabung(), sampai = $('pm-sampai').value;
+    const mulai = mulaiGabung(), sampai = $('pm-sampai').value, akhir = akhirGabung();
     let t, galat = false;
     if (mulai && sampai && sampai < mulai.slice(0, 10)) { t = 'Tanggal berakhir lebih awal dari tanggal mulai tayang. Ubah salah satunya.'; galat = true; }
+    else if (mulai && akhir && akhir <= mulai) { t = 'Jam berakhir tayang harus setelah waktu mulai tayang. Ubah salah satunya.'; galat = true; }
+    else if (akhir && akhir <= sekarangStr()) { t = 'Jam berakhir tayang sudah lewat. Pilih jam yang akan datang.'; galat = true; }
     else {
       const awal = mulai ? (mulai <= sekarangStr() ? 'Mulai tayang ' + tglJam(mulai) + ' (sudah lewat, jadi langsung tayang)' : 'Dijadwalkan tayang ' + tglJam(mulai)) : 'Langsung tayang setelah dikirim';
-      t = awal + (sampai ? ' sampai ' + tgl(sampai) + ' (hari itu masih tayang).' : ' tanpa batas tanggal.');
+      t = awal + (sampai ? ' sampai ' + tgl(sampai) + ($('pm-jam-akhir').value ? ' pukul ' + jamTeks($('pm-jam-akhir').value) + '.' : ' (hari itu masih tayang).') : ' tanpa batas tanggal.');
     }
     el.textContent = t;
     el.classList.toggle('galat', galat);
@@ -215,6 +228,7 @@ const Pengumuman = (function () {
     $('pm-judul').value = p ? p.judul : '';
     $('pm-isi').value = p ? p.isi : '';
     Kal.atur(p && !salin ? p.sampai : '');
+    if (p && !salin && p.sampai && p.sampaiJam) $('pm-jam-akhir').value = p.sampaiJam;
     KalMulai.atur(p && !salin && p.mulai ? p.mulai.slice(0, 10) : '');
     if (p && !salin && p.mulai) $('pm-jam').value = p.mulai.slice(11, 16);
     Kal.tutup(); KalMulai.tutup();
@@ -258,7 +272,7 @@ const Pengumuman = (function () {
           <span class="pm-meta">
             <span><i class="fa-solid fa-users" aria-hidden="true"></i> ${p.kelas.length ? 'Kelas ' + esc(p.kelas.join(', ')) : 'Semua siswa'}</span>
             ${p.mulai ? `<span><i class="fa-regular fa-clock" aria-hidden="true"></i> Mulai tayang ${esc(tglJam(p.mulai))}</span>` : ''}
-            <span><i class="fa-regular fa-hourglass-half" aria-hidden="true"></i> ${p.sampai ? 'Sampai ' + esc(tgl(p.sampai)) : 'Tanpa batas tanggal'}</span>
+            <span><i class="fa-regular fa-hourglass-half" aria-hidden="true"></i> ${p.sampai ? 'Sampai ' + esc(tgl(p.sampai)) + (p.sampaiJam ? ' pukul ' + esc(jamTeks(p.sampaiJam)) : '') : 'Tanpa batas tanggal'}</span>
             <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dibuat ${esc(tgl(p.dibuat))}${p.guruNama ? ' oleh ' + esc(p.guruNama) : ''}</span>
           </span>
           <span class="pm-aksi">
@@ -288,14 +302,17 @@ const Pengumuman = (function () {
     const keKelas = $('pm-penerima').value === 'kelas', kelas = keKelas ? kelasTerpilih() : [];
     if (!judul || !isi) { toast('Judul dan isi pengumuman wajib diisi.', 'error'); return; }
     if (keKelas && !kelas.length) { toast('Pilih minimal satu kelas.', 'error'); return; }
+    const sampaiJam = sampai ? $('pm-jam-akhir').value : '';
     if (sampai && sampai < hariIni()) { toast('Batas tanggal tayang sudah lewat.', 'error'); return; }
+    if (sampaiJam && sampai + ' ' + sampaiJam <= sekarangStr()) { toast('Jam berakhir tayang sudah lewat. Pilih jam yang akan datang.', 'error'); return; }
+    if (mulai && sampaiJam && sampai + ' ' + sampaiJam <= mulai) { toast('Jam berakhir tayang harus setelah waktu mulai tayang.', 'error'); return; }
     if (mulai && sampai && sampai < mulai.slice(0, 10)) { toast('Tanggal berakhir tidak boleh sebelum tanggal mulai tayang.', 'error'); return; }
     if (mulai && mulai !== G.mulaiAsal && mulai < sekarangStr()) { toast('Waktu mulai tayang sudah lewat. Kosongkan jadwal agar langsung tayang, atau pilih waktu yang akan datang.', 'error'); return; }
     G.sibuk = true;
     const tombol = [$('pm-kirim'), $('pm-draf')];
     tombol.forEach((b) => { b.disabled = true; });
     try {
-      const res = await api('simpanPengumuman', { id: G.editId, judul, isi, kelas: JSON.stringify(kelas), sampai, mulai, aktif: sebagaiDraf ? 'tidak' : 'ya' });
+      const res = await api('simpanPengumuman', { id: G.editId, judul, isi, kelas: JSON.stringify(kelas), sampai, sampaiJam, mulai, aktif: sebagaiDraf ? 'tidak' : 'ya' });
       if (!res || !res.ok) { toast(pesanGalat(res, 'Gagal menyimpan pengumuman.'), 'error'); return; }
       toast(G.editId ? 'Pengumuman diperbarui.' : (sebagaiDraf ? 'Disimpan sebagai nonaktif. Aktifkan dari daftar bila sudah siap tayang.' : (mulai && mulai > sekarangStr() ? 'Pengumuman dijadwalkan.' : 'Pengumuman dikirim.')), 'success');
       isiForm(null);
@@ -376,6 +393,7 @@ const Pengumuman = (function () {
     KalMulai.pasang();
     $('pm-penerima').addEventListener('change', pilihPenerima);
     $('pm-jam').addEventListener('input', ringkas);
+    $('pm-jam-akhir').addEventListener('input', ringkas);
     $('pm-kirim').addEventListener('click', () => kirim(false));
     $('pm-draf').addEventListener('click', () => kirim(true));
     $('pm-pratinjau').addEventListener('click', pratinjau);
