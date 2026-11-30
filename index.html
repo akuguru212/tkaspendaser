@@ -37,10 +37,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="anbk.css?v=71">
 <link rel="stylesheet" href="mobile.css?v=18">
-<link rel="stylesheet" href="tombol.css?v=20">
+<link rel="stylesheet" href="tombol.css?v=23">
 <link rel="stylesheet" href="hasil-mewah.css?v=8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap">
-<link rel="stylesheet" href="popup-blokir.css?v=1">
+<link rel="stylesheet" href="popup-blokir.css?v=3">
 <link rel="stylesheet" href="siswa-mewah.css?v=3">
 <link rel="stylesheet" href="saran.css?v=2">
 <link rel="stylesheet" href="siswa-halaman.css?v=1">
@@ -1226,8 +1226,8 @@
             <button class="accent small" onclick="Anbk.bukaKartuLogin()" title="Cetak Kartu Login peserta (logo, QR, NISN, TTL, username, password) sesuai Filter Kelas"><i class="fa-solid fa-id-card"></i> Cetak Kartu Login</button>
             <button class="secondary small" onclick="Guru.unduhAkunSiswa()" title="Unduh username & password siswa (.xlsx), satu sheet per kelas. Ikuti Filter Kelas: pilih satu kelas untuk mengunduh kelas itu saja."><i class="fa-solid fa-file-excel"></i> Unduh Akun (.xlsx)</button>
             <button class="secondary small" onclick="Guru.resetDeviceKelas('filter-kelas-siswa')" title="Lepas kunci perangkat semua siswa di kelas yang sedang dipilih pada Filter Kelas"><i class="fa-solid fa-unlock-keyhole"></i> Lepas Semua Perangkat</button>
-            <button class="danger small" id="btn-blokir-tidak-ikut" onclick="Guru.blokirTidakIkut()" title="Blokir semua siswa yang tidak pernah mengikuti ujian. Mengikuti Filter Kelas."><i class="fa-solid fa-user-lock"></i> Blokir Tidak Ikut Ujian</button>
-            <button class="secondary small" id="btn-buka-blokir-tidak-ikut" onclick="Guru.bukaBlokirTidakIkut()" title="Buka blokir yang dibuat tombol Blokir Tidak Ikut Ujian. Mengikuti Filter Kelas."><i class="fa-solid fa-lock-open"></i> Buka Blokir Tidak Ikut</button>
+            <button class="danger small" id="btn-blokir-tidak-ikut" onclick="Guru.blokirTidakIkut()" title="Blokir semua siswa yang tidak pernah mengikuti ujian (alasan blokir bisa diisi). Mengikuti Filter Kelas."><i class="fa-solid fa-user-lock"></i> Blokir Tidak Ikut Ujian</button>
+            <button class="secondary small" id="btn-buka-blokir-tidak-ikut" onclick="Guru.bukaBlokirTidakIkut()" title="Buka blokir yang dibuat tombol Blokir Tidak Ikut Ujian (apa pun alasannya). Mengikuti Filter Kelas."><i class="fa-solid fa-lock-open"></i> Buka Blokir Tidak Ikut</button>
             <button class="danger small" onclick="Guru.hapusKelas()" title="Hapus semua siswa di kelas yang sedang dipilih pada Filter Kelas"><i class="fa-solid fa-trash-can"></i> Hapus Kelas Ini</button>
           </div>
         </div>
@@ -2278,7 +2278,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=101"></script>
+<script src="app.js?v=104"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=35"></script>
@@ -2296,7 +2296,7 @@
 <script src="foto-profil.js?v=3"></script>
 <script src="tombol.js?v=5"></script>
 <script src="hasil-mewah.js?v=4"></script>
-<script src="popup-blokir.js?v=1"></script>
+<script src="popup-blokir.js?v=2"></script>
 <script src="siswa-mewah.js?v=2"></script>
 <script src="saran.js?v=3"></script>
 <script src="pengumuman.js?v=4"></script>

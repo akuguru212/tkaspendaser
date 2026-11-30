@@ -74,3 +74,13 @@
 @keyframes pb-kilau { 0%, 60% { left: -60%; } 100% { left: 130%; } }
 @media (max-width: 420px) { .pb-card { padding: 2rem 1.15rem 1.3rem; } .pb-judul { font-size: 1.35rem; } .pb-aksi { flex-direction: column-reverse; } }
 @media (prefers-reduced-motion: reduce) { .pb-backdrop, .pb-card, .pb-ikon, .pb-card::after { animation: none !important; } }
+
+/* Alasan blokir panjang (tanpa batas karakter): kartu tetap rapi, alasan digulir di dalam kotaknya */
+.pb-alasan p { max-height: 32vh; overflow-y: auto; }
+
+/* Layar kecil/pendek: kartu tidak terpotong di atas (pusatkan dengan margin auto, bukan align-items) */
+.pb-backdrop { align-items: flex-start; }
+.pb-card { margin: auto; }
+.pb-pesan strong { color: #fff1c9; font-weight: 600; }
+.pb-meta { margin-top: .65rem; padding-top: .55rem; border-top: 1px dashed rgba(226, 190, 112, .25); font: 500 .72rem/1.5 'Poppins', system-ui, sans-serif; letter-spacing: .02em; color: rgba(246, 239, 225, .62); }
+.pb-meta i { margin-right: .3rem; color: #e2be70; font-size: .68rem; }
