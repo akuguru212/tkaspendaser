@@ -84,3 +84,9 @@
 .pb-pesan strong { color: #fff1c9; font-weight: 600; }
 .pb-meta { margin-top: .65rem; padding-top: .55rem; border-top: 1px dashed rgba(226, 190, 112, .25); font: 500 .72rem/1.5 'Poppins', system-ui, sans-serif; letter-spacing: .02em; color: rgba(246, 239, 225, .62); }
 .pb-meta i { margin-right: .3rem; color: #e2be70; font-size: .68rem; }
+
+/* Akun diblokir: dashboard tidak boleh terlihat/terjangkau di belakang pop up; hanya tombol Kembali ke login. */
+html.pb-terkunci #siswa-portal,
+html.pb-terkunci #sw-screen,
+html.pb-terkunci .pm-backdrop { visibility: hidden !important; pointer-events: none !important; }
+html.pb-terkunci body { background: #0c1633; }

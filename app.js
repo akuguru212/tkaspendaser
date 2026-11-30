@@ -2985,6 +2985,9 @@ const LocalBackend = (function () {
         if (role === 'siswa') {
           const siswa = D.siswa.find(s => String(s.username).trim().toLowerCase() === username.toLowerCase() && String(s.password).trim() === password.trim());
           if (!siswa) return { ok: false, error: 'Username atau password siswa salah.' };
+          // Akun diblokir: tolak saat login (sama seperti server), alasan guru ditampilkan di form login.
+          const blokirLogin = infoBlokirLokal(siswa);
+          if (blokirLogin.aktif) return { ok: false, blokir: true, blokirInfo: blokirLogin, nama: siswa.nama, error: 'Akun Anda sedang diblokir oleh guru, sehingga tidak dapat masuk.' + (String(blokirLogin.alasan || '').trim() ? ' Alasan: ' + String(blokirLogin.alasan).trim() + '.' : '') + ' Silakan hubungi guru untuk membuka blokir.' };
           const lockAktif = D.config.deviceLockAktif !== false; // default Aktif (perilaku lama) kecuali sudah pernah dimatikan
           const now = new Date();
           const lastPing = siswa.last_ping ? new Date(siswa.last_ping) : null;
@@ -3936,6 +3939,13 @@ const Auth = {
     try {
       const res = await api('login', { role: state.role, username, password, deviceId: state.deviceId });
       if (!res.ok) {
+        // Akun diblokir: login ditolak (tidak ada sesi/dashboard), tetapi alasan guru tampil sebagai pop up di halaman login.
+        if (res.blokir && res.blokirInfo && typeof PopupBlokir !== 'undefined') {
+          errEl.textContent = '';
+          document.getElementById('login-password').value = '';
+          PopupBlokir.tampil(res.blokirInfo, { login: true, nama: res.nama });
+          return;
+        }
         errEl.textContent = (res.error || 'Login gagal.') + (!modeServerAktif()
           ? ' ⚠ Aplikasi di perangkat ini belum terhubung ke server (Mode Lokal), jadi akun buatan guru tidak dikenali. Hubungi guru/pengawas.'
           : '');

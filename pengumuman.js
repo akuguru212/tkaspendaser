@@ -467,6 +467,7 @@ const Pengumuman = (function () {
     const u = (typeof state !== 'undefined' && state.user) || null;
     if (!portalTampil()) { tutupPopup(); return; }
     if (!u || u.role !== 'siswa' || !document.querySelector('#sw-screen .sw-dash')) return;
+    if (u.blokir && u.blokir.aktif) { tutupPopup(); return; } // akun diblokir: tidak ada pengumuman, hanya pop up blokir -> login
     if (S.siswaId !== u.id) { S.siswaId = u.id; S.data = []; S.dibaca = []; S.waktu = 0; tutupPopup(); }
     pasangKartu();
     if (S.memuat || Date.now() - S.waktu < 30000) return;
