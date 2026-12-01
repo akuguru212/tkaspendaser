@@ -1,3 +1,44 @@
+# v43z162 — Bilah menu bawah Portal Guru (HP/tablet): ikon berwarna, tampilan mewah
+
+- **Hanya tampilan (layar ≤ 880px)** lewat berkas baru `bilah-guru.css`; menu, urutan, dan fungsi tidak diubah. Komputer tidak berubah.
+- **Ikon berwarna dalam ubin permata:** Beranda (biru), Soal (hijau tosca), Ujian (emas), Nilai (hijau), Lainnya (navy-emas). Saat tidak aktif ubin berwarna lembut; saat **aktif** ubin menyala penuh, terangkat, label ikut berwarna, dan ada garis emas di bawahnya. **Lainnya** berubah emas saat aktif (selaras tombol Menu di portal siswa).
+- Latar bilah gading dengan garis emas tipis dan sudut atas membulat; tinggi bilah naik sedikit (72px) dan jarak konten di bawahnya disesuaikan agar tidak tertutup.
+- Diubah: `index.html` (tag `bilah-guru.css?v=1`), `sw.js` (`spendaser-v2-hp191`). File baru: `bilah-guru.css`. `Code.gs`, `app.js`, dan `portal-siswa.js` tidak berubah.
+
+# v43z161 — Dashboard Guru (HP): rapi, elegan, mewah
+
+- **Hanya tampilan di layar HP (≤ 760px)** lewat berkas baru `dashboard-hp.css`; komputer tidak berubah. Isi, data, dan fungsi tidak diubah.
+- **Gambar topi besar diganti medali emas kecil** (cincin emas berpendar) di pojok kanan atas kartu sambutan, sejajar dengan avatar.
+- **Kartu sambutan lebih ringkas:** avatar, tanggal, judul, dan keterangan tersusun rapat; satu tombol utama **Buat Ujian Baru** (emas), lalu tiga ubin sejajar **Kelola Bank Soal, Rekap Nilai, Leaderboard** dengan ikon permata berwarna (tidak ada lagi teks yang patah baris dan tombol lebar yang tidak seragam).
+- **Segarkan** menjadi tombol bulat berikon, sejajar dengan kotak pencarian (satu baris); judul Dashboard dan lencana status dibuat lebih ringkas.
+- **Empat kartu ringkasan** (Total bank soal, Ujian berlangsung, Total ujian, Siswa terdaftar): ubin ikon permata berwarna (zamrud, jingga, emas, nila) berbingkai putih, angka besar di kanan, label dan keterangan rapi di bawahnya; latar putih bersih dengan aksen warna tipis.
+- Diubah: `index.html` (tag `dashboard-hp.css?v=1`), `sw.js` (`spendaser-v2-hp190`). File baru: `dashboard-hp.css`. `Code.gs`, `app.js`, dan `portal-siswa.js` tidak berubah.
+- Tidak diubah (menunggu konfirmasi bila ingin ikut): bilah menu bawah portal guru (Beranda, Soal, Ujian, Nilai, Lainnya) dan panel grafik di bawah kartu.
+
+# v43z160 — Menu Latihan Siswa (guru): "Cabut dari Latihan" memakai pop up proses
+
+- Tombol **Cabut dari Latihan** di menu **Latihan Siswa** kini memakai pop up proses yang sama dengan Kelola Ujian (v43z159): 3 tahap (mencabut, memperbarui daftar ujian, menyegarkan menu), lalu pop up **Latihan Dicabut**; bila gagal muncul **Gagal Mencabut** berisi alasannya. Tulisan hijau di pojok kanan tidak dipakai lagi untuk aksi ini.
+- Dialog konfirmasi "Cabut dari Latihan?" dan cara kerja pencabutan **tidak berubah**. Bila `proses-mewah.js` tidak termuat, tulisan hijau lama tetap tampil sebagai cadangan.
+- Diubah: `latihan-guru.js` (`?v=2`; hanya fungsi `cabut`), `index.html`, `sw.js` (`spendaser-v2-hp189`). `Code.gs`, `app.js`, dan `portal-siswa.js` tidak berubah.
+
+# v43z159 — Kelola Ujian > Jadikan Latihan Siswa: tulisan hijau diganti pop up proses
+
+- **Tulisan hijau kecil di pojok kanan diganti pop up elegan di tengah layar** (medali emas, batang kemajuan, lalu lencana Selesai hijau) untuk tombol **Jadikan Latihan Siswa** dan **Cabut dari Latihan** di Kelola Ujian.
+- **Proses tampil 3 tahap:** 1) menandai ujian sebagai latihan (menyimpan ke server), 2) memperbarui daftar ujian, 3) menyelesaikan. Bila berhasil muncul pop up **Latihan Siswa Aktif** (atau **Latihan Dicabut**) berisi keterangan singkat dan menutup sendiri; bila gagal muncul pop up **Gagal Menyimpan** berisi alasannya dengan tombol Tutup.
+- Dialog konfirmasi "Jadikan Latihan Siswa?" sebelum proses **tidak berubah**, begitu pula isi dan cara kerja pengaturan latihan.
+- Memakai pop up proses yang sudah ada (`proses-mewah.js`); bila berkas itu tidak termuat, tulisan hijau lama tetap tampil sebagai cadangan.
+- Diubah: `app.js` (`?v=115`; hanya fungsi `ubahLatihan`), `index.html`, `sw.js` (`spendaser-v2-hp188`). **`Code.gs` dan `portal-siswa.js` tidak berubah** (tidak perlu ditempel ulang).
+- Tidak diubah (menunggu konfirmasi bila ingin ikut): tombol **Cabut dari Latihan** di menu Latihan Siswa (`latihan-guru.js`) masih memakai tulisan hijau.
+
+# v43z158 — Ikon "i" dirapikan, bilah bawah siswa satu baris, dan sidebar geser (HP/tablet)
+
+- **Ikon "i" lebih kecil dan sejajar dengan judul.** Di HP ukurannya 17px (sebelumnya 24px) dengan garis emas tipis; di komputer 19–20px. Area ketuk tetap lega (tidak perlu menekan tepat di ikon) dan posisinya sejajar tengah dengan tulisan judul. Isi kartu info tidak berubah. Berlaku untuk banner menu Portal Guru dan Portal Siswa.
+- **Bilah menu bawah siswa kini SATU baris** (sebelumnya 7 tombol dalam 6 kolom sehingga turun ke baris kedua): **Beranda, Latihan, Analisis, Peringkat + tombol Menu**.
+- **Tombol Menu membuka sidebar dari kiri** (navy-emas): foto/nama/kelas siswa, semua menu (Dashboard, Simulasi Selesai, Latihan, Grafik, Riwayat, Leaderboard, Analisis Materi), Profil Saya, dan tombol Mulai Simulasi. Menu yang tidak ada di bilah (Selesai, Grafik, Riwayat, Profil) ada di sidebar; tombol Menu menyala emas bila halaman aktif berasal dari sana. Tertutup dengan: ketuk area gelap, tombol X, geser ke kiri, Esc, pindah halaman, atau tombol Kembali HP.
+- Isi sidebar dibaca dari menu yang sudah ada, jadi menu baru otomatis ikut. Mengganti menu yang tampil di bilah bawah: ubah `UTAMA` di `menu-siswa.js` (maks. 4).
+- Komputer (layar > 960px) tidak berubah: tetap memakai sidebar tetap yang lama.
+- Diubah: `info-ikon.css` (`?v=2`), `tombol-kembali.js` (`?v=7`; hanya menambah satu baris agar tombol Kembali HP menutup sidebar lebih dulu), `index.html`, `sw.js` (`spendaser-v2-hp187`). File baru: `menu-siswa.js`, `menu-siswa.css`. **`Code.gs`, `app.js`, dan `portal-siswa.js` tidak berubah** (tidak perlu ditempel/diunggah ulang).
+
 # v43z157 — Ikon info untuk teks keterangan panjang di semua menu Portal Guru & Portal Siswa
 
 - **Teks keterangan panjang kini tersimpan di ikon "i" kecil bergaris emas.** Isi muncul sebagai kartu saat ikon **disorot** (komputer) atau **diketuk** (HP), dan **hilang otomatis** bila tidak disorot, ketukan di luar, halaman digulir, atau menekan Esc. Kartu dipasang langsung di `<body>` dengan layer tertinggi, jadi **tidak menumpuk dan tidak tertutup menu/kolom**, serta selalu berada di dalam layar.
