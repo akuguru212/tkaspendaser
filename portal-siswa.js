@@ -1,6 +1,6 @@
 /* ============================================================================
    PORTAL SISWA — beranda akun siswa dengan menu:
-     Dashboard | Simulasi Selesai | Grafik Perkembangan | Riwayat Simulasi | Leaderboard | Analisis Materi
+     Dashboard | Simulasi Selesai | Latihan | Grafik Perkembangan | Riwayat Simulasi | Leaderboard | Analisis Materi
    - Menjadi halaman pertama setelah siswa login. Tombol "Mulai Simulasi" membuka layar token seperti biasa
      (alur ujian tidak berubah).
    - Data: aksi getPortalSiswa (riwayat + leaderboard TOP 10 & peringkat sendiri) dan getAnalisisMateri.
@@ -22,12 +22,13 @@ const PortalSiswa = (function () {
   const MENU = [
     ['dashboard', 'Dashboard', 'fa-gauge-high', 'Beranda'],
     ['selesai', 'Simulasi Selesai', 'fa-circle-check', 'Selesai'],
+    ['latihan', 'Latihan', 'fa-graduation-cap', 'Latihan'],
     ['grafik', 'Grafik Perkembangan', 'fa-chart-line', 'Grafik'],
     ['riwayat', 'Riwayat Simulasi', 'fa-clock-rotate-left', 'Riwayat'],
     ['leaderboard', 'Leaderboard', 'fa-trophy', 'Peringkat'],
     ['analisis', 'Analisis Materi', 'fa-magnifying-glass-chart', 'Analisis']
   ];
-  const JUDUL = { dashboard: 'Dashboard', selesai: 'Simulasi yang Telah Diselesaikan', grafik: 'Grafik Perkembangan Skor', riwayat: 'Riwayat Simulasi', leaderboard: 'Leaderboard', analisis: 'Analisis Materi', profil: 'Profil Siswa' };
+  const JUDUL = { dashboard: 'Dashboard', selesai: 'Simulasi yang Telah Diselesaikan', latihan: 'Latihan Soal', grafik: 'Grafik Perkembangan Skor', riwayat: 'Riwayat Simulasi', leaderboard: 'Leaderboard', analisis: 'Analisis Materi', profil: 'Profil Siswa' };
   const VIEW_LAIN = ['profil']; // halaman yang tidak tampil di bilah menu bawah
 
   // ---------------- gaya ----------------
@@ -330,7 +331,7 @@ const PortalSiswa = (function () {
       return;
     }
     if (!PS.data) { isi.innerHTML = skeleton(); return; }
-    const fn = { dashboard: vDashboard, selesai: vSelesai, grafik: vGrafik, riwayat: vRiwayat, leaderboard: vLeaderboard, analisis: vAnalisis }[PS.view];
+    const fn = { dashboard: vDashboard, selesai: vSelesai, latihan: vLatihan, grafik: vGrafik, riwayat: vRiwayat, leaderboard: vLeaderboard, analisis: vAnalisis }[PS.view];
     fn(isi);
     window.scrollTo(0, 0);
   }
@@ -433,6 +434,14 @@ const PortalSiswa = (function () {
       return `<div class="sw-card sw-tc"><div class="sw-tc-h"><div><b>${esc(t.label)}</b><small>${t.akhir == null ? 'Belum ada nilai' : 'Rata-rata nilai'}</small></div><div class="sw-avg"><strong>${t.akhir == null ? '–' : fmt(t.akhir)}</strong>${d == null ? '' : PG.badgeTren({ arah: d >= PG.AMBANG_TREN ? 'naik' : (d <= -PG.AMBANG_TREN ? 'turun' : 'stabil'), delta: d }, { pendek: true })}</div></div><div class="sw-tc-b">${baris}</div></div>`;
     }).join('');
     isi.innerHTML = `<div class="sw-konten" style="display:grid;gap:1rem">${judulHalaman('Daftar tes yang sudah kamu selesaikan beserta nilainya. Bila sebuah tes dikerjakan lebih dari sekali, nilai tertinggi yang dipakai.')}${sum}<div class="sw-tes">${kartu}</div></div>`;
+  }
+
+  // ---------------- LATIHAN (v43z150) ----------------
+  // Isi halaman dikelola latihan.js (daftar, mulai latihan); portal hanya menyediakan kerangka halaman.
+  function vLatihan(isi) {
+    isi.innerHTML = `<div class="sw-konten" style="display:grid;gap:1rem">${judulHalaman('Kerjakan ulang soal ujian yang sudah kamu selesaikan, lengkap dengan nilai dan pembahasan. Boleh berkali-kali; lihat naik-turun nilaimu di tab Riwayat &amp; Grafik (gurumu juga dapat melihatnya).')}<div id="sw-latihan"></div></div>`;
+    if (typeof Latihan !== 'undefined') Latihan.pasang($('sw-latihan'));
+    else $('sw-latihan').innerHTML = '<div class="sw-card sw-kosong"><i class="fa-solid fa-triangle-exclamation"></i>Menu Latihan belum termuat. Muat ulang halaman.</div>';
   }
 
   // ---------------- GRAFIK PERKEMBANGAN ----------------
@@ -692,7 +701,7 @@ const PortalSiswa = (function () {
   function kembaliBeranda() { PS.nav = []; buka('dashboard', undefined, true); }
   // Dari layar token (Mulai Simulasi) kembali ke halaman portal yang terakhir dibuka.
   function bukaTerakhir() { buka(PS.view || 'dashboard', undefined, true); }
-  function segarkan() { muat(true); }
+  function segarkan() { if (PS.view === 'latihan' && typeof Latihan !== 'undefined') Latihan.segarkan(); muat(true); }
   function mulaiSimulasi() { if (_konfirmasi) _konfirmasi(); }
   function toggleMenuUser(ev) { if (typeof Anbk !== 'undefined') Anbk.menuUser(ev); }
 

@@ -1,3 +1,74 @@
+# v43z157 — Ikon info untuk teks keterangan panjang di semua menu Portal Guru & Portal Siswa
+
+- **Teks keterangan panjang kini tersimpan di ikon "i" kecil bergaris emas.** Isi muncul sebagai kartu saat ikon **disorot** (komputer) atau **diketuk** (HP), dan **hilang otomatis** bila tidak disorot, ketukan di luar, halaman digulir, atau menekan Esc. Kartu dipasang langsung di `<body>` dengan layer tertinggi, jadi **tidak menumpuk dan tidak tertutup menu/kolom**, serta selalu berada di dalam layar.
+- **Portal Guru:** subjudul banner tiap menu (Kelola Ujian, Rekap Keikutsertaan, Latihan Siswa, Soal Sering Salah, Pengumuman, Saran & Masukan, Hasil Survei, Hasil Literasi & Numerasi, Analisis Soal, Analisis Materi, Perkembangan Siswa, Pemantauan Ujian, Status Login, dst.) menjadi ikon di samping judul; sama untuk Leaderboard dan Leaderboard Survei (judul tanpa banner). Juga: penjelasan mode Kunci Perangkat (Status Login), keterangan kartu di Pengaturan (judul kartu, petunjuk Tampilan & Tema, tombol cadangan/sinkronisasi), catatan di bawah tabel (Latihan Siswa, Soal Sering Salah, Leaderboard Survei), dan keterangan di dalam panel Bank Soal.
+- **Portal Siswa:** subjudul kepala halaman tiap menu (Simulasi Selesai, Grafik Perkembangan, Riwayat Simulasi, Leaderboard, Analisis Materi, Profil), catatan di bawah tabel/grafik (ikon di judul panelnya), dan keterangan data pribadi di Profil Saya. Menu **Latihan** kini memakai ikon di **semua ukuran layar** (sebelumnya hanya HP).
+- Teks aslinya **tidak diubah dan tidak dihapus** (hanya disembunyikan di halaman); saat dicetak tetap tampil utuh. Menu yang dirender ulang otomatis ikut diproses, dan satu judul hanya mendapat satu ikon.
+- **Sengaja tidak diubah** (menunggu konfirmasi bila ingin ikut dijadikan ikon): pesan galat dan keterangan kosong/"memuat", sapaan Beranda siswa, banner status di Analisis Materi, dialog/modal (Pengaturan Server, Buat Ujian, dll.), panduan lipat (`<details>`), layar login dan layar ujian, dokumen cetak/PDF.
+- Diubah: `index.html` (tag `info-ikon.css?v=1`, `info-ikon.js?v=1`, `latihan.js?v=6`), `sw.js` (`spendaser-v2-hp186`), `latihan.js` (`?v=6`; hanya CSS ikon info agar berlaku di semua layar). File baru: `info-ikon.js`, `info-ikon.css`. **`Code.gs`, `app.js`, dan `portal-siswa.js` tidak berubah** (tidak perlu ditempel/diunggah ulang).
+
+# v43z156 — Menu Latihan (siswa): teks panjang menjadi ikon info (HP)
+
+- **Hanya menu Latihan di Portal Siswa pada layar HP (≤ 640px).** Teks panjang kini tersimpan di ikon **i** kecil bergaris emas; keterangan muncul sebagai kartu kecil saat ikon **disorot** (komputer) atau **diketuk** (HP), dan tertutup bila mengetuk di luar, menggulir, atau menekan Esc.
+- Yang diringkas: subjudul kepala halaman "Latihan Soal" (ikon di samping judul), catatan "Latihan ini hanya untuk belajar" (kini satu baris dengan ikon), serta keterangan di bawah panel **Tren per Paket Latihan** dan **Riwayat Percobaan** (ikon di kepala panel).
+- Di layar lebar (komputer) teks tetap tampil seperti sebelumnya. Isi teks tidak diubah.
+- Diubah: `latihan.js` (`?v=5`), `index.html`, `sw.js` (`spendaser-v2-hp185`). `Code.gs`, `app.js`, dan `portal-siswa.js` tidak berubah.
+
+# v43z155 — Menu Latihan (siswa): tampilan HP dibuat rapi, elegan, mewah, dan minimalis
+
+- **Hanya tampilan menu Latihan di Portal Siswa pada layar HP (lebar ≤ 640px)**; gaya ada di `latihan.js` dan terlingkup ke menu ini saja. Desktop dan menu lain tidak berubah.
+- **Paket Latihan:** tab menjadi kontrol segmen; catatan berupa kartu gading bergaris emas tipis dengan teks lebih kecil dan lega; kartu paket putih dengan judul bergaya serif dan label emas kecil; baris paket tanpa kotak (hanya garis tipis), ikon bulat lembut, tombol **Mulai Latihan** lebar penuh berbentuk pil bergaris emas.
+- **Riwayat & Grafik:** kartu ringkasan datar dengan angka serif dan aksen emas kecil; panel bergaris tipis; tren per paket berupa daftar bertitik warna; **riwayat percobaan menjadi kartu ringkas** (paket, nilai besar di kanan, tanggal, lalu percobaan / benar-salah / durasi / pelanggaran dalam 2 × 2) sehingga tidak lagi memanjang 7 baris.
+- Isi, hitungan, penyimpanan riwayat, anti-curang, dan alur mulai latihan **tidak berubah**. `Code.gs` dan `app.js` sama persis dengan v43z154 (tidak perlu ditempel/diunggah ulang).
+- Diubah: `latihan.js` (`?v=4`), `index.html`, `sw.js` (`spendaser-v2-hp184`).
+- Tidak diubah (menunggu konfirmasi bila ingin ikut dirapikan): kotak "Mode Latihan" di layar hasil latihan dan kepala halaman "Latihan Soal".
+
+# v43z154 — Menu "Soal Sering Salah": tampilan dibuat lebih mewah, elegan, dan minimalis
+
+- **Hanya tampilan menu Soal Sering Salah** (gaya di `analisis-latihan.js`): kartu putih bergaris tipis dengan aksen emas dan teks navy, header tabel terang dengan garis emas, kategori berupa titik warna kalem (bukan label penuh), bilah persentase tipis, angka nol diredupkan, baris detail dengan garis emas di tepi, chip nama siswa netral, catatan berupa teks kecil bergaris emas. Dropdown dan chip kelas disesuaikan dengan gaya yang sama.
+- Isi, hitungan, filter, dan unduhan PDF/Excel **tidak berubah**. `Code.gs` dan `app.js` sama persis dengan v43z153 (tidak perlu ditempel/diunggah ulang bila v43z153 sudah terpasang).
+- Diubah: `analisis-latihan.js` (`?v=2`), `index.html`, `sw.js` (`spendaser-v2-hp183`).
+
+# v43z153 — Menu guru "Soal Sering Salah": analisis soal latihan yang paling sering salah (tahap 2)
+
+- **Portal Guru > menu baru Soal Sering Salah** (setelah Latihan Siswa). Pilih paket latihan, lalu lihat tiap soal: jumlah dinilai, benar / sebagian / salah / kosong, **% belum benar** (salah + sebagian + kosong), kategori (**sangat sering salah** ≥ 60%, **sering salah** 30–59%, **cukup aman** < 30%), dan jumlah siswa yang **masih salah di percobaan terakhirnya**. Klik baris soal untuk melihat teks soal lengkap dan nama siswa tersebut (bahan remedial).
+- **Ringkasan** di atas tabel (percobaan dianalisis, soal sangat sering / sering salah, rata-rata belum benar) dan daftar **Topik paling sering salah** (bila soal punya Topik di Bank Soal).
+- **Filter:** paket, kelas, dasar hitung (*semua percobaan* atau *percobaan terakhir tiap siswa*), tampilkan semua soal / hanya soal sering salah, urutan (paling sering salah / nomor soal). **Unduh PDF dan Excel** untuk tampilan yang sedang dibuka (Excel memuat nama siswa yang masih salah).
+- **Data per soal baru tercatat mulai versi ini.** Tiap percobaan latihan kini membawa rincian status per soal (sheet `RiwayatLatihan`, kolom baru `status_soal`, dibuat otomatis). Percobaan lama tidak punya rincian dan tidak dihitung (jumlahnya ditampilkan di catatan menu). Analisis terisi setelah siswa mengerjakan latihan lagi dengan `app.js` terbaru.
+- Nilai latihan tetap **indikatif** (dihitung di HP siswa), tidak ada peringkat siswa, tidak masuk Rekap Nilai / Leaderboard.
+- Aksi baru (khusus guru, hanya membaca): `getAnalisisLatihan`. **Wajib tempel ulang `Code.gs` dan deploy versi baru.**
+- Diubah: `Code.gs` (kolom `status_soal`, penyimpanan rincian, aksi baru), `app.js` (`?v=114`; **hanya** menambah satu field `statusSoal` pada ringkasan latihan yang dikirim), `index.html` (tombol menu, bagian menu, tag skrip), `sw.js` (`spendaser-v2-hp182`). File baru: `analisis-latihan.js`.
+- Tidak diubah: menu Latihan Siswa (guru), menu Latihan (siswa), alur ujian asli, survei, rekap, leaderboard, dan menu lain.
+
+# v43z152 — Menu guru "Latihan Siswa": pantau paket latihan dan riwayat nilai siswa (tahap 1)
+
+- **Portal Guru > menu baru Latihan Siswa** (setelah Rekap Keikutsertaan): kartu ringkasan (paket aktif, total percobaan, siswa berlatih / berhak, rata-rata kenaikan nilai, siswa perlu perhatian) dan **satu kartu per paket latihan** berisi partisipasi, jumlah percobaan, rata-rata nilai, kenaikan, jumlah siswa naik / stabil / naik-turun / turun, tombol **Lihat Siswa** dan **Cabut dari Latihan**.
+- **Detail paket:** tabel siswa (kelas, jumlah percobaan, nilai pertama / terakhir / terbaik, tren, terakhir berlatih, total pelanggaran, penanda perhatian), filter *Sudah berlatih / Belum berlatih / Perlu perhatian / Semua yang berhak*, filter kelas, cari nama. **Unduh PDF dan Excel** untuk tampilan yang sedang dibuka (ringkasan paket atau detail siswa).
+- **Berhak berlatih** = siswa yang sudah menyelesaikan ujian itu. **Penanda perhatian:** tren turun, naik-turun, nilai terakhir di bawah nilai lulus ujian (bawaan 60), total pelanggaran anti-curang 5 atau lebih, atau 5 percobaan atau lebih tanpa kenaikan berarti.
+- Nilai latihan dihitung di HP siswa, jadi **indikatif** (bukan nilai resmi), dan **tidak ada peringkat/leaderboard latihan**. Tidak masuk Rekap Nilai maupun Leaderboard.
+- **Teks diperbarui:** menu Latihan siswa kini menyatakan nilai latihan dapat dilihat guru (sebelumnya "tidak dikirim ke guru"); dialog dan tooltip tombol Jadikan Latihan Siswa di Kelola Ujian ikut disesuaikan.
+- Aksi baru (khusus guru): `getRekapLatihan`. **Wajib tempel ulang `Code.gs` dan deploy versi baru.**
+- Diubah: `Code.gs`, `app.js` (`?v=113`), `latihan.js` (`?v=3`), `portal-siswa.js` (`?v=19`), `index.html`, `sw.js` (`spendaser-v2-hp181`). File baru: `latihan-guru.js`.
+- Belum ada (tahap 2, opsional): analisis soal yang paling sering salah.
+
+# v43z151 — Latihan: anti-curang aktif, riwayat nilai tersimpan, tab Riwayat & Grafik
+
+- **Anti-curang aktif saat latihan** (layar penuh, deteksi pindah tab/aplikasi, peringatan). Pelanggaran hanya dihitung dan ditampilkan sebagai informasi: **tidak memblokir akun** dan tidak dikirim ke guru.
+- **Riwayat percobaan tersimpan di server** (sheet baru `RiwayatLatihan`, dibuat otomatis): satu baris ringkas per percobaan (nilai, benar/salah/kosong, durasi, jumlah pelanggaran). Disimpan di latar belakang lewat antrean di perangkat siswa: bila sinyal putus, dicoba lagi otomatis dan tidak hilang. Aman dikirim ulang (id percobaan = id sesi latihan). Batas **50 percobaan per paket per siswa**; yang ke-51 menimpa yang tertua.
+- **Menu Latihan punya 2 tab:** *Paket Latihan* dan *Riwayat & Grafik* (kartu ringkasan, grafik garis nilai per percobaan untuk tiap paket, tren per paket: naik / turun / naik-turun / stabil, tabel riwayat). Layar hasil latihan ditambah tombol *Lihat Riwayat & Grafik*.
+- Riwayat latihan **tidak pernah** masuk Rekap Nilai, Leaderboard, Riwayat Simulasi, atau Grafik Perkembangan ujian (nilai latihan dihitung di perangkat siswa, jadi hanya untuk evaluasi diri). Guru belum bisa melihat riwayat latihan siswa.
+- Aksi baru (wajib token siswa): `simpanRiwayatLatihan`, `getRiwayatLatihan`. **Wajib tempel ulang `Code.gs` dan deploy versi baru.**
+- Diubah: `Code.gs`, `app.js` (`?v=112`), `portal-siswa.js` (`?v=18`), `latihan.js` (`?v=2`), `index.html`, `sw.js` (`spendaser-v2-hp180`).
+
+# v43z150 — Menu Latihan Siswa: soal ujian yang sudah selesai bisa dikerjakan ulang (tanpa survei)
+
+- **Portal Guru > Kelola Ujian:** tombol baru **Jadikan Latihan Siswa** di tiap kartu ujian (bisa ditekan setelah ujian berstatus Selesai/Nonaktif; klik lagi untuk mencabut). Hanya menandai ujian; nilai ujian asli, rekap, dan leaderboard tidak berubah.
+- **Portal Siswa > menu baru Latihan:** menampilkan soal ujian yang sudah diselesaikan siswa dan ditandai guru, dikelompokkan Latihan 1 (Literasi + Numerasi), Latihan 2, dst. **Tanpa Sulingjar/Survei Karakter.** Siswa lain yang belum mengerjakan ujian itu tidak melihatnya.
+- **Cara kerja:** layar soal, penilaian, dan pembahasan sama dengan ujian (acak soal/opsi diacak ulang tiap percobaan), boleh diulang berkali-kali. Anti-curang dimatikan. Dinilai di perangkat siswa: **nilai/jawaban tidak dikirim ke server** dan tidak masuk Rekap Nilai, Leaderboard, Riwayat, atau Grafik. Layar hasil punya tombol Kembali ke Menu Latihan dan Ulangi Latihan Ini.
+- **Keamanan:** latihan dikenali dari awalan id `LAT:`/`LAT_` sehingga tidak bisa tercampur dengan ujian sebenarnya. Aksi baru: `setLatihanUjian` (guru), `getDaftarLatihan` & `mulaiLatihan` (wajib token siswa).
+- Diubah: `Code.gs` (kolom `latihan` dibuat otomatis; **wajib tempel ulang & deploy versi baru**), `app.js` (`app.js?v=111`), `portal-siswa.js` (`?v=17`), `index.html`, `sw.js` (`spendaser-v2-hp179`). File baru: `latihan.js`.
+- Tidak diubah: alur ujian asli, survei, rekap, leaderboard, tampilan menu lain.
+
 # v43z149 — Pembersihan kode: hapus `judulTes` yang tidak lagi terpakai
 
 - **Dihapus:** fungsi `judulTes` di `portal-siswa.js` (penanganan judul lama "+ Sulingjar (1)"). Sejak `labelTes` diperbaiki (v43z147), tanda `+`/`&` di tepi label sudah dibuang sehingga fungsi ini tidak pernah aktif dan hanya mengembalikan label apa adanya. Kartu tes di Simulasi Selesai kini memakai `t.label` langsung; tampilan tidak berubah.

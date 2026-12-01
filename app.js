@@ -202,6 +202,11 @@ function antiCurangUjian_(u) {
   const v = String((u && u.anti_curang) == null ? '' : u.anti_curang).trim().toLowerCase();
   return !(v === '0' || v === 'false');
 }
+// Menu Latihan siswa (v43z150): '1' / 'true' / 'ya' = ujian ini dijadikan latihan; selain itu bukan.
+function latihanUjianAktif_(u) {
+  const v = String((u && u.latihan) == null ? '' : u.latihan).trim().toLowerCase();
+  return v === '1' || v === 'true' || v === 'ya';
+}
 // Tampil/sembunyikan token di layar peserta -- per ujian. '' = belum diatur: ikut pengaturan lama (default tampil).
 function tokenTampilUjian_(u, bawaan) {
   const v = String((u && u.tampil_token) == null ? '' : u.tampil_token).trim().toLowerCase();
@@ -2679,6 +2684,10 @@ function sesiGuruBerakhir_(hasil) {
 
 async function api(action, payload) {
   const body = Object.assign({ action }, payload || {});
+  // MODE LATIHAN (v43z150): permintaan milik latihan (ujianId 'LAT:...' / sesiId 'LAT_...') dikerjakan di perangkat, tidak dikirim ke server.
+  // Ping tetap dikirim (tanpa ujianId) supaya kunci perangkat/blokir akun tetap berjalan seperti biasa.
+  if (action === 'ping' && String(body.ujianId || '').indexOf('LAT:') === 0) body.ujianId = '';
+  else if (LocalBackend.latihanCocok(action, body)) return LocalBackend.latihanRoute(action, body);
   try { if (!body.tokenGuru && state && state.user && state.user.role === 'guru' && state.user.tokenGuru) body.tokenGuru = state.user.tokenGuru; } catch (e) { /* abaikan */ }
   try { if (!body.tokenSiswa && state && state.user && state.user.role === 'siswa' && state.user.tokenSiswa) body.tokenSiswa = state.user.tokenSiswa; } catch (e) { /* abaikan */ }
   mulaiLoading();
@@ -2751,6 +2760,7 @@ const LocalBackend = (function () {
     db.buktiOrek = db.buktiOrek || [];
     db.survei = db.survei || [];
     db.paketSurvei = db.paketSurvei || [];
+    db.riwayatLatihan = db.riwayatLatihan || [];
     db.config = db.config || {};
     if (db.guru.length === 0) {
       db.guru.push({ id: 'G001', username: 'admin', password: 'admin123', nama: 'Administrator', tema_json: JSON.stringify(defaultTemaLocal()) });
@@ -2976,6 +2986,89 @@ const LocalBackend = (function () {
     return 'Akun Anda sedang diblokir oleh guru, jadi belum bisa mengikuti ujian.' + (b.alasan ? ' Alasan: ' + b.alasan + '.' : '') + ' Hubungi guru untuk membuka blokir.';
   }
 
+  // ==========================================================================
+  // MODE LATIHAN SISWA (v43z150)
+  // Latihan = ujian yang sudah selesai dan ditandai guru, dikerjakan ulang siswa dengan layar & alur ujian yang sama,
+  // tetapi SELURUHNYA di perangkat siswa: soal beserta kunci/pembahasan diambil sekali lewat aksi 'mulaiLatihan',
+  // jawaban dinilai di sini dengan rumus yang sama persis dengan ujian. Yang dikirim ke server HANYA ringkasan tiap percobaan
+  // (nilai, jumlah benar/salah, durasi, pelanggaran) untuk riwayat latihan siswa (latihan.js: Latihan.catat); tidak masuk rekap/leaderboard. Dikenali dari awalan: ujianId 'LAT:<id ujian>' dan sesiId 'LAT_<acak>'
+  // (id ujian/sesi asli tidak pernah memakai awalan itu), sehingga tidak mungkin mengganggu ujian yang sebenarnya.
+  // ==========================================================================
+  const latihanPaket = {};  // id ujian asli -> { ujian, soal[] } (hasil 'mulaiLatihan')
+  const latihanSesi = {};   // sesiId latihan -> { D, sesi }
+  function latihanCocok(action, data) {
+    const u = String((data && data.ujianId) || ''), si = String((data && data.sesiId) || '');
+    return (action === 'mulaiUjian' && u.indexOf('LAT:') === 0) || si.indexOf('LAT_') === 0;
+  }
+  function latihanSimpanPaket(paket) { if (paket && paket.ujian && Array.isArray(paket.soal)) latihanPaket[paket.ujian.id] = paket; }
+  function latihanAktif_(u) { const v = String((u && u.latihan) == null ? '' : u.latihan).trim().toLowerCase(); return v === '1' || v === 'true' || v === 'ya'; }
+  function latihanPilihan_(tipe) { return tipe === 'pilihan_ganda' || tipe === 'checkbox' || tipe === 'benar_salah'; }
+  function latihanRoute(action, data) {
+    if (action === 'mulaiUjian') {
+      const paket = latihanPaket[String(data.ujianId).slice(4)];
+      if (!paket) return { ok: false, error: 'Data latihan belum dimuat. Kembali ke menu Latihan lalu pilih latihannya lagi.' };
+      const u = paket.ujian;
+      const D = { ujian: [Object.assign({}, u, { tampil_pembahasan: 'true', tampil_detail: 'true', unduh_pdf: 'true' })], bankSoal: paket.soal };
+      const seed = String(data.siswaId || '') + u.id + Date.now() + Math.random(); // acak BARU di setiap percobaan latihan
+      let order = paket.soal.map(x => x.id);
+      if (String(u.acak_soal) === 'true' || u.acak_soal === true) order = shuffleSeeded(order, seed);
+      const opsiAcak = {};
+      paket.soal.forEach(x => {
+        if (!latihanPilihan_(x.tipe)) return;
+        let idx = JSON.parse(x.opsi_json || '[]').map((_, i) => i);
+        if (String(u.acak_opsi) === 'true' || u.acak_opsi === true) idx = shuffleSeeded(idx, seed + x.id);
+        opsiAcak[x.id] = idx;
+      });
+      const sesi = { id: genId('LAT'), ujian_id: u.id, siswa_id: String(data.siswaId || ''), mulai: new Date().toISOString(), selesai: '', status: 'berlangsung', urutan_json: JSON.stringify({ order, opsiAcak }), jawaban_json: '{}', ragu_json: '[]', nilai: '', lulus: '' };
+      latihanSesi[sesi.id] = { D, sesi };
+      const peta = {}; paket.soal.forEach(x => { peta[x.id] = x; });
+      const soal = order.map(id => {
+        const x = peta[id]; if (!x) return null;
+        let opsi = null;
+        if (latihanPilihan_(x.tipe)) { const asli = JSON.parse(x.opsi_json || '[]'); opsi = (opsiAcak[id] || asli.map((_, i) => i)).map(i => asli[i]); }
+        else if (x.tipe === 'menjodohkan') opsi = JSON.parse(x.opsi_json || '{}');
+        return { id: x.id, tipe: x.tipe, pertanyaan: x.pertanyaan, gambar: x.gambar, opsi, bobot: x.bobot };
+      }).filter(Boolean);
+      const durasi = Number(u.durasi_menit) || 0;
+      return { ok: true, latihan: true, sesiId: sesi.id, soal, jawabanTersimpan: {}, raguTersimpan: [], sisaDetik: (durasi > 0 ? durasi : 60) * 60, maxPelanggaran: 999, antiCurang: true, pelanggaranSaatIni: 0, minMenit: 0, pakaiDetik: 0 };
+    }
+    const L = latihanSesi[String(data.sesiId || '')];
+    const hilang = { ok: false, error: 'Sesi latihan tidak ditemukan. Silakan mulai latihan lagi dari menu Latihan.' };
+    switch (action) {
+      case 'simpanJawaban': if (L && L.sesi.status === 'berlangsung') { L.sesi.jawaban_json = data.jawaban || '{}'; L.sesi.ragu_json = data.ragu || '[]'; } return { ok: true };
+      case 'submitUjian': {
+        if (!L) return hilang;
+        if (L.sesi.status === 'selesai') return { ok: true, nilai: L.sesi.nilai, lulus: L.sesi.lulus, sudahSelesai: true, buktiOrek: '' };
+        let jawaban = {}; try { jawaban = JSON.parse(data.jawaban || '{}'); } catch (e) { jawaban = {}; }
+        const h = hitungNilaiDariJawaban_(L.D, L.sesi, jawaban);
+        Object.assign(L.sesi, { status: 'selesai', selesai: new Date().toISOString(), jawaban_json: JSON.stringify(jawaban), nilai: h.nilai, lulus: h.lulus });
+        try { // ringkasan percobaan -> riwayat latihan (dikirim di latar belakang oleh latihan.js; gagal kirim tidak mengganggu siswa)
+          const it = bangunDetailJawaban_(L.D, L.sesi), u0 = L.D.ujian[0];
+          const benar = it.filter(x => x.status === 'benar').length, kosong = it.filter(x => x.status === 'kosong').length;
+          const lb = ptLabelTes_(u0.judul), mg = String(lb).match(/^Rerata Litnum (\d+)$/);
+          if (typeof Latihan !== 'undefined') Latihan.catat({ id: L.sesi.id, ujianId: u0.id, judul: String(u0.judul || ''), jenis: ptJenisUjian_(u0) || 'lainnya', grup: mg ? 'Latihan ' + mg[1] : lb, nilai: h.nilai, jumlahSoal: it.length, benar, salah: it.length - benar - kosong, kosong, durasiDetik: Math.max(0, Math.round((Date.now() - new Date(L.sesi.mulai).getTime()) / 1000)), pelanggaran: Number(L.sesi.pelanggaran) || 0, waktu: L.sesi.selesai,
+            statusSoal: it.map(x => x.id + ':' + ({ benar: 'b', sebagian: 'p', salah: 's', kosong: 'k', manual: 'm' }[x.status] || 's')).join(',') }); // rincian per soal (v43z153) untuk menu guru Soal Sering Salah
+        } catch (e) { /* riwayat gagal dicatat: latihan tetap berjalan */ }
+        return { ok: true, nilai: h.nilai, lulus: h.lulus, detail: h.detail, buktiOrek: '' };
+      }
+      case 'getDetailJawaban': {
+        if (!L) return hilang;
+        if (L.sesi.status === 'berlangsung') return { ok: false, error: 'Detail jawaban baru bisa dilihat setelah latihan selesai.' };
+        const u = L.D.ujian[0];
+        return { ok: true, judulUjian: u.judul, kategori: u.kategori || '', unduhPdf: true, nilai: L.sesi.nilai, lulus: L.sesi.lulus, items: bangunDetailJawaban_(L.D, L.sesi), tampilPembahasan: true };
+      }
+      case 'getHasil':
+        if (!L) return hilang;
+        return { ok: true, selesai: L.sesi.status !== 'berlangsung', nilai: L.sesi.nilai, lulus: L.sesi.lulus, pelanggaran: Number(L.sesi.pelanggaran) || 0, judulUjian: L.D.ujian[0].judul, pesanNilai: '', tampilDetail: true, instruksiRemedial: '' };
+      case 'getSurveiSesi': return { ok: true, jenis: '', set: null, sudah: false, tampilHasil: false, durasiMenit: 0 };
+      case 'getBuktiOrek': return { ok: true, mode: '', data: [] };
+      case 'lapor': // anti-curang aktif saat latihan: pelanggaran HANYA dihitung untuk riwayat siswa; tidak pernah memblokir dan tidak dicatat ke server
+        if (L && L.sesi.status === 'berlangsung') L.sesi.pelanggaran = (Number(L.sesi.pelanggaran) || 0) + 1;
+        return { ok: true, blokir: false, pelanggaran: L ? (Number(L.sesi.pelanggaran) || 0) : 0 };
+      default: return { ok: true }; // catatAktivitas, laporSurvei, dst.: tidak dicatat untuk latihan
+    }
+  }
+
   async function route(action, data) {
     const D = muat();
     switch (action) {
@@ -3053,6 +3146,78 @@ const LocalBackend = (function () {
         const aktif = data.aktif === true || String(data.aktif).toLowerCase() === 'true' || String(data.aktif) === '1';
         D.ujian[ix].anti_curang = aktif ? '1' : '0'; simpan();
         return { ok: true, aktif };
+      }
+      case 'setLatihanUjian': {
+        const ix = cariIdx(D.ujian, data.ujianId);
+        if (ix < 0) return { ok: false, error: 'Ujian tidak ditemukan.' };
+        const aktif = data.aktif === true || String(data.aktif).toLowerCase() === 'true' || String(data.aktif) === '1';
+        D.ujian[ix].latihan = aktif ? '1' : '0'; simpan();
+        return { ok: true, aktif };
+      }
+      case 'getDaftarLatihan': {
+        if (!data.siswaId) return { ok: false, error: 'Akun siswa tidak dikenali.' };
+        const nilaiMax = {};
+        D.sesi.forEach(x => {
+          if (String(x.siswa_id) !== String(data.siswaId) || x.status !== 'selesai') return;
+          const n = (x.nilai === '' || x.nilai == null || isNaN(Number(x.nilai))) ? null : Number(x.nilai);
+          if (nilaiMax[x.ujian_id] === undefined || (n !== null && (nilaiMax[x.ujian_id] === null || n > nilaiMax[x.ujian_id]))) nilaiMax[x.ujian_id] = n;
+        });
+        const bankAda = {}; D.bankSoal.forEach(b => { bankAda[b.id] = 1; });
+        const out = [];
+        D.ujian.forEach(u => {
+          if (!latihanAktif_(u) || nilaiMax[u.id] === undefined) return;
+          const n = String(u.soal_ids || '').split(',').filter(id => id && bankAda[id]).length;
+          if (!n) return;
+          const label = ptLabelTes_(u.judul), m = String(label).match(/^Rerata Litnum (\d+)$/);
+          out.push({ id: u.id, judul: String(u.judul || ''), kategori: String(u.kategori || ''), jenis: ptJenisUjian_(u) || 'lainnya', grup: m ? 'Latihan ' + m[1] : label, durasiMenit: Number(u.durasi_menit) || 0, jumlahSoal: n, nilaiAsli: nilaiMax[u.id], urut: new Date(u.mulai || 0).getTime() || 0 });
+        });
+        return { ok: true, data: out };
+      }
+      case 'getRekapLatihan': {
+        const daftar = D.ujian.filter(u => latihanAktif_(u) && String(u.soal_ids || '').trim() !== '' && (!data.guruId || u.guru_id === data.guruId));
+        const peta = {}; daftar.forEach(u => { peta[u.id] = 1; });
+        const bankAda = {}; D.bankSoal.forEach(b => { bankAda[b.id] = 1; });
+        const berhak = {}, sudah = {};
+        D.sesi.forEach(x => {
+          if (!peta[x.ujian_id] || x.status !== 'selesai') return;
+          const k = x.ujian_id + '|' + x.siswa_id; if (sudah[k]) return; sudah[k] = 1;
+          (berhak[x.ujian_id] = berhak[x.ujian_id] || []).push(String(x.siswa_id));
+        });
+        const riwayat = D.riwayatLatihan.filter(r => peta[r.ujian_id]).map(r => ({ id: r.id, siswaId: String(r.siswa_id), ujianId: r.ujian_id, waktu: r.waktu, nilai: Number(r.nilai) || 0, jumlahSoal: r.jumlah_soal, benar: r.benar, salah: r.salah, kosong: r.kosong, durasiDetik: r.durasi_detik, pelanggaran: r.pelanggaran }));
+        const ujian = daftar.map(u => { const lb = ptLabelTes_(u.judul), mg = String(lb).match(/^Rerata Litnum (\d+)$/); return { id: u.id, judul: String(u.judul || ''), kategori: String(u.kategori || ''), jenis: ptJenisUjian_(u) || 'lainnya', grup: mg ? 'Latihan ' + mg[1] : lb, jumlahSoal: String(u.soal_ids).split(',').filter(id => id && bankAda[id]).length, durasiMenit: Number(u.durasi_menit) || 0, nilaiLulus: Number(u.nilai_lulus) || 0, mulai: String(u.mulai || '') }; });
+        return { ok: true, ujian, riwayat, berhak };
+      }
+      case 'simpanRiwayatLatihan': {
+        const id = String(data.id || '');
+        if (!/^LAT_[A-Za-z0-9]{6,24}$/.test(id)) return { ok: false, permanen: true, error: 'Data riwayat tidak sah.' };
+        const u = D.ujian.find(x => x.id === data.ujianId);
+        if (!u || !latihanAktif_(u)) return { ok: false, permanen: true, error: 'Latihan ini sudah tidak tersedia.' };
+        const nilai = Number(data.nilai); if (isNaN(nilai)) return { ok: false, permanen: true, error: 'Nilai tidak sah.' };
+        const bulat = (v, m) => { v = Math.floor(Number(v)); return (isNaN(v) || v < 0) ? 0 : Math.min(v, m); };
+        let w = new Date(String(data.waktu || '')); if (isNaN(w.getTime()) || w.getTime() > Date.now() + 300000) w = new Date();
+        const lb = ptLabelTes_(u.judul), mg = String(lb).match(/^Rerata Litnum (\d+)$/);
+        const baris = { id, siswa_id: String(data.siswaId || ''), ujian_id: u.id, judul: String(u.judul || ''), jenis: ptJenisUjian_(u) || 'lainnya', grup: mg ? 'Latihan ' + mg[1] : lb, waktu: w.toISOString(), nilai: Math.round(Math.max(0, Math.min(100, nilai)) * 100) / 100, jumlah_soal: bulat(data.jumlahSoal, 1000), benar: bulat(data.benar, 1000), salah: bulat(data.salah, 1000), kosong: bulat(data.kosong, 1000), durasi_detik: bulat(data.durasiDetik, 86400), pelanggaran: bulat(data.pelanggaran, 1000) };
+        const milik = D.riwayatLatihan.filter(r => String(r.siswa_id) === baris.siswa_id);
+        if (milik.some(r => r.id === id)) return { ok: true, duplikat: true };
+        const sama = milik.filter(r => r.ujian_id === baris.ujian_id).sort((a, b) => String(a.waktu).localeCompare(String(b.waktu)));
+        if (sama.length >= 50) { const ix = D.riwayatLatihan.indexOf(sama[0]); D.riwayatLatihan[ix] = baris; } else D.riwayatLatihan.push(baris);
+        simpan();
+        return { ok: true };
+      }
+      case 'getRiwayatLatihan': {
+        if (!data.siswaId) return { ok: false, error: 'Akun siswa tidak dikenali.' };
+        const list = D.riwayatLatihan.filter(r => String(r.siswa_id) === String(data.siswaId)).sort((a, b) => String(a.waktu).localeCompare(String(b.waktu)));
+        return { ok: true, data: list.map(r => ({ id: r.id, ujianId: r.ujian_id, judul: r.judul, jenis: r.jenis, grup: r.grup, waktu: r.waktu, nilai: Number(r.nilai) || 0, jumlahSoal: r.jumlah_soal, benar: r.benar, salah: r.salah, kosong: r.kosong, durasiDetik: r.durasi_detik, pelanggaran: r.pelanggaran })) };
+      }
+      case 'mulaiLatihan': {
+        const u = D.ujian.find(x => x.id === data.ujianId);
+        if (!u || !latihanAktif_(u)) return { ok: false, error: 'Latihan ini tidak tersedia.' };
+        const sudah = D.sesi.some(x => String(x.siswa_id) === String(data.siswaId) && x.ujian_id === u.id && x.status === 'selesai');
+        if (!sudah) return { ok: false, error: 'Latihan ini hanya untuk siswa yang sudah menyelesaikan ujiannya.' };
+        const peta = {}; D.bankSoal.forEach(b => { peta[b.id] = b; });
+        const soal = String(u.soal_ids || '').split(',').filter(Boolean).map(id => peta[id]).filter(Boolean).map(b => ({ id: b.id, tipe: b.tipe, pertanyaan: b.pertanyaan, gambar: b.gambar || '', opsi_json: b.opsi_json || '', kunci_json: b.kunci_json || '', bobot: b.bobot, pembahasan: b.pembahasan || '' }));
+        if (!soal.length) return { ok: false, error: 'Soal latihan tidak ditemukan.' };
+        return { ok: true, ujian: { id: u.id, judul: u.judul, kategori: u.kategori, durasi_menit: Number(u.durasi_menit) || 0, nilai_lulus: Number(u.nilai_lulus) || 0, acak_soal: u.acak_soal, acak_opsi: u.acak_opsi }, soal };
       }
       case 'setTampilTokenUjian': {
         const ix = cariIdx(D.ujian, data.ujianId);
@@ -3904,7 +4069,7 @@ const LocalBackend = (function () {
     }
   }
 
-  return { route, flush: tulisSekarang };
+  return { route, flush: tulisSekarang, latihanCocok, latihanRoute, latihanSimpanPaket };
 })();
 
 // ----------------------------------------------------------------------------
@@ -6087,6 +6252,10 @@ const Guru = {
             <button type="button" class="secondary small tgl" aria-pressed="${tokenTampilUjian_(u) ? 'true' : 'false'}" onclick="Guru.ubahTampilToken('${u.id}', ${!tokenTampilUjian_(u)})" title="${tokenTampilUjian_(u) ? 'Token TAMPIL di layar siswa. Klik untuk menyembunyikan (hanya guru/pengawas yang memberi tahu).' : 'Token DISEMBUNYIKAN dari layar siswa. Klik untuk menampilkan.'}"><i class="fa-solid fa-eye"></i><span class="tgl-label">Token Tampil</span><i class="${tokenTampilUjian_(u) ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'} tgl-st" aria-hidden="true"></i></button>
             <button type="button" class="info small span2" onclick="Guru.bukaTokenKelas('${u.id}')" title="Aktifkan / nonaktifkan token per kelas"><i class="fa-solid fa-key"></i> Token Kelas</button>
             <button type="button" class="info small span2" onclick="TokenSiswa.buka('${u.id}')" title="Aktifkan token hanya untuk siswa yang dicentang (mis. siswa susulan karena sakit)"><i class="fa-solid fa-user-check"></i> Token Siswa</button>
+            ${(() => {
+              const lat = latihanUjianAktif_(u), boleh = lat || st === 'selesai' || st === 'nonaktif';
+              return `<button type="button" class="${lat ? 'ok solid' : 'info'} small span2 btn-latihan-ujian" ${boleh ? '' : 'disabled'} onclick="Guru.ubahLatihan('${u.id}', ${!lat})" title="${lat ? 'Ujian ini ada di menu Latihan siswa. Klik untuk mencabutnya.' : (boleh ? 'Jadikan soal ujian ini bahan latihan di menu Latihan siswa (dikerjakan berulang; riwayat nilainya bisa dipantau di menu Latihan Siswa).' : 'Tersedia setelah ujian selesai atau dinonaktifkan, supaya siswa yang belum mengerjakan tidak melihat pembahasannya.')}"><i class="fa-solid fa-graduation-cap"></i> ${lat ? 'Menu Latihan: Aktif (klik untuk cabut)' : 'Jadikan Latihan Siswa'}</button>`;
+            })()}
             <button type="button" class="secondary small" onclick='Guru.bukaEditUjian("${u.id}")'><i class="fa-solid fa-pen"></i> Ubah</button>
             <button type="button" class="danger small" onclick="Guru.hapusUjian('${u.id}')"><i class="fa-solid fa-trash-can"></i> Hapus</button>
             </div>
@@ -6110,6 +6279,24 @@ const Guru = {
     if (!res || !res.ok) { toast('Gagal menyimpan pengaturan anti curang: ' + ((res && res.error) || 'tidak ada respons'), 'error'); return; }
     await Guru.muatDaftarUjian();
     toast(aktif ? `Anti curang ujian "${u.judul}" diaktifkan.` : `Anti curang ujian "${u.judul}" dinonaktifkan.`, 'success');
+  },
+
+  // Jadikan ujian yang sudah selesai sebagai LATIHAN siswa (menu Latihan di Portal Siswa) atau cabut kembali.
+  // Hanya menandai ujian: nilai ujian asli, rekap, dan leaderboard tidak berubah; riwayat percobaan siswa dipantau di menu Latihan Siswa (latihan-guru.js).
+  async ubahLatihan(id, aktif) {
+    const u = (state.guru.ujianList || []).find(x => x.id === id); if (!u) return;
+    if (aktif) {
+      const ya = await Dialog.konfirmasi({
+        judul: 'Jadikan Latihan Siswa?', tipe: 'info', ikon: 'fa-graduation-cap',
+        pesan: `Soal ujian **${u.judul}** akan masuk ke menu **Latihan** di portal siswa.\n\nHanya siswa yang sudah menyelesaikan ujian ini yang melihatnya. Mereka bisa mengerjakannya berulang kali lengkap dengan nilai dan pembahasan, **tanpa survei**. Ringkasan nilai tiap percobaan disimpan sebagai riwayat latihan (tidak masuk rekap nilai maupun leaderboard) dan bisa Anda pantau di menu **Latihan Siswa**.\n\nKunci jawaban dan pembahasan akan terbaca oleh siswa tersebut. Pastikan ujian ini memang sudah selesai untuk semua kelas.`,
+        teksYa: 'Ya, Jadikan Latihan'
+      });
+      if (!ya) return;
+    }
+    const res = await api('setLatihanUjian', { ujianId: id, aktif });
+    if (!res || !res.ok) { toast('Gagal menyimpan pengaturan latihan: ' + ((res && res.error) || 'tidak ada respons') + (res && /tidak dikenal/i.test(res.error || '') ? ' (tempel ulang Code.gs di Apps Script lalu deploy versi baru)' : ''), 'error'); return; }
+    await Guru.muatDaftarUjian();
+    toast(aktif ? `Ujian "${u.judul}" masuk ke menu Latihan siswa.` : `Ujian "${u.judul}" dicabut dari menu Latihan siswa.`, 'success');
   },
 
   // Tampilkan / sembunyikan token di layar siswa untuk SATU ujian (tidak mempengaruhi ujian lain).
@@ -10440,7 +10627,7 @@ const AntiCheat = {
     const res = await api('lapor', { sesiId: state.sesiId, jenis, detail: String(pesan || '').slice(0, 120), jawaban: JSON.stringify(state.jawaban) });
     if (res.ok) {
       state.pelanggaran = res.pelanggaran;
-      document.getElementById('pelanggaran-indikator').textContent = `Pelanggaran: ${state.pelanggaran}/${state.maxPelanggaran}`;
+      document.getElementById('pelanggaran-indikator').textContent = (state.ujian && state.ujian.latihan) ? `Pelanggaran latihan: ${state.pelanggaran}` : `Pelanggaran: ${state.pelanggaran}/${state.maxPelanggaran}`;
       document.getElementById('anticheat-sisa').textContent = state.maxPelanggaran >= 999 ? '' : `Sisa pelanggaran: ${Math.max(state.maxPelanggaran - state.pelanggaran, 0)}. Jika sisa habis, ujian diblokir dan jawaban dikirim otomatis.`;
       if (res.blokir) {
         state.submitting = true;

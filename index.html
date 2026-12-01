@@ -57,6 +57,7 @@
 <link rel="stylesheet" href="modal-mewah.css?v=1">
 <link rel="stylesheet" href="rekap-hp.css?v=1">
 <link rel="stylesheet" href="rapikan-hp.css?v=5">
+<link rel="stylesheet" href="info-ikon.css?v=1">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -413,6 +414,8 @@
       <button class="nav-tab" data-tab="tab-ujian" onclick="UI.gantiTabGuru('tab-ujian')"><i class="fa-solid fa-calendar-days nav-ico"></i><span>Kelola Ujian</span></button>
       <button class="nav-tab" data-tab="tab-rekap" onclick="UI.gantiTabGuru('tab-rekap')"><i class="fa-solid fa-clipboard-check nav-ico"></i><span>Rekap Nilai</span></button>
       <button class="nav-tab" data-tab="tab-rekap-ikut" onclick="UI.gantiTabGuru('tab-rekap-ikut')"><i class="fa-solid fa-user-check nav-ico"></i><span>Rekap Keikutsertaan</span></button>
+      <button class="nav-tab" data-tab="tab-latihan-guru" onclick="UI.gantiTabGuru('tab-latihan-guru')"><i class="fa-solid fa-graduation-cap nav-ico"></i><span>Latihan Siswa</span></button>
+      <button class="nav-tab" data-tab="tab-analisis-latihan" onclick="UI.gantiTabGuru('tab-analisis-latihan')"><i class="fa-solid fa-circle-question nav-ico"></i><span>Soal Sering Salah</span></button>
       <button class="nav-tab" data-tab="tab-leaderboard" onclick="UI.gantiTabGuru('tab-leaderboard')"><i class="fa-solid fa-trophy nav-ico"></i><span>Leaderboard</span></button>
       <button class="nav-tab" data-tab="tab-lb-survei" onclick="UI.gantiTabGuru('tab-lb-survei')"><i class="fa-solid fa-ranking-star nav-ico"></i><span>Leaderboard Survei</span></button>
       <button class="nav-tab" data-tab="tab-survei" onclick="UI.gantiTabGuru('tab-survei')"><i class="fa-solid fa-square-poll-vertical nav-ico"></i><span>Hasil Survei</span></button>
@@ -736,6 +739,70 @@
       <div id="ri-stats" class="ri-stats"></div>
       <div id="ri-kelas"></div>
       <div class="panel"><div id="ri-tabel">Memuat Rekap Keikutsertaan... Jika tidak muncul, pastikan berkas <code>rekap-ikut.js</code> ikut diunggah ke repositori.</div></div>
+    </section>
+
+    <!-- ---------- TAB: LATIHAN SISWA (pantau paket latihan & riwayat percobaan siswa) ---------- -->
+    <section id="tab-latihan-guru" class="hidden am-scope">
+      <header class="menu-hero">
+        <div class="menu-hero-teks">
+        <h2>Latihan Siswa</h2>
+        <p class="subtitle">Pantau paket <strong>latihan</strong> (ujian yang dijadikan latihan lewat Kelola Ujian): siapa yang sudah dan belum berlatih, <strong>naik atau turun</strong> nilainya, serta siswa yang <strong>perlu perhatian</strong>. Nilai latihan dihitung di HP siswa sehingga bersifat <em>indikatif</em>, bukan nilai resmi.</p>
+        </div>
+        <span class="menu-hero-medali" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>
+      </header>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-actions" style="align-items:center">
+            <button type="button" class="secondary btn-segarkan" id="lg-segarkan" title="Ambil data terbaru" onclick="LatihanGuru.muat(this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-latihan-guru" aria-live="polite"></span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="secondary" onclick="LatihanGuru.unduhPdf()" title="Unduh tampilan yang sedang dibuka sebagai PDF"><i class="fa-solid fa-file-pdf"></i> Unduh PDF</button>
+            <button type="button" class="secondary" onclick="LatihanGuru.unduhExcel()" title="Unduh tampilan yang sedang dibuka sebagai Excel"><i class="fa-solid fa-file-excel"></i> Unduh Excel</button>
+          </div>
+        </div>
+        <div class="lg-label">Kelas</div>
+        <div class="lg-chips" id="lg-chips-kelas"></div>
+        <div class="filter-bar lg-filter hidden" id="lg-filter">
+          <select id="lg-tampil" onchange="LatihanGuru.pilihTampil(this.value)" title="Tampilkan siswa"><option value="sudah">Tampilkan: Sudah berlatih</option><option value="belum">Tampilkan: Belum berlatih</option><option value="perhatian">Tampilkan: Perlu perhatian</option><option value="semua">Tampilkan: Semua siswa yang berhak</option></select>
+          <input type="search" id="lg-cari" placeholder="🔍 Cari nama siswa..." oninput="LatihanGuru.render()" autocomplete="off">
+        </div>
+        <span class="filter-info" id="lg-info"></span>
+      </div>
+      <div id="lg-stats" class="lg-stats"></div>
+      <div class="panel"><div id="lg-isi"><div class="lg-kosong">Memuat Latihan Siswa... Jika tidak muncul, pastikan berkas <code>latihan-guru.js</code> ikut diunggah ke repositori.</div></div></div>
+    </section>
+
+    <!-- ---------- TAB: SOAL SERING SALAH (analisis soal latihan yang paling sering salah) ---------- -->
+    <section id="tab-analisis-latihan" class="hidden am-scope">
+      <header class="menu-hero">
+        <div class="menu-hero-teks">
+        <h2>Soal Sering Salah</h2>
+        <p class="subtitle">Lihat <strong>soal latihan yang paling sering salah</strong> dan <strong>siswa yang masih salah</strong> di percobaan terakhirnya, sebagai bahan pembahasan ulang dan remedial. Nilai latihan dihitung di HP siswa sehingga bersifat <em>indikatif</em>, bukan nilai resmi.</p>
+        </div>
+        <span class="menu-hero-medali" aria-hidden="true"><i class="fa-solid fa-circle-question"></i></span>
+      </header>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-actions" style="align-items:center">
+            <button type="button" class="secondary btn-segarkan" id="al-segarkan" title="Ambil data terbaru" onclick="AnalisisLatihan.muat(this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-analisis-latihan" aria-live="polite"></span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="secondary" onclick="AnalisisLatihan.unduhPdf()" title="Unduh tampilan yang sedang dibuka sebagai PDF"><i class="fa-solid fa-file-pdf"></i> Unduh PDF</button>
+            <button type="button" class="secondary" onclick="AnalisisLatihan.unduhExcel()" title="Unduh tampilan yang sedang dibuka sebagai Excel"><i class="fa-solid fa-file-excel"></i> Unduh Excel</button>
+          </div>
+        </div>
+        <div class="al-label">Kelas</div>
+        <div class="al-chips" id="al-chips-kelas"></div>
+        <div class="filter-bar al-filter hidden" id="al-filter">
+          <select id="al-paket" onchange="AnalisisLatihan.pilihPaket(this.value)" title="Paket latihan"></select>
+          <select id="al-mode" onchange="AnalisisLatihan.pilihMode(this.value)" title="Dasar hitung"><option value="semua">Hitung: Semua percobaan</option><option value="terakhir">Hitung: Percobaan terakhir tiap siswa</option></select>
+          <select id="al-tampil" onchange="AnalisisLatihan.pilihTampil(this.value)" title="Soal yang ditampilkan"><option value="semua">Tampilkan: Semua soal</option><option value="sering">Tampilkan: Hanya soal sering salah</option></select>
+          <select id="al-urut" onchange="AnalisisLatihan.pilihUrut(this.value)" title="Urutan"><option value="salah">Urutkan: Paling sering salah</option><option value="nomor">Urutkan: Nomor soal</option></select>
+        </div>
+        <span class="filter-info" id="al-info"></span>
+      </div>
+      <div id="al-stats" class="al-stats"></div>
+      <div class="panel"><div id="al-isi"><div class="al-kosong">Memuat Soal Sering Salah... Jika tidak muncul, pastikan berkas <code>analisis-latihan.js</code> ikut diunggah ke repositori.</div></div></div>
     </section>
 
     <!-- ---------- TAB: PENGUMUMAN ---------- -->
@@ -2290,7 +2357,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=110"></script>
+<script src="app.js?v=114"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=35"></script>
@@ -2303,7 +2370,10 @@
 <script src="rekap-ikut.js?v=1"></script>
 <script src="laporan-pdf.js?v=3"></script>
 <script src="token-siswa.js?v=3"></script>
-<script src="portal-siswa.js?v=16"></script>
+<script src="portal-siswa.js?v=19"></script>
+<script src="latihan.js?v=6"></script>
+<script src="latihan-guru.js?v=1"></script>
+<script src="analisis-latihan.js?v=2"></script>
 <script src="tombol-kembali.js?v=6"></script>
 <script src="foto-profil.js?v=3"></script>
 <script src="tombol.js?v=5"></script>
@@ -2318,6 +2388,7 @@
 <script src="memuat-mewah.js?v=2"></script>
 <script src="ujian-modal.js?v=1"></script>
 <script src="proses-mewah.js?v=1"></script>
+<script src="info-ikon.js?v=1"></script>
 <script src="pwa.js?v=1"></script>
 </body>
 </html>
