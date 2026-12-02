@@ -1,3 +1,59 @@
+# v43z169 — Status Login (HP): kartu Kunci Perangkat dirapikan
+
+- Ikon perisai kini sejajar dengan judul (sebelumnya melayang di tengah blok yang tinggi), lencana **Device Lock** rata kiri tepat di bawah judul (sebelumnya menjorok ke kanan di baris sendiri), dan lencana status serta keterangan tersusun rapi.
+- Hanya tampilan layar HP (≤ 640px). Tampilan laptop, teks, tombol Aktifkan/Nonaktifkan, dan fungsi tidak diubah.
+- Diubah: `index.html` (1 tag CSS), `sw.js` (`spendaser-v2-hp198`). File baru: `kunci-perangkat-hp.css`. **`app.js`, `Code.gs`, dan file lain tidak diubah.**
+
+# v43z168 — Keterangan menu rapi, mewah, dan elegan di laptop & HP (Portal Guru dan Siswa)
+
+- Setelah ikon "i" dilepas (v43z167), seluruh menu Portal Guru dan Portal Siswa diperiksa di layar laptop (1366 x 768) dan HP (390 x 844). Hampir semuanya sudah rapi; dua tempat dirapikan:
+  - **Leaderboard dan Leaderboard Survei (guru):** subjudul yang tadinya teks abu-abu polos kini berupa kartu krem bergaris emas, ukuran huruf lebih ringkas di HP.
+  - **Menu Latihan (siswa):** kotak "Latihan ini hanya untuk belajar" di laptop tadinya hijau dengan ikon; kini krem bergaris emas seperti di HP. Di HP huruf dibuat sedikit lebih ringkas.
+- Hanya tampilan; isi tulisan, menu, fungsi, dan data tidak diubah.
+- Diubah: `index.html` (1 tag CSS), `sw.js` (`spendaser-v2-hp197`). File baru: `keterangan-mewah.css`. **`app.js`, `latihan.js`, `Code.gs`, dan file lain tidak diubah.**
+
+# v43z167 — Keterangan menu kembali ke tulisan biasa (ikon "i" dilepas)
+
+- **Ikon "i" dihilangkan di semua menu Portal Guru dan Portal Siswa.** Teks keterangan (subjudul banner, catatan di bawah tabel, petunjuk Pengaturan, dsb.) kembali tampil sebagai tulisan biasa di tempat aslinya, sehingga halaman tidak terlihat sepi.
+- **Menu Latihan (siswa):** keterangan di kepala halaman, kotak "Latihan ini hanya untuk belajar", serta catatan di Tren per Paket Latihan dan Riwayat Percobaan kembali tampil sebagai tulisan. Ikon "i" di menu ini tidak lagi muncul.
+- Isi tulisan tidak diubah sama sekali; hanya cara tampilnya. Menu, fungsi, dan data lain tidak diubah.
+- Diubah: `index.html` (tag `info-ikon.css` dan `info-ikon.js` dilepas; `latihan.js?v=7`), `latihan.js` (hanya membuang blok CSS ikon info), `sw.js` (`spendaser-v2-hp196`). File `info-ikon.css` dan `info-ikon.js` tetap ada di paket tetapi tidak dipakai lagi (bisa dihapus dari GitHub bila mau). **`Code.gs`, `app.js`, dan file lain tidak diubah.**
+
+# v43z166 — Portal Guru: nama & ikon akun di header dibuat lebih mewah dan berkelas
+
+- **Nama guru** (pojok kanan atas header) kini memakai huruf serif klasik **Playfair Display** berwarna emas dengan jarak huruf lebih lega; sapuan cahaya yang sudah ada tetap berjalan. Isi nama tetap otomatis dari akun yang login.
+- **Ikon orang polos diganti ikon papan tulis-guru** di dalam lencana emas bercincin ganda, dengan garis emas tipis pemisah antara nama dan lencana.
+- Hanya tampilan header Portal Guru. Menu, fungsi, data, dan tampilan lain **tidak diubah**.
+- Diubah: `index.html` (ikon + 1 tag CSS), `sw.js` (`spendaser-v2-hp195`). File baru: `nama-guru-mewah.css`. **`Code.gs`, `app.js`, dan semua file lain tidak diubah.**
+
+# v43z165 — Pop up mewah saat memuat data di semua menu Portal Guru yang memuat dari server
+
+- Pop up proses mewah (v43z164) kini otomatis tampil di **semua menu yang memuat data dari server**: Dashboard, Bank Soal, Kelola Ujian, Rekap Nilai, Data Siswa, Status Login, Analisis Soal, Log Pelanggaran, Pemantauan Ujian, Hasil Tes/Survei, Rekap Keikutsertaan, Latihan Siswa, Soal Sering Salah, Analisis Materi, Perkembangan Siswa, Pengumuman, dan Saran & Masukan (Leaderboard dan Leaderboard Survei tetap dengan batang kemajuan n/N dari v43z164).
+- **Kapan muncul:** saat membuka sebuah menu, menekan tombol **Segarkan**, atau mengganti pilihan (mis. memilih ujian). Judul dan ikon pop up mengikuti menu yang sedang dibuka (mis. "Memuat Rekap Nilai").
+- **Satu pop up per rangkaian muat:** bila sebuah menu memuat beberapa data berurutan (mis. daftar ujian lalu nilai), pop up tetap satu dan menutup sendiri setelah semuanya siap.
+- **Tidak mengganggu:** muat cepat (< ±0,1 detik) tidak menampilkan pop up; penyegaran otomatis berkala (realtime) tidak memunculkan pop up; pop up proses lain yang sedang tampil tidak ditimpa; isi dan cara kerja data tidak diubah.
+- Diubah: `muat-popup.js` (ditulis ulang, `?v=2`), `index.html` (pilihan ujian Rekap Nilai kembali seperti semula; tag `muat-popup.js?v=2`), `sw.js` (`spendaser-v2-hp194`). **`Code.gs`, `app.js`, `leaderboard*.js`, dan `portal-siswa.js` tidak berubah dari v43z164.**
+- Tidak diubah (menunggu konfirmasi bila ingin ikut): penyimpanan/penghapusan data (sudah punya pop up proses sendiri), menu Pengaturan, dan portal siswa.
+
+# v43z164 — Pop up mewah saat memuat data: Rekap Nilai, Leaderboard, Leaderboard Survei
+
+- **Pop up proses mewah** (medali berputar, batang kemajuan, titik animasi; sama dengan pop up Simpan/Hapus yang sudah ada) kini tampil saat guru **memuat data**:
+  - **Rekap Nilai:** saat memilih ujian dan saat menekan **Segarkan** ("Memuat Rekap Nilai").
+  - **Leaderboard** dan **Leaderboard Survei:** saat menu dibuka, **Segarkan**, dan setelah Atur Tes disimpan. Batang kemajuan menunjukkan jumlah ujian yang sudah dimuat (mis. 3/8).
+- Pop up baru tampil bila memuat lebih dari ±0,1 detik (muat cepat tidak berkedip), menutup sendiri begitu data siap, dan **tidak menimpa pop up proses lain** yang sedang tampil.
+- **Penyegaran otomatis berkala (realtime) tidak memunculkan pop up**, supaya layar guru tidak tertutup berulang-ulang.
+- Cara kerja dan isi data **tidak diubah**; tulisan "Memuat ..." di dalam kotak tetap ada sebagai cadangan.
+- Diubah: `leaderboard.js` (`?v=11`, hanya fungsi `muat`), `leaderboard-survei.js` (`?v=8`, hanya fungsi `muat`), `proses-mewah.js` (`?v=2`, hanya menambah dua fungsi ekspor), `index.html` (pilihan ujian Rekap Nilai dan tag skrip), `sw.js` (`spendaser-v2-hp193`). File baru: `muat-popup.js`. **`Code.gs`, `app.js`, dan `portal-siswa.js` tidak berubah.**
+- Belum diubah (menunggu konfirmasi bila ingin ikut): Dashboard, Bank Soal, Kelola Ujian, Data Siswa, Status Login, Analisis Soal, Log Pelanggaran, Pemantauan Ujian, dan menu lain yang memuat data.
+
+# v43z163 — Data Siswa: alasan blokir menjadi ikon blokir kecil + kartu info
+
+- **Teks merah panjang di bawah kolom Status Login dihapus dari tabel.** Kini cukup lencana **Diblokir** kecil dengan ikon blokir bulat (cincin emas) di dalamnya. Baris siswa jadi rapi, tidak ada lagi keterangan yang menumpuk di bawah kolom.
+- **Alasan muncul sebagai kartu mewah** (navy-emas, medali merah, garis merah-emas di atas) saat lencana **disorot** (komputer) atau **diketuk** (HP). Kartu memuat judul "Alasan Blokir", keterangan "Diblokir ... lalu", dan isi alasan lengkap (alasan panjang bisa digulir di dalam kartu). Hilang bila kursor menjauh, ketukan di luar, halaman digulir, atau menekan Esc. Bisa juga dibuka lewat papan ketik (Tab, lalu Enter).
+- Kartu dipasang di `<body>` dengan layer tertinggi, sehingga **tidak tertutup dan tidak terpotong kolom/tabel**, serta selalu berada di dalam layar.
+- Isi alasan tidak diubah sama sekali; hanya cara tampilnya. Berlaku di tabel **Data Siswa** dan **Status Login** (memakai baris yang sama). Tombol Buka Blokir/Ubah/Hapus dan menu lain tidak diubah.
+- Diubah: `app.js` (`?v=116`; hanya sel Status Login di `_barisSiswaHtml_`), `index.html`, `sw.js` (`spendaser-v2-hp192`). File baru: `alasan-blokir.js`, `alasan-blokir.css`. **`Code.gs` dan `portal-siswa.js` tidak berubah** (tidak perlu ditempel ulang).
+
 # v43z162 — Bilah menu bawah Portal Guru (HP/tablet): ikon berwarna, tampilan mewah
 
 - **Hanya tampilan (layar ≤ 880px)** lewat berkas baru `bilah-guru.css`; menu, urutan, dan fungsi tidak diubah. Komputer tidak berubah.
