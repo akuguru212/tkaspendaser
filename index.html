@@ -64,6 +64,7 @@
 <link rel="stylesheet" href="keterangan-mewah.css?v=1">
 <link rel="stylesheet" href="kunci-perangkat-hp.css?v=1">
 <link rel="stylesheet" href="alasan-blokir.css?v=1">
+<link rel="stylesheet" href="belum-ujian.css?v=1">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -695,6 +696,7 @@
         <div class="toolbar">
           <select id="pilih-ujian-rekap" onchange="Guru.muatRekap()" style="max-width:320px"></select>
           <button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-rekap', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-rekap" aria-live="polite"></span>
+          <button type="button" class="btn-belum-ujian" onclick="BelumUjian.buka()" title="Daftar siswa yang belum mengerjakan ujian yang dipilih: blokir akun per siswa atau sekaligus, dan buka blokir"><i class="fa-solid fa-user-clock"></i> Belum Mengerjakan</button>
           <button class="secondary" onclick="Guru.unduhRekapCSV()" title="Unduh nilai sesuai Filter Kelas & pencarian yang sedang tampil (pilih satu kelas = nilai kelas itu saja)">⬇ Unduh (sesuai filter)</button>
           <button class="secondary" onclick="Guru.unduhRekapCSV('semua')" title="Unduh nilai SEMUA kelas pada ujian ini: 1 sheet gabungan + 1 sheet per kelas">⬇ Semua Kelas</button>
           <button class="secondary" onclick="Guru.unduhEvaluasiSalah()" title="Unduh Excel evaluasi: ringkasan benar/salah per siswa + daftar soal yang salah beserta jawaban siswa & kunci (mengikuti filter yang tampil)">⬇ Evaluasi Jawaban Salah</button>
@@ -2363,7 +2365,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=116"></script>
+<script src="app.js?v=120"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=35"></script>
@@ -2393,9 +2395,10 @@
 <script src="picker-otomatis.js?v=1"></script>
 <script src="memuat-mewah.js?v=2"></script>
 <script src="ujian-modal.js?v=1"></script>
-<script src="proses-mewah.js?v=2"></script>
+<script src="proses-mewah.js?v=3"></script>
 <script src="muat-popup.js?v=2"></script>
 <script src="alasan-blokir.js?v=1"></script>
+<script src="belum-ujian.js?v=3"></script>
 <script src="menu-siswa.js?v=1"></script>
 <script src="pwa.js?v=1"></script>
 </body>

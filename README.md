@@ -1,3 +1,36 @@
+# v43z173 — Blokir "Belum Mengerjakan" kebal dari "Buka Blokir Tidak Ikut" (Data Siswa)
+
+- Blokir bertanda ujian (`ujian:<id>`) kini **tidak lagi dikenali** oleh tombol "Buka Blokir Tidak Ikut" di Data Siswa, walaupun alasannya kebetulan diketik sama persis dengan alasan bawaan "Belum pernah mengikuti ujian". Blokir itu hanya terbuka dari jendela Belum Mengerjakan pada ujian yang sama (atau tombol Buka Blokir per baris).
+- Diubah: `Code.gs` (fungsi `blokirMassal_`), `app.js` (`?v=120`; mode lokal dan filter tombol Buka Blokir Tidak Ikut), `index.html`, `sw.js` (`spendaser-v2-hp202`). **Perlu tempel ulang `Code.gs` di Mode Server.**
+
+# v43z172 — Belum Mengerjakan: blokir terikat pada ujian penyebabnya
+
+- Penanda blokir kini menyimpan **ujian penyebabnya** (`blokir_massal` = `ujian:<id ujian>`). **Buka Semua Blokir** pada ujian tertentu hanya membuka akun yang diblokir karena belum mengerjakan **ujian itu**.
+- Contoh: siswa diblokir saat memilih Literasi tidak ikut terbuka bila Anda memilih Numerasi lalu menekan Buka Semua Blokir (dan sebaliknya). Blokir manual dan sebab lain tetap aman.
+- Konfirmasi dan tombol menyebut jumlah blokir lain yang tetap dipertahankan (manual, sebab lain, atau ujian lain).
+- Tombol **Buka Blokir** per baris tetap bisa membuka akun mana pun.
+- Blokir buatan v43z170 dan v43z171 tidak membawa id ujian, jadi tidak ikut terbuka lewat Buka Semua; buka satu per satu dengan Buka Blokir per baris.
+- Diubah: `Code.gs`, `app.js` (`?v=119`, hanya `case` mode lokal), `belum-ujian.js` (`?v=3`), `index.html`, `sw.js` (`spendaser-v2-hp201`). **Perlu tempel ulang `Code.gs` di Mode Server.**
+
+# v43z171 — Belum Mengerjakan: "Buka Semua Blokir" hanya membuka blokir buatan jendela ini
+
+- Blokir yang dibuat dari jendela **Belum Mengerjakan** (per siswa maupun massal) kini diberi penanda khusus (`blokir_massal` = `ujian`). **Buka Semua Blokir** hanya membuka akun bertanda itu. Akun yang diblokir manual di Data Siswa atau karena sebab lain (curang, terlalu cepat, dll.) **tidak ikut dibuka**.
+- Konfirmasi menyebut jumlah akun yang dibuka dan jumlah blokir lain yang tetap dipertahankan; tombolnya menampilkan "(+N blokir lain tetap)". Bila yang ada hanya blokir lain, muncul pemberitahuan, bukan pembukaan.
+- Tombol **Buka Blokir** di tiap baris tetap bisa membuka akun mana pun (satu per satu).
+- Blokir per siswa dari jendela ini kini lewat aksi `blokirBelumUjian` (sekalian memeriksa ulang bahwa siswa belum mulai ujian itu).
+- Tombol "Blokir Tidak Ikut Ujian" / "Buka Blokir Tidak Ikut" di Data Siswa tidak berubah dan tidak membuka blokir bertanda `ujian`.
+- Diubah: `Code.gs`, `app.js` (`?v=118`, hanya `case` mode lokal), `belum-ujian.js` (`?v=2`), `index.html`, `sw.js` (`spendaser-v2-hp200`). **Perlu tempel ulang `Code.gs` di Mode Server.** Blokir yang dibuat v43z170 belum bertanda, jadi harus dibuka lewat tombol Buka Blokir per baris.
+
+# v43z170 — Rekap Nilai: tombol "Belum Mengerjakan" + blokir / buka blokir per ujian
+
+- **Tombol baru "Belum Mengerjakan"** di menu Rekap Nilai (di bawah Segarkan). Membuka jendela navy-emas berisi siswa yang **belum mengerjakan ujian yang sedang dipilih** di Rekap Nilai: nama, kelas, status (Belum diblokir / Diblokir + alasan), serta ringkasan (belum, sudah, sedang mengerjakan, sudah diblokir). Ada kotak cari dan filter kelas (awalnya mengikuti Filter Kelas Rekap Nilai).
+- **Blokir per siswa:** tombol *Blokir Akun* di tiap baris, dengan pop up alasan (pilih salah satu atau ketik sendiri; alasan tampil di pop up siswa). Siswa yang diblokir punya tombol *Buka Blokir*.
+- **Blokir Semua yang Belum Mengerjakan:** memblokir seluruh siswa pada daftar (sesuai ujian dan filter kelas di jendela), alasan tetap bisa ditulis. Contoh: pilih ujian Literasi, maka yang diblokir hanya siswa yang belum mengerjakan Literasi.
+- **Buka Semua Blokir:** membuka blokir seluruh siswa yang diblokir pada daftar yang sama (sesuai ujian dan filter kelas), dengan konfirmasi yang menampilkan nama dan alasan masing-masing.
+- Siswa yang **sedang mengerjakan** ujian itu tidak dimasukkan ke daftar sehingga tidak ikut terblokir. Server memeriksa ulang syaratnya (tidak punya sesi pada ujian itu) sebelum menulis blokir.
+- Tombol "Blokir Tidak Ikut Ujian" / "Buka Blokir Tidak Ikut" di Data Siswa **tidak diubah**.
+- Diubah: `Code.gs` (aksi baru `blokirBelumUjian`, `bukaBlokirBelumUjian`), `app.js` (`?v=117`, hanya dua `case` mode lokal), `proses-mewah.js` (`?v=3`, dua label pop up proses), `index.html` (1 tombol + 2 tag), `sw.js` (`spendaser-v2-hp199`). File baru: `belum-ujian.js`, `belum-ujian.css`. **Perlu tempel ulang `Code.gs` di Mode Server.**
+
 # v43z169 — Status Login (HP): kartu Kunci Perangkat dirapikan
 
 - Ikon perisai kini sejajar dengan judul (sebelumnya melayang di tengah blok yang tinggi), lencana **Device Lock** rata kiri tepat di bawah judul (sebelumnya menjorok ke kanan di baris sendiri), dan lencana status serta keterangan tersusun rapi.

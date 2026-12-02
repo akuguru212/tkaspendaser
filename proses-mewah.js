@@ -338,6 +338,8 @@
     blokirSiswa: ['Memproses Blokir Akun', 'Status akun sedang diubah', 'fa-user-lock', 300],
     blokirTidakIkut: ['Memblokir Akun Massal', 'Akun yang belum ikut ujian sedang diblokir', 'fa-user-lock', 200],
     bukaBlokirTidakIkut: ['Membuka Blokir Massal', 'Blokir akun sedang dibuka', 'fa-lock-open', 200],
+    blokirBelumUjian: ['Memblokir Akun', 'Akun siswa yang belum mengerjakan sedang diblokir', 'fa-user-lock', 200],
+    bukaBlokirBelumUjian: ['Membuka Blokir', 'Blokir akun sedang dibuka', 'fa-lock-open', 200],
     resetDevice: ['Mereset Perangkat', 'Kunci perangkat sedang direset', 'fa-mobile-screen', 300],
     resetDeviceKelas: ['Mereset Perangkat Kelas', 'Kunci perangkat sedang direset', 'fa-mobile-screen', 250],
     simpanPengumuman: ['Menyimpan Pengumuman', 'Pengumuman sedang disimpan', 'fa-bullhorn', 250],

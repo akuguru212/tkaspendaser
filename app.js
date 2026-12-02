@@ -3623,7 +3623,9 @@ const LocalBackend = (function () {
           nisn: String(s.nisn || ''), jenis_kelamin: s.jenis_kelamin || '', tempat_lahir: s.tempat_lahir || '', tanggal_lahir: s.tanggal_lahir || '',
           online: !!s.device_id, deviceId: s.device_id || '', lastPing: s.last_ping || '',
           blokir: infoBlokirLokal(s).aktif, blokirAlasan: s.blokir_alasan || '', blokirSejak: s.blokir_sejak || '',
-          blokirMassal: infoBlokirLokal(s).aktif && (s.blokir_massal === 'ya' || s.blokir_alasan === ALASAN_TIDAK_IKUT),
+          blokirMassal: infoBlokirLokal(s).aktif && String(s.blokir_massal || '').indexOf('ujian:') !== 0 && (s.blokir_massal === 'ya' || s.blokir_alasan === ALASAN_TIDAK_IKUT),
+          blokirBelumUjian: infoBlokirLokal(s).aktif && String(s.blokir_massal || '').indexOf('ujian:') === 0,
+          blokirUjianId: infoBlokirLokal(s).aktif && String(s.blokir_massal || '').indexOf('ujian:') === 0 ? String(s.blokir_massal).slice(6) : '',
           foto: s.foto || '', fotoUrl: '', fotoWaktu: s.foto_waktu || ''
         }));
         if (data.kelas) list = list.filter(s => s.kelas === data.kelas);
@@ -3654,7 +3656,24 @@ const LocalBackend = (function () {
       }
       case 'bukaBlokirTidakIkut': {
         const pilih = new Set(JSON.parse(data.siswaIds || '[]').map(String));
-        const target = D.siswa.filter(s => pilih.has(String(s.id)) && s.blokir === 'ya' && (s.blokir_massal === 'ya' || s.blokir_alasan === ALASAN_TIDAK_IKUT));
+        const target = D.siswa.filter(s => pilih.has(String(s.id)) && s.blokir === 'ya' && String(s.blokir_massal || '').indexOf('ujian:') !== 0 && (s.blokir_massal === 'ya' || s.blokir_alasan === ALASAN_TIDAK_IKUT));
+        target.forEach(s => { s.blokir = ''; s.blokir_alasan = ''; s.blokir_sejak = ''; s.blokir_massal = ''; });
+        simpan();
+        return { ok: true, count: target.length };
+      }
+      case 'blokirBelumUjian': {
+        const sudah = new Set(D.sesi.filter(x => String(x.ujian_id) === String(data.ujianId)).map(x => String(x.siswa_id)));
+        const pilih = new Set(JSON.parse(data.siswaIds || '[]').map(String));
+        const target = D.siswa.filter(s => pilih.has(String(s.id)) && !sudah.has(String(s.id)) && String(s.blokir || '') !== 'ya');
+        const alasanB = String(data.alasan || '').trim().slice(0, 5000) || 'Tidak mengikuti ujian yang dijadwalkan';
+        target.forEach(s => { s.blokir = 'ya'; s.blokir_alasan = alasanB; s.blokir_massal = 'ujian:' + data.ujianId; s.blokir_sejak = new Date().toISOString(); });
+        simpan();
+        return { ok: true, count: target.length };
+      }
+      case 'bukaBlokirBelumUjian': {
+        const sudah = new Set(D.sesi.filter(x => String(x.ujian_id) === String(data.ujianId)).map(x => String(x.siswa_id)));
+        const pilih = new Set(JSON.parse(data.siswaIds || '[]').map(String));
+        const target = D.siswa.filter(s => pilih.has(String(s.id)) && !sudah.has(String(s.id)) && s.blokir === 'ya' && s.blokir_massal === 'ujian:' + data.ujianId);
         target.forEach(s => { s.blokir = ''; s.blokir_alasan = ''; s.blokir_sejak = ''; s.blokir_massal = ''; });
         simpan();
         return { ok: true, count: target.length };
@@ -7808,7 +7827,7 @@ const Guru = {
     try {
       const daftar = await api('getDaftarSiswa', {});
       if (!daftar.ok) { toast('Gagal memuat data siswa: ' + daftar.error, 'error'); return; }
-      const target = daftar.data.filter(s => s.blokir && (s.blokirMassal || s.blokirAlasan === ALASAN_TIDAK_IKUT) && (!kelas || String(s.kelas || '').trim() === kelas.trim()));
+      const target = daftar.data.filter(s => s.blokir && !s.blokirBelumUjian && (s.blokirMassal || s.blokirAlasan === ALASAN_TIDAK_IKUT) && (!kelas || String(s.kelas || '').trim() === kelas.trim()));
       if (!target.length) {
         await Dialog.info({ judul: 'Tidak Ada Blokir untuk Dibuka', tipe: 'info', pesan: `Di **${label}** tidak ada akun yang diblokir oleh tombol Blokir Tidak Ikut Ujian.` });
         return;
