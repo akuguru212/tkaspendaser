@@ -67,6 +67,8 @@
 <link rel="stylesheet" href="kunci-perangkat-hp.css?v=1">
 <link rel="stylesheet" href="alasan-blokir.css?v=1">
 <link rel="stylesheet" href="belum-ujian.css?v=4">
+<link rel="stylesheet" href="tutup-mewah.css?v=1">
+<link rel="stylesheet" href="notif-mewah.css?v=1">
 <link rel="stylesheet" href="sertifikat.css?v=2">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
@@ -711,7 +713,7 @@
           <button class="secondary" title="Hitung ulang nilai semua siswa di ujian ini memakai jawaban yang sudah tersimpan, tanpa mengulang ujian -- berguna kalau ada perbaikan pada logika penilaian (mis. soal dengan opsi teracak)." onclick="Guru.hitungUlangNilai()">🔄 Hitung Ulang Nilai</button>
         </div>
         <div class="filter-bar">
-          <input type="search" id="cari-rekap" placeholder="🔍 Cari nama siswa..." oninput="Guru.renderTabelRekap_()" autocomplete="off"><label class="filter-cek" id="lbl-blokir-rekap" title="Tampilkan hanya yang diblokir"><input type="checkbox" id="blokir-rekap" onchange="Guru.renderTabelRekap_()"> 🚫 Diblokir saja <span id="blokir-rekap-jml"></span></label><label class="filter-cek" id="lbl-cepat-rekap" title="Tampilkan hanya siswa yang menjawab terlalu cepat / sempat diperingatkan"><input type="checkbox" id="cepat-rekap" onchange="Guru.renderTabelRekap_()"> ⚡ Terlalu cepat saja <span id="cepat-rekap-jml"></span></label><select id="status-rekap" onchange="Guru.renderTabelRekap_()" title="Filter hasil: lulus/remedial atau kategori nilai" style="width:auto"><option value="">Semua Hasil</option><option value="lulus">✅ Lulus</option><option value="remedial">🔁 Remedial</option><option value="kat:istimewa">🏅 Istimewa (≥ 95)</option><option value="kat:baik">👍 Baik (≥ 76,67)</option><option value="kat:memadai">➖ Memadai (50 – 76,66)</option><option value="kat:kurang">⚠️ Kurang (&lt; 50)</option></select>
+          <input type="search" id="cari-rekap" placeholder="🔍 Cari nama siswa..." oninput="Guru.renderTabelRekap_()" autocomplete="off"><label class="filter-cek" id="lbl-blokir-rekap" title="Tampilkan hanya yang diblokir"><input type="checkbox" id="blokir-rekap" onchange="Guru.renderTabelRekap_()"> 🚫 Diblokir saja <span id="blokir-rekap-jml"></span></label><label class="filter-cek" id="lbl-cepat-rekap" title="Tampilkan hanya siswa yang menjawab terlalu cepat / sempat diperingatkan"><input type="checkbox" id="cepat-rekap" onchange="Guru.renderTabelRekap_()"> ⚡ Terlalu cepat saja <span id="cepat-rekap-jml"></span></label><label class="filter-cek" id="lbl-abaikan-rekap" title="Hitung rata-rata, jumlah lulus, dan kategori tanpa nilai yang ditandai (diblokir: terlalu cepat). Nilainya tetap tampil di tabel." style="display:none"><input type="checkbox" id="abaikan-rekap" onchange="Guru.renderTabelRekap_()"> Abaikan nilai yang ditandai <span id="abaikan-rekap-jml"></span></label><select id="status-rekap" onchange="Guru.renderTabelRekap_()" title="Filter hasil: lulus/remedial atau kategori nilai" style="width:auto"><option value="">Semua Hasil</option><option value="lulus">✅ Lulus</option><option value="remedial">🔁 Remedial</option><option value="kat:istimewa">🏅 Istimewa (≥ 95)</option><option value="kat:baik">👍 Baik (≥ 76,67)</option><option value="kat:memadai">➖ Memadai (50 – 76,66)</option><option value="kat:kurang">⚠️ Kurang (&lt; 50)</option></select>
           <select id="kelas-rekap" onchange="Guru.renderTabelRekap_()" title="Filter per kelas"><option value="">Semua Kelas</option></select>
           <span class="filter-info" id="kelas-rekap-info"></span>
         </div>
@@ -1065,7 +1067,7 @@
       </header>
       <div class="panel">
         <div class="toolbar">
-          <select id="pilih-ujian-analisis" onchange="Guru.muatAnalisisSoal()" style="max-width:320px"></select>
+          <select id="pilih-ujian-analisis" onchange="Guru.muatAnalisisSoal()" style="max-width:320px"></select><label class="filter-cek" id="lbl-abaikan-analisis" title="Hitung tingkat kesulitan butir soal tanpa siswa yang ditandai (diblokir: terlalu cepat)" style="display:none"><input type="checkbox" id="abaikan-analisis" onchange="Guru.muatAnalisisSoal()"> Abaikan nilai yang ditandai <span id="abaikan-analisis-jml"></span></label>
           <button type="button" class="secondary btn-segarkan" title="Ambil data terbaru tanpa mengubah pilihan ujian &amp; kelas" onclick="Guru.segarkan('tab-analisis', this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><span class="segar-info" id="segar-info-tab-analisis" aria-live="polite"></span>
         </div>
       </div>
@@ -2383,13 +2385,13 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=126"></script>
+<script src="app.js?v=128"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=35"></script>
 <script src="kunci-ujian.js?v=12"></script>
-<script src="leaderboard-kecuali.js?v=1"></script>
-<script src="leaderboard.js?v=12"></script>
+<script src="leaderboard-kecuali.js?v=2"></script>
+<script src="leaderboard.js?v=13"></script>
 <script src="leaderboard-survei.js?v=8"></script>
 <script src="analisis-materi.js?v=7"></script>
 <script src="perkembangan.js?v=4"></script>
@@ -2402,7 +2404,7 @@
 <script src="latihan-guru.js?v=2"></script>
 <script src="analisis-latihan.js?v=2"></script>
 <script src="sertifikat-gambar.js?v=2"></script>
-<script src="sertifikat.js?v=3"></script>
+<script src="sertifikat.js?v=4"></script>
 <script src="tombol-kembali.js?v=7"></script>
 <script src="foto-profil.js?v=3"></script>
 <script src="tombol.js?v=5"></script>
@@ -2417,6 +2419,7 @@
 <script src="memuat-mewah.js?v=2"></script>
 <script src="ujian-modal.js?v=1"></script>
 <script src="proses-mewah.js?v=3"></script>
+<script src="notif-mewah.js?v=1"></script>
 <script src="muat-popup.js?v=2"></script>
 <script src="alasan-blokir.js?v=1"></script>
 <script src="belum-ujian.js?v=4"></script>

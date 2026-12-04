@@ -324,6 +324,12 @@ function cocokFilterSiswa_(item, kelasId, cariId) {
 }
 
 // Checkbox "Diblokir saja": true bila dicentang. Juga memperbarui angka jumlah di labelnya.
+function labelDayaPembeda_(v, teks) {
+  if (v === null || v === undefined || v === '') return teks ? '' : '<span style="color:var(--c-muted)" title="Butuh minimal 6 peserta">–</span>';
+  const d = Number(v), f = String(d.toFixed(2)).replace('.', ',');
+  const k = d >= 0.4 ? ['ok', 'Sangat baik'] : d >= 0.3 ? ['ok', 'Baik'] : d >= 0.2 ? ['warn', 'Cukup'] : ['no', d < 0 ? 'Negatif, tinjau soal' : 'Perlu ditinjau'];
+  return teks ? f + ' (' + k[1] + ')' : `<strong>${f}</strong> <span class="badge ${k[0]}">${k[1]}</span>`;
+}
 function hanyaBlokir_(idCek, jumlah) {
   const cek = document.getElementById(idCek);
   const jml = document.getElementById(idCek + '-jml');
@@ -2644,12 +2650,13 @@ function ptHitungLeaderboard_(sesiFinal, ujianMap, siswaMap, sayaId) {
 }
 
 // Susun riwayat milik siswa + rata-rata kelas per ujian. `sesiSemua` = semua sesi (sudah digabung dg cache).
-function ptSusunRiwayat_(sesiSemua, ujianMap, siswaMap, sayaId) {
+function ptSusunRiwayat_(sesiSemua, ujianMap, siswaMap, sayaId, ditandaiFn) {
   var saya = siswaMap[sayaId] || {}, kelasSaya = ptNorm_(saya.kelas);
   var terbaik = {}; // ujianId -> { siswaId -> nilai tertinggi } untuk teman sekelas
   sesiSemua.forEach(function (s) {
     if (s.status !== 'selesai' || s.nilai === '' || s.nilai === null || s.nilai === undefined || isNaN(Number(s.nilai))) return;
     var si = siswaMap[s.siswa_id]; if (!si || ptNorm_(si.kelas) !== kelasSaya) return;
+    if (ditandaiFn && ditandaiFn(s, si)) return; // nilai ditandai tidak ikut rata-rata kelas
     var m = terbaik[s.ujian_id] = terbaik[s.ujian_id] || {}, n = Number(s.nilai);
     if (m[s.siswa_id] === undefined || n > m[s.siswa_id]) m[s.siswa_id] = n;
   });
@@ -2988,6 +2995,30 @@ const LocalBackend = (function () {
     const m = String(s.blokir_massal || '').toLowerCase(), al = String(s.blokir_alasan || '');
     if (m === 'ya' || m.indexOf('ujian:') === 0 || al === ALASAN_TIDAK_IKUT) return 'tidak_ikut';
     return /^\s*Terdeteksi mengerjakan soal tidak serius/i.test(al) ? 'cepat' : '';
+  }
+  // v43z185: sesi "ditandai" = dikumpulkan terlalu cepat (cepat_json.b = 1) DAN siswanya masih diblokir jenis 'cepat'.
+  // Diturunkan, tidak disimpan: membuka blokir otomatis menghapus penanda. (Setara sesiDitandai_ di Code.gs.)
+  function sesiDitandaiLokal_(sesi, siswa) {
+    try {
+      if (!sesi || !siswa) return false;
+      const c = sesi.cepat_json ? JSON.parse(sesi.cepat_json) : null;
+      if (!c || Number(c.b) !== 1) return false;
+      if (String(siswa.blokir || '').toLowerCase() !== 'ya' || jenisBlokirLokal_(siswa) !== 'cepat') return false;
+      const tS = Date.parse(sesi.selesai), tB = Date.parse(siswa.blokir_sejak);
+      if (isFinite(tS) && isFinite(tB) && (tB < tS - 5000 || tB > tS + 600000)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function hitungDayaPembedaLokal_(jawabanSiswa, soalIds) { // setara hitungDayaPembeda_ di Code.gs
+    const n = jawabanSiswa.length, hasil = {};
+    if (n < 6) return hasil;
+    const urut = jawabanSiswa.slice().sort((a, b) => (Number(b.nilai) || 0) - (Number(a.nilai) || 0));
+    const k = Math.max(1, Math.round(n * 0.27)), atas = urut.slice(0, k), bawah = urut.slice(n - k);
+    soalIds.forEach(sid => {
+      const a = atas.filter(x => x.jawabanDetail[sid] === 'benar').length, b = bawah.filter(x => x.jawabanDetail[sid] === 'benar').length;
+      hasil[sid] = Math.round((a - b) / k * 100) / 100;
+    });
+    return hasil;
   }
   function infoBlokirLokal(s) {
     return { aktif: !!s && String(s.blokir || '').toLowerCase() === 'ya', alasan: alasanBlokirSiswa_((s && s.blokir_alasan) || ''), jenis: s ? jenisBlokirLokal_(s) : '', sejak: (s && s.blokir_sejak) || '' };
@@ -3378,6 +3409,7 @@ const LocalBackend = (function () {
           return { sesiId: s.id, siswaId: s.siswa_id, nama: siswa.nama || '(tidak dikenal)', kelas: siswa.kelas || '-', nilai: s.nilai, lulus: s.lulus, pelanggaran: s.pelanggaran, mulai: s.mulai, selesai: s.selesai, status: s.status, cepat: (() => { try { return s.cepat_json ? JSON.parse(s.cepat_json) : null; } catch (e) { return null; } })() };
         });
         rekap.forEach(r => { r.bukti = (D.buktiOrek || []).filter(b => b.sesi_id === r.sesiId).map(fotoBuktiLokal); });
+        rekap.forEach(r => { r.ditandai = sesiDitandaiLokal_(sesiList.find(x => x.id === r.sesiId), siswaMap[r.siswaId]); });
         return { ok: true, data: rekap, buktiMode: modeBuktiLokal(D.ujian.find(u => u.id === data.ujianId)) };
       }
       // Menghitung ULANG nilai SEMUA sesi yang sudah selesai/diblokir di satu
@@ -3405,8 +3437,8 @@ const LocalBackend = (function () {
         const siswaMap = {}; D.siswa.forEach(x => { siswaMap[x.id] = x; });
         if (!data.siswaId || !siswaMap[data.siswaId]) return { ok: false, error: 'Akun siswa tidak dikenali.' };
         const ujianMap = {}; D.ujian.forEach(x => { ujianMap[x.id] = x; });
-        const sesiFinal = D.sesi.filter(s => s.status === 'selesai' && s.nilai !== '' && s.nilai !== null && s.nilai !== undefined && !isNaN(Number(s.nilai)));
-        return clone({ ok: true, riwayat: ptSusunRiwayat_(D.sesi, ujianMap, siswaMap, data.siswaId), lb: ptHitungLeaderboard_(sesiFinal.filter(s => { try { return !(JSON.parse((D.config || {}).lbKecuali || '[]') || []).some(x => x.k === 'id:' + s.siswa_id); } catch (e) { return true; } }), ujianMap, siswaMap, data.siswaId) });
+        const sesiFinal = D.sesi.filter(s => s.status === 'selesai' && s.nilai !== '' && s.nilai !== null && s.nilai !== undefined && !isNaN(Number(s.nilai)) && !sesiDitandaiLokal_(s, siswaMap[s.siswa_id]));
+        return clone({ ok: true, riwayat: ptSusunRiwayat_(D.sesi, ujianMap, siswaMap, data.siswaId, sesiDitandaiLokal_), lb: ptHitungLeaderboard_(sesiFinal.filter(s => { try { return !(JSON.parse((D.config || {}).lbKecuali || '[]') || []).some(x => x.k === 'id:' + s.siswa_id); } catch (e) { return true; } }), ujianMap, siswaMap, data.siswaId) });
       }
       // ANALISIS MATERI (per topik) -- setara actionGetAnalisisMateri_ di Code.gs (bentuk data sama persis).
       case 'getAnalisisMateri': {
@@ -3478,7 +3510,9 @@ const LocalBackend = (function () {
         const soalIds = String(ujian.soal_ids || '').split(',').filter(Boolean);
         const soalMap = {}; D.bankSoal.forEach(s => soalMap[s.id] = s);
         const siswaMap = {}; D.siswa.forEach(s => siswaMap[s.id] = s);
-        const sesiList = D.sesi.filter(s => s.ujian_id === data.ujianId && s.status !== 'berlangsung');
+        let sesiList = D.sesi.filter(s => s.ujian_id === data.ujianId && s.status !== 'berlangsung');
+        const jumlahDitandai = sesiList.filter(s => sesiDitandaiLokal_(s, siswaMap[s.siswa_id])).length;
+        if (data.abaikanDitandai === true || String(data.abaikanDitandai).toLowerCase() === 'true') sesiList = sesiList.filter(s => !sesiDitandaiLokal_(s, siswaMap[s.siswa_id]));
         const totalPeserta = sesiList.length;
 
         const agregat = {};
@@ -3507,6 +3541,7 @@ const LocalBackend = (function () {
           return { siswaId: sesi.siswa_id, nama: siswa.nama || '(tidak dikenal)', kelas: siswa.kelas || '-', nilai: sesi.nilai, lulus: sesi.lulus, jawabanDetail: detail };
         });
 
+        const dayaPembeda = hitungDayaPembedaLokal_(jawabanSiswa, soalIds);
         const analisisSoal = soalIds.map((sid, i) => {
           const soal = soalMap[sid];
           const agg = agregat[sid];
@@ -3523,11 +3558,11 @@ const LocalBackend = (function () {
             tingkatKesulitanGuru: soal ? (soal.tingkat_kesulitan || 'sedang') : '-',
             bobot: soal ? (Number(soal.bobot) || 0) : 0,
             jumlahBenar: agg.benar, jumlahSebagianBenar: agg.sebagian, jumlahSalah: agg.salah, jumlahKosong: agg.kosong,
-            persenBenar, kesulitanOtomatis
+            persenBenar, kesulitanOtomatis, dayaPembeda: dayaPembeda[sid] === undefined ? null : dayaPembeda[sid]
           };
         });
 
-        return { ok: true, totalPeserta, soal: analisisSoal, siswa: jawabanSiswa };
+        return { ok: true, totalPeserta, jumlahDitandai, soal: analisisSoal, siswa: jawabanSiswa };
       }
       case 'getLogPelanggaran': {
         let logs = clone(D.log);
@@ -3855,6 +3890,7 @@ const LocalBackend = (function () {
       }
       case 'getSertifikatSaya': {
         if (!data.siswaId) return { ok: false, error: 'Akun siswa tidak dikenali.' };
+        { const sw = D.siswa.find(x => x.id === data.siswaId); if (sw && String(sw.blokir || '').toLowerCase() === 'ya' && jenisBlokirLokal_(sw) === 'cepat') return { ok: true, data: [], aktif: [] }; } // diblokir karena terlalu cepat: sertifikat tidak dikirim sampai blokir dibuka
         try { if ((JSON.parse((D.config || {}).lbKecuali || '[]') || []).some(x => x.k === 'id:' + data.siswaId)) return { ok: true, data: [], aktif: [] }; } catch (e) { /* abaikan */ }
         const hasil = [], aktif = [], sert = (D.config || {}).sert || {};
         Object.keys(sert).forEach(gid => {
@@ -6669,12 +6705,18 @@ const Guru = {
     hanyaBlokir_('blokir-rekap', semua.filter(r => r.status === 'diblokir').length);
     hanyaBlokir_('cepat-rekap', semua.filter(r => Guru.cepatBermasalah_(r)).length);
     const data = Guru.rekapTersaring_();
-    const angka = data.map(r => Number(r.nilai)).filter(n => !isNaN(n) && n !== null);
+    // Nilai ditandai (diblokir: terlalu cepat) tetap tampil di tabel; hanya angka ringkasan yang bisa mengabaikannya.
+    const jmlDitandai = semua.filter(r => r.ditandai).length;
+    const lblAbaikan = document.getElementById('lbl-abaikan-rekap');
+    if (lblAbaikan) { lblAbaikan.style.display = jmlDitandai ? '' : 'none'; const j = document.getElementById('abaikan-rekap-jml'); if (j) j.textContent = '(' + jmlDitandai + ')'; }
+    const abaikanDitandai = !!(jmlDitandai && document.getElementById('abaikan-rekap')?.checked);
+    const dataHitung = abaikanDitandai ? data.filter(r => !r.ditandai) : data;
+    const angka = dataHitung.map(r => Number(r.nilai)).filter(n => !isNaN(n) && n !== null);
     const rata = angka.length ? (angka.reduce((a, b) => a + b, 0) / angka.length) : null;
-    const jmlLulus = data.filter(r => String(r.lulus) === 'true').length;
+    const jmlLulus = dataHitung.filter(r => String(r.lulus) === 'true').length;
     const hitungKat = { istimewa: 0, baik: 0, memadai: 0, kurang: 0 };
-    data.forEach(r => { hitungKat[kategoriNilai_(r.nilai).kode]++; });
-    tampilkanInfoFilter_('kelas-rekap-info', data.length, semua.length, (rata === null ? '' : 'rata-rata nilai ' + fmtNilai_(rata) + ' • ') + jmlLulus + ' lulus, ' + (data.length - jmlLulus) + ' remedial • Istimewa ' + hitungKat.istimewa + ', Baik ' + hitungKat.baik + ', Memadai ' + hitungKat.memadai + ', Kurang ' + hitungKat.kurang);
+    dataHitung.forEach(r => { hitungKat[kategoriNilai_(r.nilai).kode]++; });
+    tampilkanInfoFilter_('kelas-rekap-info', data.length, semua.length, (rata === null ? '' : 'rata-rata nilai ' + fmtNilai_(rata) + ' • ') + jmlLulus + ' lulus, ' + (dataHitung.length - jmlLulus) + ' remedial • Istimewa ' + hitungKat.istimewa + ', Baik ' + hitungKat.baik + ', Memadai ' + hitungKat.memadai + ', Kurang ' + hitungKat.kurang + (abaikanDitandai ? ' • ' + (data.length - dataHitung.length) + ' nilai ditandai diabaikan' : ''));
     if (data.length === 0) { cont.innerHTML = '<p class="subtitle">Tidak ada siswa yang cocok dengan kelas/pencarian ini.</p>'; return; }
     const adaSurvei = !!state.guru._rekapSurveiJenis;
     const adaKolomBukti = !!state.guru._rekapBuktiMode || semua.some(r => Array.isArray(r.bukti) && r.bukti.length);
@@ -6682,7 +6724,7 @@ const Guru = {
     cont.innerHTML = `<table class="ledger"><thead><tr><th style="width:2rem"><input type="checkbox" id="rekap-pilih-semua" title="Pilih semua yang tampil" onchange="Guru.pilihSemuaRekap(this.checked)"></th><th>Nama</th><th>Kelas</th><th>Nilai</th><th>Kategori</th>${adaSurvei ? `<th title="Nilai survei 0-100 (jawaban terbaik = skor 4) — klik Detail Jawaban untuk pembahasan">${state.guru._rekapSurveiJenis === 'karakter' ? 'Nilai Survei Karakter' : 'Nilai Sulingjar'}</th>` : ''}${adaKolomBukti ? '<th>Bukti Orak-Orik</th>' : ''}${adaCepat ? '<th title=\"Kecepatan mengerjakan: siswa yang menjawab terlalu cepat ditandai\">Kecepatan</th>' : ''}<th>Status</th><th>Pelanggaran</th><th>Selesai</th><th>Durasi</th><th></th></tr></thead><tbody>` +
       data.map(r => `<tr>
         <td><input type="checkbox" class="rekap-cek" value="${escapeHtml_(r.sesiId || '')}" ${r.sesiId ? '' : 'disabled'} ${r.sesiId && tercentang.has(String(r.sesiId)) ? 'checked' : ''}></td>
-        <td>${escapeHtml_(r.nama)}</td><td>${escapeHtml_(r.kelas)}</td><td><strong>${fmtNilai_(r.nilai)}</strong></td><td>${badgeKategori_(r.nilai)}</td>
+        <td>${escapeHtml_(r.nama)}</td><td>${escapeHtml_(r.kelas)}</td><td><strong>${fmtNilai_(r.nilai)}</strong>${r.ditandai ? ' <span class="badge no" title="Dikumpulkan terlalu cepat sehingga akun diblokir otomatis. Tidak ikut Leaderboard dan Sertifikat. Lencana hilang dan nilai dihitung penuh setelah blokir dibuka.">Diblokir: terlalu cepat</span>' : ''}</td><td>${badgeKategori_(r.nilai)}</td>
         ${adaSurvei ? `<td>${Survei.selRekap(r)}</td>` : ''}
         ${adaKolomBukti ? `<td>${Guru.selBuktiRekap_(r)}</td>` : ''}
         ${adaCepat ? `<td>${Guru.selCepatRekap_(r)}</td>` : ''}
@@ -6700,7 +6742,9 @@ const Guru = {
   // per siswa. Memakai renderer yang sama dengan layar detail siswa (htmlItemDetail_).
   _detailSiswa: { sesiId: null, items: [], filter: 'salah', token: 0, rekap: null },
 
-  _daftarSesiDetail_() { return Guru.rekapTersaring_().filter(r => r.sesiId); },
+  // Bila "Abaikan nilai yang ditandai" dicentang, unduhan/cetak tidak menyertakan nilai yang ditandai (terlalu cepat & masih diblokir).
+  _tanpaDitandai_(arr) { return document.getElementById('abaikan-rekap')?.checked ? arr.filter(r => !r.ditandai) : arr; },
+  _daftarSesiDetail_() { return Guru._tanpaDitandai_(Guru.rekapTersaring_()).filter(r => r.sesiId); },
 
   async bukaDetailSiswa(sesiId) {
     const rekap = (state.guru._rekapAktif || []).find(x => String(x.sesiId) === String(sesiId));
@@ -6953,7 +6997,7 @@ const Guru = {
       const baris = berhasil.map((x, n) => {
         const lulus = String(x.r.lulus) === 'true';
         const belum = x.items.filter(it => it.status !== 'benar').length;
-        return `<tr><td class="cp-c">${n + 1}</td><td>${esc(x.r.nama || '-')}</td><td class="cp-c">${esc(x.r.kelas || '-')}</td><td class="cp-c"><strong>${fmtNilai_(x.r.nilai)}</strong></td><td class="cp-c">${lulus ? 'Lulus' : 'Remedial'}</td><td class="cp-c">${labelKategori_(x.r.nilai)}</td><td class="cp-c">${belum} / ${x.items.length}</td></tr>`;
+        return `<tr><td class="cp-c">${n + 1}</td><td>${esc(x.r.nama || '-')}${x.r.ditandai ? ' <em style="color:#b0293f;font-size:.85em">(Diblokir: terlalu cepat)</em>' : ''}</td><td class="cp-c">${esc(x.r.kelas || '-')}</td><td class="cp-c"><strong>${fmtNilai_(x.r.nilai)}</strong></td><td class="cp-c">${lulus ? 'Lulus' : 'Remedial'}</td><td class="cp-c">${labelKategori_(x.r.nilai)}</td><td class="cp-c">${belum} / ${x.items.length}</td></tr>`;
       }).join('');
       const cover = `<section class="cp-cover">${kop}
         <h2 class="cp-judul">Detail Jawaban Siswa — ${esc(labelKelas)}</h2>
@@ -7144,7 +7188,7 @@ const Guru = {
       return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
     };
     const buatSheet = (arr, denganUjian) => {
-      const headers = ['No'].concat(denganUjian ? ['Ujian'] : [], ['Nama', 'Kelas', 'Nilai', 'Keterangan', 'Kategori', 'Pelanggaran', 'Mulai', 'Selesai', 'Durasi Pengerjaan', 'Durasi (menit)', 'Foto Bukti Orak-Orik', 'Kecepatan Mengerjakan', 'Rata-rata Detik/Soal']);
+      const headers = ['No'].concat(denganUjian ? ['Ujian'] : [], ['Nama', 'Kelas', 'Nilai', 'Keterangan', 'Kategori', 'Pelanggaran', 'Mulai', 'Selesai', 'Durasi Pengerjaan', 'Durasi (menit)', 'Foto Bukti Orak-Orik', 'Kecepatan Mengerjakan', 'Rata-rata Detik/Soal', 'Penanda']);
       // Hasil survei (Survei Karakter / Sulingjar) di samping nilai tes — hanya untuk ekspor satu ujian yang memakai survei
       const svSet = !denganUjian ? state.guru._rekapSurveiSet : null;
       const adaSv = !!svSet && arr.some(r => r.survei);
@@ -7165,7 +7209,8 @@ const Guru = {
           detik === null ? '' : Math.round(detik / 6) / 10,
           Array.isArray(r.bukti) ? r.bukti.length : 0,
           !r.cepat ? '' : (r.cepat.t ? (r.cepat.w ? 'Terlalu cepat (diperingatkan, tetap kirim)' : 'Terlalu cepat') : (r.cepat.w ? 'Sempat diperingatkan' : 'Wajar')),
-          !r.cepat ? '' : r.cepat.r
+          !r.cepat ? '' : r.cepat.r,
+          r.ditandai ? 'Diblokir: terlalu cepat' : ''
         ], adaSv ? (() => {
           const x = Survei.ringkasSurvei(r);
           if (!x) return svSet.dim.map(() => '').concat(['', 'Belum mengisi', '', '']);
@@ -7173,7 +7218,7 @@ const Guru = {
         })() : []);
       });
       const ws = zNilai_(XLSX.utils.aoa_to_sheet([headers, ...rows]));
-      ws['!cols'] = (denganUjian ? [5, 28] : [5]).concat([30, 10, 8, 12, 12, 12, 18, 18, 20, 14, 14, 30, 14], adaSv ? svSet.dim.map(() => 16).concat([16, 16, 20, 18]) : []).map(w => ({ wch: w }));
+      ws['!cols'] = (denganUjian ? [5, 28] : [5]).concat([30, 10, 8, 12, 12, 12, 18, 18, 20, 14, 14, 30, 14, 24], adaSv ? svSet.dim.map(() => 16).concat([16, 16, 20, 18]) : []).map(w => ({ wch: w }));
       ws['!freeze'] = { xSplit: 0, ySplit: 1 };
       ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(rows.length, 1), c: headers.length - 1 } }) };
       return ws;
@@ -7201,6 +7246,7 @@ const Guru = {
         if (r.ok) gabungan = gabungan.concat(r.data.map(x => Object.assign({}, x, { _ujian: u.judul })));
       }
       if (kelasFilter) gabungan = gabungan.filter(r => String(r.kelas || '').trim() === kelasFilter);
+      gabungan = Guru._tanpaDitandai_(gabungan);
       if (gabungan.length === 0) { toast('Tidak ada nilai untuk diunduh.', 'error'); return; }
       const { wb, jumlahKelas } = bukuPerKelas(gabungan, true, 'Semua Ujian');
       XLSX.writeFile(wb, 'rekap-nilai-semua-ujian-' + (kelasFilter ? bersih(kelasFilter) : 'semua-kelas') + '.xlsx');
@@ -7208,7 +7254,7 @@ const Guru = {
       return;
     }
 
-    const semuaData = state.guru._rekapAktif;
+    const semuaData = Guru._tanpaDitandai_(state.guru._rekapAktif || []);
     if (!semuaData || semuaData.length === 0) { toast('Tidak ada data untuk diunduh.', 'error'); return; }
 
     if (mode === 'semua') {
@@ -7218,7 +7264,7 @@ const Guru = {
       return;
     }
 
-    const data = Guru.rekapTersaring_();
+    const data = Guru._tanpaDitandai_(Guru.rekapTersaring_());
     if (data.length === 0) { toast('Tidak ada data yang cocok dengan filter untuk diunduh.', 'error'); return; }
     const cari = (document.getElementById('cari-rekap')?.value || '').trim();
     const wb = XLSX.utils.book_new();
@@ -7291,8 +7337,11 @@ const Guru = {
     const contSoal = document.getElementById('tabel-analisis-soal');
     const contJawaban = document.getElementById('tabel-analisis-jawaban');
     if (!ujianId) { contSoal.innerHTML = 'Pilih ujian terlebih dahulu.'; contJawaban.innerHTML = ''; return false; }
-    const res = await api('getAnalisisSoal', { ujianId });
+    const abaikan = !!document.getElementById('abaikan-analisis')?.checked;
+    const res = await api('getAnalisisSoal', { ujianId, abaikanDitandai: abaikan });
     if (!res.ok) return gagalMuat_(contSoal, 'Gagal memuat: ' + res.error);
+    const lblAb = document.getElementById('lbl-abaikan-analisis');
+    if (lblAb) { lblAb.style.display = (res.jumlahDitandai || abaikan) ? '' : 'none'; const j = document.getElementById('abaikan-analisis-jml'); if (j) j.textContent = '(' + (res.jumlahDitandai || 0) + ')'; }
     state.guru._analisisSoal = res.soal;
     state.guru._analisisSiswa = res.siswa;
     state.guru._analisisTotalPeserta = res.totalPeserta;
@@ -7302,6 +7351,8 @@ const Guru = {
     return true;
   },
 
+  // Daya pembeda: >= 0,40 sangat baik; 0,30-0,39 baik; 0,20-0,29 cukup; < 0,20 perlu ditinjau (negatif = kelompok bawah lebih banyak benar).
+  // Dipakai tampilan dan unduhan; kosong bila peserta kurang dari 6.
   renderAnalisisSoal() {
     const cont = document.getElementById('tabel-analisis-soal');
     const data = state.guru._analisisSoal || [];
@@ -7315,7 +7366,7 @@ const Guru = {
         saat membuat soal di Bank Soal, supaya guru bisa melihat soal mana yang ternyata lebih sulit/mudah dari
         perkiraan awal.</p>
       <table class="ledger"><thead><tr>
-        <th>No</th><th>Pertanyaan</th><th>Tipe</th><th>Sulit (Guru)</th><th>Benar</th><th>Sebagian</th><th>Salah</th><th>Kosong</th><th>% Benar</th><th>Sulit (Otomatis)</th>
+        <th>No</th><th>Pertanyaan</th><th>Tipe</th><th>Sulit (Guru)</th><th>Benar</th><th>Sebagian</th><th>Salah</th><th>Kosong</th><th>% Benar</th><th>Sulit (Otomatis)</th><th title="Selisih proporsi benar kelompok atas dan bawah (27%). Butuh minimal 6 peserta.">Daya Pembeda</th>
       </tr></thead><tbody>` +
       data.map(s => `<tr>
         <td>${s.nomor}</td>
@@ -7328,6 +7379,7 @@ const Guru = {
         <td>${s.jumlahKosong}</td>
         <td><strong>${s.persenBenar}%</strong></td>
         <td><span class="badge ${badgeKesulitan[s.kesulitanOtomatis] || ''}">${labelKesulitanOtomatis[s.kesulitanOtomatis] || s.kesulitanOtomatis}</span></td>
+        <td>${labelDayaPembeda_(s.dayaPembeda)}</td>
       </tr>`).join('') + `</tbody></table>`;
   },
 
@@ -7335,17 +7387,17 @@ const Guru = {
     const data = state.guru._analisisSoal;
     if (!data || data.length === 0) { toast('Tidak ada data untuk diunduh.', 'error'); return; }
     const labelOto = { mudah: 'Mudah', sedang: 'Sedang', sulit: 'Sulit', '-': '-' };
-    const headers = ['No', 'Pertanyaan', 'Tipe', 'Tingkat Kesulitan (Guru)', 'Jumlah Benar', 'Jumlah Sebagian Benar', 'Jumlah Salah', 'Jumlah Kosong', 'Persen Benar (%)', 'Tingkat Kesulitan (Otomatis)'];
+    const headers = ['No', 'Pertanyaan', 'Tipe', 'Tingkat Kesulitan (Guru)', 'Jumlah Benar', 'Jumlah Sebagian Benar', 'Jumlah Salah', 'Jumlah Kosong', 'Persen Benar (%)', 'Tingkat Kesulitan (Otomatis)', 'Daya Pembeda'];
     const rows = data.map(s => {
       const persen = parseFloat(String(s.persenBenar).replace('%', ''));
       return [
         s.nomor, String(teksSoalPolos_(s.pertanyaan)), labelTipe(s.tipe), labelKesulitan(s.tingkatKesulitanGuru),
         Number(s.jumlahBenar) || 0, Number(s.jumlahSebagianBenar) || 0, Number(s.jumlahSalah) || 0, Number(s.jumlahKosong) || 0,
-        isNaN(persen) ? '' : persen, labelOto[s.kesulitanOtomatis] || s.kesulitanOtomatis
+        isNaN(persen) ? '' : persen, labelOto[s.kesulitanOtomatis] || s.kesulitanOtomatis, labelDayaPembeda_(s.dayaPembeda, true)
       ];
     });
     const ok = await unduhXlsxRapi_('analisis-soal-' + namaUjianUntukFile_('pilih-ujian-analisis') + '.xlsx', 'Analisis Soal', headers, rows,
-      [5, 60, 16, 22, 12, 20, 12, 13, 15, 26]);
+      [5, 60, 16, 22, 12, 20, 12, 13, 15, 26, 24]);
     if (ok) toast(`Analisis ${rows.length} soal berhasil diunduh.`, 'success');
   },
 

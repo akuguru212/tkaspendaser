@@ -1,0 +1,106 @@
+/* ============================================================================
+   NOTIFIKASI MEWAH (v43z184) — pengganti tulisan hijau/merah kecil di pojok kanan atas.
+   Kartu krem berbingkai emas di tengah layar, medali berwarna menurut jenis pesan,
+   batang waktu emas yang berjalan mundur, tutup otomatis (Berhasil) atau tombol OK (Gagal).
+   Awalan .nf- (berdiri sendiri, tidak memengaruhi tampilan lain).
+   ============================================================================ */
+#toast { display: none !important; }   /* toast pojok lama disembunyikan */
+
+.nf-latar {
+  position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 1.1rem;
+  background: radial-gradient(70% 60% at 50% 40%, rgba(30, 60, 120, .34), rgba(8, 16, 38, .62));
+  -webkit-backdrop-filter: blur(5px) saturate(1.15); backdrop-filter: blur(5px) saturate(1.15);
+  animation: nf-fade .22s ease-out both;
+}
+.nf-latar.nf-keluar { animation: nf-fade-keluar .22s ease-in forwards; }
+.nf-latar.nf-keluar .nf-kartu { animation: nf-turun .22s ease-in forwards; }
+
+.nf-kartu {
+  --nf-w1: #3f9d78; --nf-w2: #1f6b4f; --nf-glow: rgba(63, 157, 120, .5); --nf-emas: #d9a83c; --nf-navy: #12254a;
+  position: relative; width: min(380px, 100%); text-align: center; padding: 2.1rem 1.5rem 1.25rem; border-radius: 24px; overflow: hidden; isolation: isolate;
+  border: 2px solid transparent; color: #44506a;
+  background:
+    radial-gradient(120% 50% at 50% 0%, rgba(255, 214, 120, .30), transparent 62%),
+    linear-gradient(165deg, #ffffff 0%, #fffaf0 55%, #fbefcf 100%) padding-box,
+    linear-gradient(150deg, #f6dc8e, #fffbe9 30%, #d9a83c 55%, #f4d27a 80%, #fff3c4) border-box;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, .14), 0 28px 60px -14px rgba(6, 20, 56, .6), 0 0 46px var(--nf-glow);
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  animation: nf-naik .46s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+.nf-kartu.nf-gagal { --nf-w1: #ec6b6b; --nf-w2: #a82b3d; --nf-glow: rgba(224, 80, 90, .45); }
+.nf-kartu.nf-info  { --nf-w1: #4a86e0; --nf-w2: #1d4a9a; --nf-glow: rgba(74, 134, 224, .45); }
+.nf-kartu.nf-warn  { --nf-w1: #eab43a; --nf-w2: #a9740b; --nf-glow: rgba(234, 180, 58, .5); }
+
+.nf-kartu::before { content: ""; position: absolute; inset: 6px; border-radius: 18px; border: 1px solid rgba(217, 168, 60, .38); pointer-events: none; z-index: -1; }
+.nf-kartu::after {
+  content: ""; position: absolute; top: 0; left: -70%; width: 42%; height: 100%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .8), transparent); transform: skewX(-18deg);
+  animation: nf-kilau 3.6s ease-in-out .5s infinite;
+}
+
+/* ornamen sudut emas */
+.nf-sudut { position: absolute; width: 14px; height: 14px; border: 2px solid var(--nf-emas); opacity: .85; pointer-events: none; }
+.nf-sudut.s1 { top: 11px; left: 11px; border-right: 0; border-bottom: 0; border-top-left-radius: 7px; }
+.nf-sudut.s2 { top: 11px; right: 11px; border-left: 0; border-bottom: 0; border-top-right-radius: 7px; }
+.nf-sudut.s3 { bottom: 11px; left: 11px; border-right: 0; border-top: 0; border-bottom-left-radius: 7px; }
+.nf-sudut.s4 { bottom: 11px; right: 11px; border-left: 0; border-top: 0; border-bottom-right-radius: 7px; }
+
+/* medali */
+.nf-medali {
+  position: relative; width: 78px; height: 78px; margin: 0 auto 1.05rem; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 32% 24%, var(--nf-w1) 0%, var(--nf-w2) 78%);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--nf-emas), 0 0 26px var(--nf-glow), inset 0 -7px 12px rgba(0, 0, 0, .25), inset 0 3px 7px rgba(255, 255, 255, .45);
+  animation: nf-medali .6s cubic-bezier(.2, .9, .3, 1.3) .08s both;
+}
+.nf-medali::before { content: ""; position: absolute; inset: -11px; border-radius: 50%; border: 1.5px dashed rgba(217, 168, 60, .6); animation: nf-putar 18s linear infinite; }
+.nf-medali svg { width: 38px; height: 38px; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
+.nf-medali path { fill: none; stroke: #fffaf0; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: nf-gambar .55s cubic-bezier(.5, 0, .2, 1) .35s forwards; }
+.nf-medali circle { fill: #fffaf0; }
+
+.nf-lencana { display: inline-block; margin-bottom: .45rem; padding: .16rem .8rem; border-radius: 999px; font-size: .62rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; text-indent: .24em;
+  color: var(--nf-w2); background: color-mix(in srgb, var(--nf-w1) 14%, #fff); border: 1px solid color-mix(in srgb, var(--nf-w1) 45%, #fff); }
+.nf-judul { margin: 0 0 .4rem; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: 1.4rem; font-weight: 700; color: var(--nf-navy); letter-spacing: .01em; }
+.nf-pesan { margin: 0 auto; max-width: 32ch; font-size: .9rem; line-height: 1.6; color: #4a566e; overflow-wrap: anywhere; }
+.nf-garis { display: flex; align-items: center; gap: .6rem; margin: 1rem auto .15rem; width: 70%; color: var(--nf-emas); }
+.nf-garis::before, .nf-garis::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--nf-emas)); }
+.nf-garis::after { background: linear-gradient(270deg, transparent, var(--nf-emas)); }
+.nf-garis i { width: 6px; height: 6px; background: var(--nf-emas); transform: rotate(45deg); }
+
+.nf-aksi { margin-top: .9rem; }
+.nf-ok {
+  position: relative; overflow: hidden; min-width: 150px; min-height: 44px; padding: .65rem 1.8rem; cursor: pointer; border-radius: 13px;
+  font: 600 .78rem 'Poppins', system-ui, sans-serif; letter-spacing: .22em; text-indent: .22em; text-transform: uppercase; color: #fff8e6;
+  border: 1.5px solid transparent;
+  background: linear-gradient(180deg, var(--nf-w1), var(--nf-w2)) padding-box, linear-gradient(180deg, #fbeabb, #d7b068 50%, #f4dba0) border-box;
+  box-shadow: 0 10px 20px -10px var(--nf-glow), inset 0 1px 0 rgba(255, 255, 255, .3);
+  transition: transform .15s, box-shadow .2s, filter .2s;
+}
+.nf-ok:hover { transform: translateY(-1px); filter: brightness(1.07); box-shadow: 0 14px 24px -10px var(--nf-glow), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.nf-ok:active { transform: scale(.97); }
+.nf-ok:focus-visible { outline: 2px solid var(--nf-emas); outline-offset: 3px; }
+
+/* batang waktu (tutup otomatis) */
+.nf-waktu { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(217, 168, 60, .18); }
+.nf-waktu i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, #f4d27a, #d9a83c, #f4d27a); animation: nf-waktu var(--nf-dur, 2.6s) linear forwards; }
+.nf-kartu:hover .nf-waktu i { animation-play-state: paused; }
+.nf-kartu.nf-manual .nf-waktu { display: none; }
+.nf-kartu.nf-manual { padding-bottom: 1.5rem; }
+.nf-kartu:not(.nf-manual) .nf-aksi { margin-top: .6rem; }
+.nf-kartu:not(.nf-manual) .nf-ok { min-height: 38px; padding: .45rem 1.4rem; font-size: .7rem; }
+.nf-kartu:not(.nf-manual) { padding-bottom: 1.5rem; }
+
+@keyframes nf-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nf-fade-keluar { to { opacity: 0; } }
+@keyframes nf-naik { from { opacity: 0; transform: translateY(18px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes nf-turun { to { opacity: 0; transform: translateY(10px) scale(.96); } }
+@keyframes nf-medali { from { opacity: 0; transform: scale(.4) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@keyframes nf-putar { to { transform: rotate(360deg); } }
+@keyframes nf-gambar { to { stroke-dashoffset: 0; } }
+@keyframes nf-kilau { 0% { left: -70%; } 55%, 100% { left: 140%; } }
+@keyframes nf-waktu { to { transform: scaleX(0); } }
+
+@media (max-width: 420px) { .nf-kartu { padding: 1.8rem 1.1rem 1.2rem; border-radius: 20px; } .nf-judul { font-size: 1.25rem; } .nf-medali { width: 70px; height: 70px; } }
+@media (prefers-reduced-motion: reduce) {
+  .nf-latar, .nf-kartu, .nf-medali, .nf-medali::before, .nf-kartu::after, .nf-medali path, .nf-waktu i { animation: none !important; }
+  .nf-medali path { stroke-dashoffset: 0; }
+}

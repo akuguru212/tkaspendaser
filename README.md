@@ -1,3 +1,28 @@
+# v43z186 — Lanjutan penanda "terlalu cepat": rata-rata kelas siswa, Excel/PDF Rekap, sertifikat terbit, daya pembeda
+
+- **Portal Siswa:** rata-rata kelas pada riwayat tidak lagi menghitung nilai yang ditandai (terlalu cepat & masih diblokir).
+- **Excel Rekap:** kolom baru **Penanda** ("Diblokir: terlalu cepat"). Bila **Abaikan nilai yang ditandai** dicentang, baris ditandai tidak ikut diunduh (semua mode). **PDF Detail Jawaban Kelas:** nama diberi keterangan, dan baris ditandai dilewati bila pilihan itu dicentang.
+- **Sertifikat yang sudah terbit:** server tidak mengirimnya selama siswanya diblokir karena terlalu cepat; muncul lagi setelah blokir dibuka.
+- **Analisis Soal:** kolom baru **Daya Pembeda** (kelompok atas vs bawah 27%, minimal 6 peserta; >= 0,40 sangat baik, 0,30-0,39 baik, 0,20-0,29 cukup, < 0,20 perlu ditinjau). Ikut tampil di unduhan Excel dan mengikuti pilihan Abaikan nilai yang ditandai.
+- **Diubah:** `Code.gs`, `app.js` (`?v=128`), `index.html`, `sw.js` (`spendaser-v2-hp215`), `README.md`. **Perlu tempel ulang `Code.gs` di Mode Server.**
+
+# v43z185 — Nilai "terlalu cepat" ditandai: keluar dari Leaderboard & Sertifikat, bisa diabaikan di rata-rata dan analisis butir soal
+
+- **Penanda diturunkan, tidak disimpan:** sebuah nilai berstatus *ditandai* selama sesinya dikumpulkan terlalu cepat (akun terblokir otomatis) **dan** siswanya masih diblokir karena itu. Begitu guru membuka blokir (Data Siswa > Buka Blokir), penanda hilang dan nilai kembali dihitung penuh, tanpa langkah tambahan.
+- **Leaderboard** (Portal Guru dan Portal Siswa): sesi ditandai tidak ikut peringkat. Bila siswa punya sesi lain yang wajar, sesi itu tetap dihitung.
+- **Sertifikat:** siswa yang akunnya sedang diblokir karena terlalu cepat tidak masuk daftar penerima; kembali setelah blokir dibuka.
+- **Rekap Nilai:** nilai tetap tampil, kini dengan lencana **Diblokir: terlalu cepat**. Pilihan baru **Abaikan nilai yang ditandai** (muncul hanya bila ada) menghitung rata-rata, jumlah lulus/remedial, dan kategori tanpa nilai ditandai.
+- **Analisis Soal:** pilihan baru **Abaikan nilai yang ditandai** menghitung % benar dan tingkat kesulitan butir tanpa siswa ditandai (tabel jawaban siswa ikut menyesuaikan).
+- Tidak diubah: aturan blokir otomatis, daftar Kecualikan Leaderboard, Excel/PDF Rekap, rata-rata kelas yang dilihat siswa, Analisis Materi, Perkembangan.
+- **Diubah:** `Code.gs` (`sesiDitandai_`, `actionGetRekapNilai_`, `actionGetAnalisisSoal_`, `actionGetPortalSiswa_`), `app.js` (`?v=127`; mode lokal + tampilan), `leaderboard.js` (`?v=13`), `sertifikat.js` (`?v=4`), `index.html`, `sw.js` (`spendaser-v2-hp214`), `README.md`. **Perlu tempel ulang `Code.gs` di Mode Server.**
+
+# v43z184 — Notifikasi pop up mewah (pengganti tulisan hijau di pojok), tombol silang Blokir, dan jendela Kecualikan Leaderboard
+
+- **Tulisan hijau/merah di pojok kanan atas diganti pop up mewah** di seluruh aplikasi (satu pembungkus `toast`): kartu krem berbingkai emas di tengah layar, medali menurut jenis (Berhasil hijau, Gagal merah, Informasi biru, Perhatian emas), batang waktu emas. Berhasil/Informasi menutup sendiri; Gagal/Perhatian menunggu tombol **Mengerti**. Pesan berurutan diantrekan. Proses panjang (mis. **Jadikan Latihan Siswa**) tetap memakai Pop Up Proses (tahap 1-3 lalu Selesai).
+- **Tombol silang (X) jendela Belum Mengerjakan / Blokir** dibuat ulang: silang tipis berujung bulat (SVG), cincin emas ganda, hover emas bercahaya.
+- **Tombol Kecualikan di Leaderboard**: jendela alasan kini bergaya kartu emas-rubi dengan pilihan alasan berbentuk chip; tombol Kecualikan per baris, bilah pilihan, dan panel "Dikecualikan" ikut dipercantik.
+- **Berkas baru:** `notif-mewah.js`, `notif-mewah.css`, `tutup-mewah.css`. **Diubah:** `leaderboard-kecuali.js` (`?v=2`), `index.html`, `sw.js` (`spendaser-v2-hp213`), `README.md`. Tidak perlu tempel ulang `Code.gs`.
+
 # v43z183 — Siswa yang dikecualikan dari Leaderboard otomatis tidak mendapat sertifikat
 
 - Siswa yang dikecualikan dari Leaderboard (curang / tidak jujur) **tidak dihitung** di semua kategori sertifikat (termasuk Peserta Latihan TKA) dan tidak masuk daftar penerima. Halaman Sertifikat guru menampilkan jumlah siswa yang dikecualikan.

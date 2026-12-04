@@ -95,12 +95,14 @@ const Sertifikat = (function () {
     const awalan = String(set.kelas || '9').split(',').map(norm).filter(Boolean);
     return awalan.some((a) => k.indexOf(a) === 0 || (a === '9' && /^ix\b/.test(k)));
   }
+  // Siswa yang akunnya SEDANG diblokir otomatis karena mengerjakan terlalu cepat tidak mendapat sertifikat; kembali setelah blokir dibuka.
+  function blokirTerlaluCepat(s) { return !!(s && s.blokir && /^\s*Terdeteksi mengerjakan soal tidak serius/i.test(String(s.blokirAlasan || ''))); }
   function hitungSemua() {
     const set = R.set, paket = R.ujian.filter((u) => set.paketKecuali.indexOf(u.id) < 0);
     const ambang = (u) => (set.pakaiLulusPaket && Number(u.nilaiLulus) > 0) ? Number(u.nilaiLulus) : Number(set.nilaiLulus) || 0;
     // siswa yang dikecualikan dari Leaderboard (curang / tidak jujur) otomatis TIDAK mendapat sertifikat apa pun
     const kc = (typeof LbKecuali !== 'undefined') ? LbKecuali.kunciSet() : new Set();
-    const sesuai = R.siswa.filter((s) => !s.nonaktif && sesuaiKelas(s.kelas, set)), target = sesuai.filter((s) => !kc.has('id:' + s.id)), nKecuali = sesuai.length - target.length;
+    const sesuai = R.siswa.filter((s) => !s.nonaktif && sesuaiKelas(s.kelas, set)), target = sesuai.filter((s) => !kc.has('id:' + s.id) && !blokirTerlaluCepat(s)), nKecuali = sesuai.length - target.length;
     const per = {}; R.riwayat.forEach((r) => { (per[r.siswaId + '|' + r.ujianId] = per[r.siswaId + '|' + r.ujianId] || []).push(r); });
     const semua = target.map((s) => {
       let lulusSemua = paket.length > 0, selesaiSemua = paket.length > 0, jumlahLulus = 0, jumlahBest = 0, totalCoba = 0, sempurna = 0, naikJml = 0, naikN = 0; const hari = {};

@@ -412,6 +412,7 @@ const Leaderboard = (function () {
       const m = peta[id]; if (!m) return;
       (S.rekap[id] || []).forEach(r => {
         if (!dgBlokir && r.status === 'diblokir') return;
+        if (r.ditandai) return; // dikumpulkan terlalu cepat & akun masih diblokir: tidak ikut peringkat (kembali otomatis setelah blokir dibuka)
         if (r.nilai === '' || r.nilai == null) return;
         const n = Number(r.nilai); if (isNaN(n)) return;
         const k = r.siswaId ? 'id:' + r.siswaId : 'nm:' + norm(r.nama) + '|' + norm(r.kelas);
