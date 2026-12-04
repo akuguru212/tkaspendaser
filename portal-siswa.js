@@ -19,6 +19,7 @@ const PortalSiswa = (function () {
   const NAMA_JENIS = { literasi: 'Literasi', numerasi: 'Numerasi', lainnya: 'Mapel Lain' };
   const IKON_JENIS = { literasi: 'fa-book-open', numerasi: 'fa-calculator', lainnya: 'fa-layer-group' };
   const WARNA_JENIS = { literasi: '#2563eb', numerasi: '#ea580c', lainnya: '#7c3aed' };
+  let SERT_AKTIF = false; // menu Sertifikat tampil hanya jika guru sudah mengaktifkan fitur (dicek sertifikat.js)
   const MENU = [
     ['dashboard', 'Dashboard', 'fa-gauge-high', 'Beranda'],
     ['selesai', 'Simulasi Selesai', 'fa-circle-check', 'Selesai'],
@@ -26,9 +27,10 @@ const PortalSiswa = (function () {
     ['grafik', 'Grafik Perkembangan', 'fa-chart-line', 'Grafik'],
     ['riwayat', 'Riwayat Simulasi', 'fa-clock-rotate-left', 'Riwayat'],
     ['leaderboard', 'Leaderboard', 'fa-trophy', 'Peringkat'],
-    ['analisis', 'Analisis Materi', 'fa-magnifying-glass-chart', 'Analisis']
+    ['analisis', 'Analisis Materi', 'fa-magnifying-glass-chart', 'Analisis'],
+    ['sertifikat', 'Sertifikat', 'fa-award', 'Sertifikat']
   ];
-  const JUDUL = { dashboard: 'Dashboard', selesai: 'Simulasi yang Telah Diselesaikan', latihan: 'Latihan Soal', grafik: 'Grafik Perkembangan Skor', riwayat: 'Riwayat Simulasi', leaderboard: 'Leaderboard', analisis: 'Analisis Materi', profil: 'Profil Siswa' };
+  const JUDUL = { dashboard: 'Dashboard', selesai: 'Simulasi yang Telah Diselesaikan', latihan: 'Latihan Soal', grafik: 'Grafik Perkembangan Skor', riwayat: 'Riwayat Simulasi', leaderboard: 'Leaderboard', analisis: 'Analisis Materi', sertifikat: 'Sertifikat', profil: 'Profil Siswa' };
   const VIEW_LAIN = ['profil']; // halaman yang tidak tampil di bilah menu bawah
 
   // ---------------- gaya ----------------
@@ -307,13 +309,14 @@ const PortalSiswa = (function () {
     } catch (e) { PS.galat = 'Gagal memuat data.'; }
     PS.memuat = false;
     renderView();
+    if (typeof Sertifikat !== 'undefined' && Sertifikat.cekMenuSiswa) Sertifikat.cekMenuSiswa().then(a => { if (a !== SERT_AKTIF) { SERT_AKTIF = a; renderKerangka(); } }).catch(() => {});
   }
 
   // ---------------- kerangka ----------------
   function renderKerangka() {
     const u = state.user || {};
     $('sw-side').innerHTML = `<div class="sw-prof"><div class="sw-av">${esc(inisial(u.nama))}</div><div><b>${esc(u.nama || '-')}</b><small>${u.kelas ? 'Kelas ' + esc(u.kelas) + ' · ' : ''}${esc(u.username || '')}</small></div></div>
-      <nav class="sw-nav" aria-label="Menu siswa">${MENU.map(m => `<button type="button" data-v="${m[0]}" class="${PS.view === m[0] ? 'on' : ''}" ${PS.view === m[0] ? 'aria-current="page"' : ''} aria-label="${m[1]}" onclick="PortalSiswa.buka('${m[0]}')"><i class="fa-solid ${m[2]}"></i><span class="sw-tf">${m[1]}</span><span class="sw-ts">${m[3]}</span></button>`).join('')}</nav>
+      <nav class="sw-nav" aria-label="Menu siswa">${MENU.filter(m => m[0] !== 'sertifikat' || SERT_AKTIF).map(m => `<button type="button" data-v="${m[0]}" class="${PS.view === m[0] ? 'on' : ''}" ${PS.view === m[0] ? 'aria-current="page"' : ''} aria-label="${m[1]}" onclick="PortalSiswa.buka('${m[0]}')"><i class="fa-solid ${m[2]}"></i><span class="sw-tf">${m[1]}</span><span class="sw-ts">${m[3]}</span></button>`).join('')}</nav>
       <div class="sw-extra"><button type="button" class="sw-profil-link ${PS.view === 'profil' ? 'on' : ''}" data-v="profil" ${PS.view === 'profil' ? 'aria-current="page"' : ''} onclick="PortalSiswa.buka('profil')"><i class="fa-solid fa-id-card"></i><span>Profil Saya</span></button></div>
       <button type="button" class="sw-cta" onclick="PortalSiswa.mulaiSimulasi()"><i class="fa-solid fa-play"></i> Mulai Simulasi</button>`;
   }
@@ -331,7 +334,7 @@ const PortalSiswa = (function () {
       return;
     }
     if (!PS.data) { isi.innerHTML = skeleton(); return; }
-    const fn = { dashboard: vDashboard, selesai: vSelesai, latihan: vLatihan, grafik: vGrafik, riwayat: vRiwayat, leaderboard: vLeaderboard, analisis: vAnalisis }[PS.view];
+    const fn = { dashboard: vDashboard, selesai: vSelesai, latihan: vLatihan, sertifikat: vSertifikat, grafik: vGrafik, riwayat: vRiwayat, leaderboard: vLeaderboard, analisis: vAnalisis }[PS.view];
     fn(isi);
     window.scrollTo(0, 0);
   }
@@ -434,6 +437,14 @@ const PortalSiswa = (function () {
       return `<div class="sw-card sw-tc"><div class="sw-tc-h"><div><b>${esc(t.label)}</b><small>${t.akhir == null ? 'Belum ada nilai' : 'Rata-rata nilai'}</small></div><div class="sw-avg"><strong>${t.akhir == null ? '–' : fmt(t.akhir)}</strong>${d == null ? '' : PG.badgeTren({ arah: d >= PG.AMBANG_TREN ? 'naik' : (d <= -PG.AMBANG_TREN ? 'turun' : 'stabil'), delta: d }, { pendek: true })}</div></div><div class="sw-tc-b">${baris}</div></div>`;
     }).join('');
     isi.innerHTML = `<div class="sw-konten" style="display:grid;gap:1rem">${judulHalaman('Daftar tes yang sudah kamu selesaikan beserta nilainya. Bila sebuah tes dikerjakan lebih dari sekali, nilai tertinggi yang dipakai.')}${sum}<div class="sw-tes">${kartu}</div></div>`;
+  }
+
+  // ---------------- SERTIFIKAT (v43z180) ----------------
+  // Isi halaman dikelola sertifikat.js; portal hanya menyediakan kerangka halaman.
+  function vSertifikat(isi) {
+    isi.innerHTML = `<div class="sw-konten" style="display:grid;gap:1rem">${judulHalaman('Sertifikat penghargaan untuk siswa kelas 9 yang lulus semua latihan. Tersedia setelah diaktifkan oleh gurumu; unduh sebagai PDF.')}<div id="sw-sertifikat"></div></div>`;
+    if (typeof Sertifikat !== 'undefined') Sertifikat.pasangSiswa($('sw-sertifikat'));
+    else $('sw-sertifikat').innerHTML = '<div class="sw-card sw-kosong"><i class="fa-solid fa-triangle-exclamation"></i>Menu Sertifikat belum termuat. Muat ulang halaman.</div>';
   }
 
   // ---------------- LATIHAN (v43z150) ----------------

@@ -1,3 +1,91 @@
+# v43z183 — Siswa yang dikecualikan dari Leaderboard otomatis tidak mendapat sertifikat
+
+- Siswa yang dikecualikan dari Leaderboard (curang / tidak jujur) **tidak dihitung** di semua kategori sertifikat (termasuk Peserta Latihan TKA) dan tidak masuk daftar penerima. Halaman Sertifikat guru menampilkan jumlah siswa yang dikecualikan.
+- Berlaku **langsung** meski sertifikat sudah diterbitkan: server tidak mengirim sertifikat ke siswa yang dikecualikan dan menu Sertifikat siswa itu hilang. Bila dikembalikan ke Leaderboard, sertifikat yang sudah terbit muncul lagi.
+- **Diubah (hanya penambahan):** `sertifikat.js` (`?v=3`), `Code.gs`, `app.js` (`?v=126`), `index.html`, `sw.js` (`spendaser-v2-hp212`), `README.md`. **Perlu tempel ulang `Code.gs` di Mode Server.**
+
+# v43z182 — Kecualikan siswa dari Leaderboard (curang / tidak jujur)
+
+- **Portal Guru > Leaderboard:** setiap baris punya tombol **Kecualikan**, plus kotak centang untuk memilih **beberapa siswa** lalu **Kecualikan yang dipilih**. Muncul jendela alasan (terdeteksi curang, tidak jujur/dikerjakan orang lain, alat bantu terlarang, pelanggaran tata tertib, lainnya) + catatan.
+- Siswa yang dikecualikan **hilang dari peringkat, podium, Excel, dan cetak PDF** di Portal Guru **dan dari Leaderboard di Portal Siswa** (disaring di server). **Nilai asli di Rekap Nilai tidak berubah.**
+- Panel **"Dikecualikan dari Leaderboard"** di bawah tabel menampilkan nama, nilai akhir, alasan, tanggal, dan guru yang mengecualikan; tombol **Kembalikan** (per siswa / semua) kapan saja.
+- Daftar tersimpan di server (Config, kunci `lb_kecuali`) dan berlaku untuk semua guru.
+- **Berkas baru:** `leaderboard-kecuali.js`. **Diubah (hanya penambahan):** `leaderboard.js` (`?v=12`), `Code.gs` (aksi `getLbKecuali`, `simpanLbKecuali`, saringan di `ptHitungLeaderboard_`), `app.js` (`?v=125`; 2 `case` mode lokal + saringan), `index.html`, `sw.js` (`spendaser-v2-hp211`), `README.md`. **Perlu tempel ulang `Code.gs` di Mode Server.** Fitur lain (termasuk Sertifikat, Leaderboard Survei) tidak diubah.
+
+# v43z181 — Sertifikat: desain bebas per kategori, Peserta Latihan TKA, menu siswa hanya muncul bila diaktifkan guru
+
+- **Menu Sertifikat siswa hanya tampil bila guru sudah mengaktifkan** sakelar "Aktif untuk siswa" dan siswa berada di kelas yang berhak (mis. kelas 9). Sebelum diaktifkan, menu tidak ada dan server tidak mengirim sertifikat apa pun.
+- **Desain bebas tanpa batas untuk tiap kategori:** pilih **gaya bingkai** (8: Kerajaan, Art Deco, Gelombang guilloche, Damask, Sinar, Cincin, **Batik Kawung**, Modern), **palet warna** (14 siap pakai atau **Warna sendiri** dengan pemilih warna utama/aksen/kertas + latar gelap), **huruf** (3 pasang), **hiasan** (medali / segel / tanpa) dan **judul** sertifikat. Tombol **Acak desain** dan **Gandakan** (satu kategori bisa diterbitkan dengan banyak desain); kategori khusus tidak dibatasi jumlahnya.
+- **Peserta Latihan TKA:** secara bawaan untuk siswa yang **menyelesaikan semua paket latihan** (tanpa harus lulus). Tiap kategori punya pilihan **Syarat penerima**: lulus semua latihan / menyelesaikan semua latihan.
+- **Berkas diubah:** `sertifikat.js`, `sertifikat-gambar.js`, `sertifikat.css`, `portal-siswa.js` (`?v=21`; menu Sertifikat disaring), `index.html` (versi berkas), `sw.js` (`spendaser-v2-hp210`), `README.md`. Tidak perlu tempel ulang Code.gs bila v43z180 sudah terpasang.
+
+# v43z180 — Fitur Sertifikat siswa kelas 9 (menu baru di Portal Guru dan Portal Siswa)
+
+- **Siapa yang berhak:** siswa kelas 9 (awalan kelas bisa diubah) yang **lulus semua paket latihan** (nilai terbaik tiap paket >= nilai lulus). Semua kategori hanya mengambil dari siswa ini.
+- **Portal Guru > Sertifikat** (menu baru), 4 tab: **Penerima** (daftar, pratinjau, PDF per siswa, ZIP), **Kategori & Desain**, **Penandatangan** (nama, label NIP default "NIP PPPK", NIP, jabatan, kota, tanggal, **tanda tangan**: gambar di layar atau unggah foto; **cap guru otomatis** bulat/persegi, 4 warna tinta), **Syarat & Teks** (kelas, nilai lulus, paket yang dihitung, nama sekolah/program/tahun pelajaran, logo).
+- **Sakelar "Aktif untuk siswa"** + tombol **Terbitkan ke Siswa** (menyimpan daftar penerima & nomor sertifikat; terbit ulang tidak mengubah nomor yang sudah ada).
+- **Portal Siswa > Sertifikat** (menu baru): pratinjau, unduh PDF per sertifikat, atau ZIP semuanya. Kosong bila guru belum mengaktifkan / siswa belum memenuhi syarat (dengan penjelasan syarat).
+- **Kategori bawaan (desain berbeda-beda):** Rata-rata Nilai Tertinggi (Royal Emas), Siswa Terajin (Zamrud), Peserta Latihan (Safir Perak), Peningkatan Nilai Terbesar (Rubi), Nilai Sempurna (Malam Emas). Guru bisa mengaktifkan/mematikan tiap kategori, mengubah desain (6 tema, termasuk Ametis), jumlah peringkat, dan **menambah kategori khusus** (nama, keterangan, desain, pilih penerima sendiri).
+- Sertifikat A4 landscape digambar di kanvas lalu dijadikan PDF (tampilan layar = hasil unduhan). Font mewah dimuat dari Google Fonts; bila offline memakai font cadangan.
+- Nilai latihan dihitung di HP siswa (indikatif): sertifikat adalah apresiasi program latihan, bukan nilai resmi.
+- **Berkas baru:** `sertifikat.js`, `sertifikat-gambar.js`, `sertifikat.css`.
+- **Diubah (hanya penambahan):** `index.html` (tombol menu + bagian halaman guru + 3 tag), `sw.js` (`spendaser-v2-hp209`, daftar berkas), `portal-siswa.js` (`?v=20`; menu & halaman Sertifikat siswa), `app.js` (`?v=124`; 3 `case` baru mode lokal), `Code.gs` (aksi `getSertifikatGuru`, `simpanSertifikat`, `getSertifikatSaya` + daftar izin), `README.md`. **Perlu tempel ulang `Code.gs` di Mode Server.** Fitur lain tidak diubah.
+
+# v43z179 — Jendela Belum Mengerjakan: tampilan lebih mewah lagi
+
+- Hanya tampilan (CSS); isi, tombol, alasan blokir, dan fungsi tidak berubah.
+- **Bingkai emas ganda** di dalam kartu, kertas gading berserat halus, dan cahaya emas tipis di sekeliling jendela.
+- **Kepala jendela:** garis atas rubi-emas-rubi, judul bergradasi emas, medali yang berdenyut pelan, dan kilau cahaya yang lewat sesekali.
+- **Kartu ringkasan:** cahaya halus di sudut dan efek angkat saat disorot; angka kartu utama bercahaya.
+- **Tombol Blokir Semua / Buka Semua:** garis emas dalam, ikon bercincin emas, dan kilau menyapu saat disorot.
+- **Pemisah ornamen (belah ketupat emas)** sebelum daftar siswa.
+- **Daftar siswa:** nomor urut bergaya serif di sudut tiap baris, baris muncul berurutan, avatar bercincin emas ganda, lencana status berpenanda titik.
+- Animasi otomatis dimatikan bagi pengguna yang memilih "kurangi gerakan".
+- Diubah: `belum-ujian.css` (`?v=4`), `index.html`, `sw.js` (`spendaser-v2-hp208`), `README.md`. **`Code.gs` dan `app.js` tidak diubah.**
+
+# v43z178 — Jendela Belum Mengerjakan: tampilan lebih mewah, rapi, dan elegan
+
+- Hanya tampilan (CSS); isi, tombol, alasan blokir, dan fungsi tidak berubah.
+- **Kepala jendela:** pola halus navy, garis emas ganda, medali bercincin, judul serif lebih besar, nama ujian dalam lencana.
+- **Ringkasan angka:** kartu dengan angka serif dan garis emas/merah; kartu "Belum mengerjakan" menonjol.
+- **Tombol Blokir Semua / Buka Semua:** kartu besar dengan ikon, jumlah akun, dan panah.
+- **Daftar siswa:** baris bersih dengan aksen kiri (emas / merah bila diblokir), avatar bercincin emas, alasan blokir dalam lencana, tombol aksi sejajar rapi.
+- **Tombol tutup (X):** dasar navy dengan cincin emas ganda; saat disorot berubah emas dan berputar halus.
+- **HP:** tampil sebagai lembar dari bawah, ringkasan 2 kolom, tombol penuh lebar.
+- Diubah: `belum-ujian.css` (`?v=3`), `index.html`, `sw.js` (`spendaser-v2-hp207`), `README.md`. **`Code.gs` dan `app.js` tidak diubah** (tidak perlu tempel ulang Code.gs untuk versi ini).
+
+# v43z177 — Belum Mengerjakan: penanda blokir diperkuat + konfirmasi lebih jelas
+
+- **Penanda basi dibersihkan (server):** bila kolom `blokir` dikosongkan langsung di Google Sheets, penanda `ujian:<id>` yang tertinggal dibersihkan otomatis saat daftar siswa dimuat. Blokir manual berikutnya (mis. diketik "ya" di Sheets) tidak lagi disangka blokir jendela Belum Mengerjakan dan tidak ikut terbuka oleh Buka Semua Blokir.
+- **Label lingkup jujur:** tombol dan konfirmasi Blokir Semua / Buka Semua kini menyebut kelas **dan** kata pencarian yang aktif (mis. `kelas 9A · pencarian "ni"`).
+- **Konfirmasi Buka Semua** menampilkan dua angka: "N akun akan dibuka, M akun diblokir dengan cara lain tidak ikut dibuka".
+- Tidak berubah: aturan blokir, Buka Blokir per baris (tetap bisa membuka akun mana pun), Data Siswa, dan menu lain.
+- Diubah: `Code.gs`, `belum-ujian.js` (`?v=4`), `index.html`, `sw.js` (`spendaser-v2-hp206`). **Perlu tempel ulang `Code.gs` di Mode Server.**
+
+# v43z176 — Nonaktifkan akun sementara (siswa yang sama sekali tidak pernah ikut ujian)
+
+- **Data Siswa:** dua tombol baru, mengikuti Filter Kelas: **Nonaktifkan Tidak Ikut** (daftar siswa yang belum pernah mengikuti ujian apa pun, dengan konfirmasi) dan **Aktifkan Akun Nonaktif** (mengaktifkan kembali). Akun nonaktif diberi lencana **Nonaktif** di kolom Status Login.
+- **Akun nonaktif** tidak bisa login (muncul dialog "Akun Dinonaktifkan Sementara") dan **tidak dihitung di Rekap Keikutsertaan** (jumlah siswa, persentase, tabel, dan PDF). Di bawah tabel tertulis berapa akun nonaktif yang tidak dihitung.
+- Ini **bukan blokir**: tidak ada alasan/pop up blokir, tidak terpengaruh tombol Blokir/Buka Blokir, dan data siswa serta kartu login tetap utuh.
+- Server memeriksa ulang syaratnya: siswa yang sudah pernah memulai ujian tidak ikut dinonaktifkan. Kolom baru `nonaktif` dibuat otomatis oleh skema.
+- Tidak berubah: Rekap Nilai, Leaderboard, jendela Belum Mengerjakan, dan menu lain tetap memakai seluruh siswa (belum menyaring akun nonaktif).
+- Diubah: `Code.gs`, `app.js` (`?v=123`), `rekap-ikut.js` (`?v=2`), `index.html`, `sw.js` (`spendaser-v2-hp205`). **Perlu tempel ulang `Code.gs` di Mode Server.** Berlaku saat siswa berikutnya login (siswa yang sedang login tidak terputus).
+
+# v43z175 — Pop up blokir "Belum Mengikuti Ujian" (Ametis & Emas) + peringatan Selesai Tes lebih samar
+
+- **Tiga jenis blokir kini punya pop up berbeda:** blokir manual oleh guru = **Rubi & Emas** (merah); blokir karena terlalu cepat = **Safir & Emas** (biru); blokir karena belum mengikuti ujian (blokir massal / jendela Belum Mengerjakan) = **Ametis & Emas** (ungu, judul "Belum Mengikuti Ujian", ikon kalender silang).
+- Server dan mode lokal kini mengirim `jenis` blokir (`tidak_ikut` / `cepat` / kosong) ke portal siswa; alasan yang ditulis guru tetap ditampilkan apa adanya.
+- **Dialog sebelum Selesai Tes** tidak lagi mengisyaratkan batas waktu: judul "Periksa Kembali Jawaban Anda", isinya mengingatkan membaca soal dengan teliti dan bahwa jawaban terindikasi tidak serius dapat berakibat akun diblokir. Aturan blokirnya sendiri tidak berubah.
+- Diubah: `Code.gs`, `app.js` (`?v=122`), `popup-blokir.js` (`?v=10`), `index.html`, `sw.js` (`spendaser-v2-hp204`); berkas baru `popup-blokir-ikut.css`. **Perlu tempel ulang `Code.gs` di Mode Server.**
+
+# v43z174 — Blokir "terlalu cepat": batas minimal disembunyikan + pop up tersendiri (Safir & Emas)
+
+- **Batas minimal waktu tidak lagi diberi tahu ke siswa.** Alasan blokir otomatis kini hanya berbunyi "Terdeteksi mengerjakan soal tidak serius atau asal jawab pada <judul ujian>." (tanpa lama pengerjaan dan tanpa batas minimal). Berlaku di pop up blokir, banner dashboard, pesan login, dan respons server ke siswa. Blokir buatan versi lama yang sudah memuat "batas minimal ..." ikut dibersihkan saat ditampilkan ke siswa.
+- **Guru tetap melihat rincian lengkap** (lama pengerjaan dan batas minimal) di Rekap Nilai > Kecepatan Mengerjakan.
+- **Pop up baru khusus blokir karena terlalu cepat:** tema **Safir & Emas** (biru malam, medali safir berisi jam pasir yang dibalik pelan, tombol emas, judul "Pengerjaan Tidak Wajar"). Berbeda jelas dari pop up blokir lain (oleh guru / batas pelanggaran) yang tetap bertema **Rubi & Emas** (merah).
+- Tidak ada perubahan lain: peringatan sebelum Selesai Tes, aturan blokir, dan tampilan lain tidak disentuh.
+- Diubah: `Code.gs`, `app.js` (`?v=121`), `popup-blokir.js` (`?v=9`), `index.html`, `sw.js` (`spendaser-v2-hp203`); berkas baru `popup-blokir-cepat.css`. **Perlu tempel ulang `Code.gs` di Mode Server.**
+
 # v43z173 — Blokir "Belum Mengerjakan" kebal dari "Buka Blokir Tidak Ikut" (Data Siswa)
 
 - Blokir bertanda ujian (`ujian:<id>`) kini **tidak lagi dikenali** oleh tombol "Buka Blokir Tidak Ikut" di Data Siswa, walaupun alasannya kebetulan diketik sama persis dengan alasan bawaan "Belum pernah mengikuti ujian". Blokir itu hanya terbuka dari jendela Belum Mengerjakan pada ujian yang sama (atau tombol Buka Blokir per baris).

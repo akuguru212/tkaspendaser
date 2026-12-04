@@ -54,6 +54,8 @@
 <link rel="stylesheet" href="dialog-mewah.css?v=1">
 <link rel="stylesheet" href="blokir-mewah.css?v=1">
 <link rel="stylesheet" href="blokir-bahaya.css?v=7">
+<link rel="stylesheet" href="popup-blokir-cepat.css?v=1">
+<link rel="stylesheet" href="popup-blokir-ikut.css?v=1">
 <link rel="stylesheet" href="modal-mewah.css?v=1">
 <link rel="stylesheet" href="rekap-hp.css?v=1">
 <link rel="stylesheet" href="rapikan-hp.css?v=5">
@@ -64,7 +66,8 @@
 <link rel="stylesheet" href="keterangan-mewah.css?v=1">
 <link rel="stylesheet" href="kunci-perangkat-hp.css?v=1">
 <link rel="stylesheet" href="alasan-blokir.css?v=1">
-<link rel="stylesheet" href="belum-ujian.css?v=1">
+<link rel="stylesheet" href="belum-ujian.css?v=4">
+<link rel="stylesheet" href="sertifikat.css?v=2">
 <!-- Font Awesome: ikon sidebar & tombol (gaya dashboard modern) -->
 <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <!-- KaTeX: render persamaan matematika (LaTeX) di dalam soal -->
@@ -422,6 +425,7 @@
       <button class="nav-tab" data-tab="tab-rekap" onclick="UI.gantiTabGuru('tab-rekap')"><i class="fa-solid fa-clipboard-check nav-ico"></i><span>Rekap Nilai</span></button>
       <button class="nav-tab" data-tab="tab-rekap-ikut" onclick="UI.gantiTabGuru('tab-rekap-ikut')"><i class="fa-solid fa-user-check nav-ico"></i><span>Rekap Keikutsertaan</span></button>
       <button class="nav-tab" data-tab="tab-latihan-guru" onclick="UI.gantiTabGuru('tab-latihan-guru')"><i class="fa-solid fa-graduation-cap nav-ico"></i><span>Latihan Siswa</span></button>
+      <button class="nav-tab" data-tab="tab-sertifikat" onclick="UI.gantiTabGuru('tab-sertifikat')"><i class="fa-solid fa-award nav-ico"></i><span>Sertifikat</span></button>
       <button class="nav-tab" data-tab="tab-analisis-latihan" onclick="UI.gantiTabGuru('tab-analisis-latihan')"><i class="fa-solid fa-circle-question nav-ico"></i><span>Soal Sering Salah</span></button>
       <button class="nav-tab" data-tab="tab-leaderboard" onclick="UI.gantiTabGuru('tab-leaderboard')"><i class="fa-solid fa-trophy nav-ico"></i><span>Leaderboard</span></button>
       <button class="nav-tab" data-tab="tab-lb-survei" onclick="UI.gantiTabGuru('tab-lb-survei')"><i class="fa-solid fa-ranking-star nav-ico"></i><span>Leaderboard Survei</span></button>
@@ -778,6 +782,18 @@
       </div>
       <div id="lg-stats" class="lg-stats"></div>
       <div class="panel"><div id="lg-isi"><div class="lg-kosong">Memuat Latihan Siswa... Jika tidak muncul, pastikan berkas <code>latihan-guru.js</code> ikut diunggah ke repositori.</div></div></div>
+    </section>
+
+    <!-- ---------- TAB: SERTIFIKAT (v43z180) ---------- -->
+    <section id="tab-sertifikat" class="hidden am-scope">
+      <header class="menu-hero">
+        <div class="menu-hero-teks">
+        <h2>Sertifikat Siswa</h2>
+        <p class="subtitle">Terbitkan <strong>sertifikat</strong> untuk siswa kelas 9 yang <strong>lulus semua latihan</strong>: pilih kategori (nilai tertinggi, terajin, peserta, dll.), isi tanda tangan &amp; NIP, lalu aktifkan agar siswa dapat mengunduh PDF-nya di Portal Siswa.</p>
+        </div>
+        <span class="menu-hero-medali" aria-hidden="true"><i class="fa-solid fa-award"></i></span>
+      </header>
+      <div id="sg-isi"><div class="sg-kosong">Memuat Sertifikat... Jika tidak muncul, pastikan berkas <code>sertifikat.js</code> dan <code>sertifikat-gambar.js</code> ikut diunggah ke repositori.</div></div>
     </section>
 
     <!-- ---------- TAB: SOAL SERING SALAH (analisis soal latihan yang paling sering salah) ---------- -->
@@ -1310,6 +1326,8 @@
             <button class="secondary small" onclick="Guru.resetDeviceKelas('filter-kelas-siswa')" title="Lepas kunci perangkat semua siswa di kelas yang sedang dipilih pada Filter Kelas"><i class="fa-solid fa-unlock-keyhole"></i> Lepas Semua Perangkat</button>
             <button class="danger small" id="btn-blokir-tidak-ikut" onclick="Guru.blokirTidakIkut()" title="Blokir semua siswa yang tidak pernah mengikuti ujian (alasan blokir bisa diisi). Mengikuti Filter Kelas."><i class="fa-solid fa-user-lock"></i> Blokir Tidak Ikut Ujian</button>
             <button class="secondary small" id="btn-buka-blokir-tidak-ikut" onclick="Guru.bukaBlokirTidakIkut()" title="Buka blokir yang dibuat tombol Blokir Tidak Ikut Ujian (apa pun alasannya). Mengikuti Filter Kelas."><i class="fa-solid fa-lock-open"></i> Buka Blokir Tidak Ikut</button>
+            <button class="secondary small" id="btn-nonaktif-tidak-ikut" onclick="Guru.nonaktifkanTidakIkut()" title="Nonaktifkan sementara akun siswa yang SAMA SEKALI tidak pernah ikut ujian: tidak bisa login dan tidak muncul di Rekap Keikutsertaan. Mengikuti Filter Kelas."><i class="fa-solid fa-user-clock"></i> Nonaktifkan Tidak Ikut</button>
+            <button class="secondary small" id="btn-aktifkan-nonaktif" onclick="Guru.aktifkanSiswaNonaktif()" title="Aktifkan kembali akun yang dinonaktifkan sementara. Mengikuti Filter Kelas."><i class="fa-solid fa-user-check"></i> Aktifkan Akun Nonaktif</button>
             <button class="danger small" onclick="Guru.hapusKelas()" title="Hapus semua siswa di kelas yang sedang dipilih pada Filter Kelas"><i class="fa-solid fa-trash-can"></i> Hapus Kelas Ini</button>
           </div>
         </div>
@@ -2365,28 +2383,31 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=120"></script>
+<script src="app.js?v=126"></script>
 <script src="anbk.js?v=69"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=35"></script>
 <script src="kunci-ujian.js?v=12"></script>
-<script src="leaderboard.js?v=11"></script>
+<script src="leaderboard-kecuali.js?v=1"></script>
+<script src="leaderboard.js?v=12"></script>
 <script src="leaderboard-survei.js?v=8"></script>
 <script src="analisis-materi.js?v=7"></script>
 <script src="perkembangan.js?v=4"></script>
 <script src="hasil-tes.js?v=5"></script>
-<script src="rekap-ikut.js?v=1"></script>
+<script src="rekap-ikut.js?v=2"></script>
 <script src="laporan-pdf.js?v=3"></script>
 <script src="token-siswa.js?v=3"></script>
-<script src="portal-siswa.js?v=19"></script>
+<script src="portal-siswa.js?v=21"></script>
 <script src="latihan.js?v=7"></script>
 <script src="latihan-guru.js?v=2"></script>
 <script src="analisis-latihan.js?v=2"></script>
+<script src="sertifikat-gambar.js?v=2"></script>
+<script src="sertifikat.js?v=3"></script>
 <script src="tombol-kembali.js?v=7"></script>
 <script src="foto-profil.js?v=3"></script>
 <script src="tombol.js?v=5"></script>
 <script src="hasil-mewah.js?v=4"></script>
-<script src="popup-blokir.js?v=8"></script>
+<script src="popup-blokir.js?v=10"></script>
 <script src="siswa-mewah.js?v=2"></script>
 <script src="saran.js?v=3"></script>
 <script src="pengumuman.js?v=5"></script>
@@ -2398,7 +2419,7 @@
 <script src="proses-mewah.js?v=3"></script>
 <script src="muat-popup.js?v=2"></script>
 <script src="alasan-blokir.js?v=1"></script>
-<script src="belum-ujian.js?v=3"></script>
+<script src="belum-ujian.js?v=4"></script>
 <script src="menu-siswa.js?v=1"></script>
 <script src="pwa.js?v=1"></script>
 </body>

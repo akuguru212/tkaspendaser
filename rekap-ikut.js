@@ -9,7 +9,8 @@
    * "Sudah ikut" = siswa punya sesi yang SUDAH selesai pada ujian itu (status selain 'berlangsung', sama dengan Rekap Nilai).
      Siswa yang masih mengerjakan / belum menyentuh ujian = "Belum ikut".
    * Mode "Semua simulasi": siswa dianggap lengkap bila ikut SEMUA ujian; kolom "Belum ikut" memuat judul ujian yang terlewat.
-   * Memakai aksi server yang sudah ada (getDaftarUjian, getDaftarSiswa, getRekapNilai) -> Code.gs tidak perlu diubah.
+   * Akun yang DINONAKTIFKAN SEMENTARA (Data Siswa > Nonaktifkan Tidak Ikut) tidak ikut dihitung.
+   * Memakai aksi server yang sudah ada (getDaftarUjian, getDaftarSiswa, getRekapNilai).
    Dimuat SETELAH perkembangan.js.
    ============================================================================ */
 'use strict';
@@ -59,7 +60,10 @@ const RekapIkut = (function () {
     if (!ru || !ru.ok) throw new Error((ru && ru.error) || 'Gagal memuat daftar ujian.');
     if (!rs || !rs.ok) throw new Error((rs && rs.error) || 'Gagal memuat daftar siswa.');
     R.ujian = (ru.data || []).slice().sort((a, b) => String(a.judul || '').localeCompare(String(b.judul || ''), 'id', { numeric: true }));
-    R.siswa = rs.data || [];
+    // Akun yang dinonaktifkan sementara (tidak pernah ikut ujian) tidak dihitung di rekap ini.
+    const semuaSiswa = rs.data || [];
+    R.nonaktif = semuaSiswa.filter(s => s.nonaktif).length;
+    R.siswa = semuaSiswa.filter(s => !s.nonaktif);
     if (R.ujianId !== 'semua' && !R.ujian.some(u => String(u.id) === String(R.ujianId))) R.ujianId = R.ujian.length ? String(R.ujian[0].id) : '';
   }
   // pastikan nilai tiap ujian yang dipilih sudah diambil (3 permintaan paralel)
@@ -181,7 +185,7 @@ const RekapIkut = (function () {
     $('ri-kelas').innerHTML = h.perKelas.length > 1 ? `<div class="panel"><div class="ri-card-h"><h3>Ringkasan per Kelas</h3><small>${esc(h.judul)}</small></div>
       <div class="ri-scroll"><table class="ri-table"><thead><tr><th>Kelas</th><th class="ri-c">Siswa</th><th class="ri-c">${esc(L.sudah)}</th><th class="ri-c">${esc(L.belum)}</th><th style="width:26%">Partisipasi</th></tr></thead><tbody>${
       h.perKelas.map(k => `<tr><td class="ri-nama">${esc(k.kelas)}</td><td class="ri-c">${k.jml}</td><td class="ri-c">${k.sudah}</td><td class="ri-c">${k.jml - k.sudah}</td><td><div class="ri-bar" title="${pct(k.sudah, k.jml)}%"><i style="width:${pct(k.sudah, k.jml)}%"></i></div> <small>${pct(k.sudah, k.jml)}%</small></td></tr>`).join('')}</tbody></table></div></div>` : '';
-    const info = $('ri-info-hasil'); if (info) info.textContent = h.rows.length + ' dari ' + h.total + ' siswa ditampilkan';
+    const info = $('ri-info-hasil'); if (info) info.textContent = h.rows.length + ' dari ' + h.total + ' siswa ditampilkan' + (R.nonaktif ? ' · ' + R.nonaktif + ' akun nonaktif sementara tidak dihitung' : '');
     if (!h.rows.length) {
       $('ri-tabel').innerHTML = `<div class="ri-kosong">${h.total ? (R.status === 'belum' ? '🎉 Semua siswa sudah ikut.' : 'Tidak ada siswa pada pilihan ini.') : 'Tidak ada siswa pada pilihan ini.'}</div>`;
       return true;

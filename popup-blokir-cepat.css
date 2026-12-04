@@ -1,0 +1,115 @@
+/* ============================================================================
+   POP UP BLOKIR "PENGERJAAN TERLALU CEPAT" — TEMA "SAFIR & EMAS" (elegan, mewah, dominan biru malam)
+   Dipakai HANYA saat akun diblokir otomatis karena jawaban dikumpulkan terlalu cepat (.pb-cepat).
+   Sengaja berbeda dari pop up blokir lain (guru / batas pelanggaran) yang bertema "Rubi & Emas" merah.
+   Kartu biru malam berbingkai emas-sampanye, medali safir dengan jam pasir yang dibalik pelan,
+   cahaya latar biru lembut (tanpa berkas lampu merah), kilau judul dan tombol emas.
+   Hanya gaya (CSS); dimuat SETELAH blokir-bahaya.css. Dihapus cukup dengan melepas tag <link> berkas ini
+   (pop up kembali bertema rubi).
+   ============================================================================ */
+@property --pbc-sudut { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* ---- Latar: malam biru + cahaya safir & sampanye yang bergeser pelan ---- */
+body .pb-backdrop.pb-cepat {
+  background: radial-gradient(90% 70% at 50% 38%, rgba(18, 34, 84, .93), rgba(4, 8, 22, .98));
+}
+body .pb-backdrop.pb-cepat::before {
+  background:
+    radial-gradient(42% 36% at 20% 22%, rgba(70, 120, 255, .38), transparent 70%),
+    radial-gradient(42% 36% at 82% 80%, rgba(40, 150, 235, .3), transparent 70%),
+    radial-gradient(28% 24% at 80% 16%, rgba(226, 190, 112, .16), transparent 70%);
+}
+body .pb-backdrop.pb-cepat::after { /* berkas cahaya merah dimatikan: diganti sapuan cahaya biru-sampanye yang tenang */
+  width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; mix-blend-mode: screen;
+  background: conic-gradient(from 0deg,
+    rgba(90, 140, 255, 0) 0deg, rgba(110, 160, 255, .5) 14deg, rgba(246, 226, 173, .32) 22deg, rgba(90, 140, 255, 0) 52deg,
+    rgba(90, 140, 255, 0) 180deg, rgba(110, 160, 255, .5) 194deg, rgba(246, 226, 173, .32) 202deg, rgba(90, 140, 255, 0) 232deg, rgba(90, 140, 255, 0) 360deg);
+  filter: blur(18px); animation: pbb-lampu 28s linear infinite, pbc-denyut 6s ease-in-out infinite;
+}
+
+/* ---- Kartu ---- */
+body .pb-backdrop.pb-cepat .pb-card {
+  color: #eef3ff;
+  background:
+    radial-gradient(110% 52% at 50% 0%, rgba(90, 140, 255, .26), transparent 62%),
+    radial-gradient(90% 40% at 50% 100%, rgba(226, 190, 112, .1), transparent 70%),
+    linear-gradient(168deg, #14275c 0%, #0d1b44 52%, #060d26 100%) padding-box,
+    conic-gradient(from var(--pbc-sudut), #1d3a8a, #f6e2ad, #6ea0ff, #c99a45, #0f2255, #e3c27a, #1d3a8a) border-box;
+  box-shadow: 0 34px 80px -16px rgba(0, 0, 0, .82), 0 0 56px rgba(80, 130, 255, .26), inset 0 1px 0 rgba(200, 220, 255, .16);
+  animation: pb-naik .7s cubic-bezier(.2, .9, .3, 1.1) both, pbc-bingkai 12s linear infinite, pbc-napas 6s ease-in-out 1s infinite;
+}
+body .pb-backdrop.pb-cepat .pb-card::before { border-color: rgba(140, 180, 255, .26); }
+body .pb-backdrop.pb-cepat .pb-card::after { background: linear-gradient(90deg, transparent, #bcd3ff, transparent); }
+
+/* ornamen sudut & partikel: emas + biru (bukan merah) */
+body .pb-backdrop.pb-cepat .pb-sudut { border-color: #e6c882; }
+body .pb-backdrop.pb-cepat .pb-partikel i:nth-child(2n) { background: #8db4ff; box-shadow: 0 0 8px 1px rgba(120, 170, 255, .85); }
+body .pb-backdrop.pb-cepat .pb-partikel i:nth-child(9) { background: #bcd3ff; box-shadow: 0 0 8px 1px rgba(160, 195, 255, .75); }
+
+/* ---- Medali safir berbingkai emas, berisi jam pasir ---- */
+body .pb-backdrop.pb-cepat .pb-ikon {
+  background: radial-gradient(circle at 32% 24%, #9dbcff 0%, #3a6be0 42%, #1a3a96 78%, #0c1f5c 100%);
+  box-shadow: 0 0 0 3px #080f26, 0 0 0 5.5px #e8cd8c, 0 0 0 9px rgba(70, 120, 255, .22), 0 0 44px rgba(80, 130, 255, .6), inset 0 -9px 16px rgba(6, 16, 60, .6), inset 0 4px 9px rgba(210, 228, 255, .5);
+  animation: pbb-muncul-ikon .8s cubic-bezier(.2, .9, .3, 1.2) .15s both, pbc-napas-ikon 5s ease-in-out 1s infinite;
+}
+body .pb-backdrop.pb-cepat .pb-ikon::before { border-color: rgba(130, 175, 255, .7); }
+body .pb-backdrop.pb-cepat .pb-ikon::after { border-color: rgba(232, 205, 140, .55); }
+
+.pb-jam { width: 70px; height: 70px; overflow: visible; filter: drop-shadow(0 2px 4px rgba(6, 16, 60, .6)) drop-shadow(0 0 6px rgba(255, 236, 190, .5)); }
+.pb-jam-badan { transform-origin: 60px 60px; animation: pbc-balik 9s ease-in-out 2s infinite; }
+.pb-jam-kaca { fill: rgba(255, 255, 255, .06); stroke: url(#pbc-grad); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pb-jam-pasir-atas { fill: #f6e2ad; opacity: .95; transform-origin: 60px 52px; animation: pbc-surut 9s ease-in-out 2s infinite; }
+.pb-jam-pasir-bawah { fill: #f6e2ad; opacity: .95; transform-origin: 60px 90px; animation: pbc-tumpuk 9s ease-in-out 2s infinite; }
+.pb-jam-aliran { stroke: #fff1c9; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 5; animation: pbc-alir .9s linear infinite; }
+
+/* ---- Teks ---- */
+body .pb-backdrop.pb-cepat .pb-lencana {
+  color: #dbe7ff; background: linear-gradient(180deg, rgba(90, 140, 255, .34), rgba(30, 60, 150, .42)); border-color: rgba(150, 190, 255, .6);
+  box-shadow: 0 0 16px rgba(80, 130, 255, .3), inset 0 1px 0 rgba(220, 235, 255, .16);
+}
+body .pb-backdrop.pb-cepat .pb-lencana::before { background: #8db4ff; box-shadow: 0 0 8px rgba(141, 180, 255, .95); }
+body .pb-backdrop.pb-cepat .pb-judul {
+  background: linear-gradient(100deg, #dbe7ff 0%, #ffffff 30%, #f6e2ad 50%, #ffffff 70%, #dbe7ff 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #dbe7ff;
+  filter: drop-shadow(0 2px 14px rgba(80, 130, 255, .5));
+}
+body .pb-backdrop.pb-cepat .pb-pesan { color: rgba(232, 240, 255, .84); }
+body .pb-backdrop.pb-cepat .pb-pesan strong { color: #fff1c9; }
+body .pb-backdrop.pb-cepat .pb-garis::before, body .pb-backdrop.pb-cepat .pb-garis::after { background: linear-gradient(90deg, transparent, rgba(226, 190, 112, .85)); }
+body .pb-backdrop.pb-cepat .pb-garis i { background: linear-gradient(135deg, #fff1c9, #d7b068); box-shadow: 0 0 8px rgba(226, 190, 112, .8); }
+
+body .pb-backdrop.pb-cepat .pb-alasan {
+  background: linear-gradient(180deg, rgba(90, 140, 255, .16), rgba(90, 140, 255, .05));
+  border-color: rgba(140, 180, 255, .34); border-left-color: #e2be70; box-shadow: inset 0 0 26px rgba(8, 20, 80, .4);
+}
+body .pb-backdrop.pb-cepat .pb-alasan small { color: #e8cd8c; }
+body .pb-backdrop.pb-cepat .pb-alasan p { color: #f4f7ff; }
+body .pb-backdrop.pb-cepat .pb-meta { color: rgba(232, 240, 255, .6); border-top-color: rgba(140, 180, 255, .26); }
+body .pb-backdrop.pb-cepat .pb-meta i { color: #e8cd8c; }
+
+/* ---- Tombol: badan emas-sampanye, teks biru malam ---- */
+body .pb-backdrop.pb-cepat .pb-aksi .pb-kembali {
+  color: #0c1a44; text-shadow: 0 1px 0 rgba(255, 245, 215, .55);
+  background:
+    linear-gradient(180deg, #fbeabb 0%, #e2be70 48%, #b98a35 100%) padding-box,
+    linear-gradient(180deg, #fff6d9 0%, #d7b068 45%, #f4dba0 100%) border-box;
+  box-shadow: 0 14px 26px -12px rgba(226, 190, 112, .75), 0 2px 0 rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -10px 16px rgba(120, 78, 10, .28);
+}
+body .pb-backdrop.pb-cepat .pb-aksi .pb-kembali:hover { box-shadow: 0 18px 30px -12px rgba(240, 205, 130, .95), 0 2px 0 rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -10px 16px rgba(120, 78, 10, .22); }
+body .pb-backdrop.pb-cepat .pb-aksi .pb-kembali:focus-visible { box-shadow: 0 16px 34px -10px rgba(240, 205, 130, .95), 0 2px 0 rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -10px 16px rgba(120, 78, 10, .22); }
+
+/* ---- Animasi khusus tema ini ---- */
+@keyframes pbc-bingkai { to { --pbc-sudut: 360deg; } }
+@keyframes pbc-denyut { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+@keyframes pbc-napas { 0%, 100% { box-shadow: 0 34px 80px -16px rgba(0, 0, 0, .82), 0 0 40px rgba(80, 130, 255, .18), inset 0 1px 0 rgba(200, 220, 255, .16); } 50% { box-shadow: 0 34px 80px -16px rgba(0, 0, 0, .82), 0 0 80px rgba(90, 145, 255, .42), inset 0 1px 0 rgba(200, 220, 255, .16); } }
+@keyframes pbc-napas-ikon { 0%, 100% { box-shadow: 0 0 0 3px #080f26, 0 0 0 5.5px #e8cd8c, 0 0 0 9px rgba(70, 120, 255, .18), 0 0 34px rgba(80, 130, 255, .5), inset 0 -9px 16px rgba(6, 16, 60, .6), inset 0 4px 9px rgba(210, 228, 255, .5); } 50% { box-shadow: 0 0 0 3px #080f26, 0 0 0 5.5px #f3dca0, 0 0 0 11px rgba(90, 145, 255, .28), 0 0 56px rgba(100, 155, 255, .75), inset 0 -9px 16px rgba(6, 16, 60, .6), inset 0 4px 9px rgba(210, 228, 255, .5); } }
+@keyframes pbc-balik { 0%, 62% { transform: rotate(0); } 78%, 100% { transform: rotate(180deg); } }
+@keyframes pbc-surut { 0% { transform: scaleY(1); } 60%, 100% { transform: scaleY(.18); } }
+@keyframes pbc-tumpuk { 0% { transform: scaleY(.18); } 60%, 100% { transform: scaleY(1); } }
+@keyframes pbc-alir { to { stroke-dashoffset: -16; } }
+
+@media (max-width: 420px) { .pb-jam { width: 62px; height: 62px; } }
+@media (prefers-reduced-motion: reduce) {
+  body .pb-backdrop.pb-cepat .pb-card, body .pb-backdrop.pb-cepat .pb-ikon, body .pb-backdrop.pb-cepat::after,
+  .pb-jam-badan, .pb-jam-pasir-atas, .pb-jam-pasir-bawah, .pb-jam-aliran { animation: none !important; }
+}

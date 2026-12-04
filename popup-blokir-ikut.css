@@ -1,0 +1,113 @@
+/* ============================================================================
+   POP UP BLOKIR "BELUM MENGIKUTI UJIAN" — TEMA "AMETIS & EMAS" (elegan, mewah, dominan ungu malam)
+   Dipakai HANYA saat akun diblokir otomatis karena belum mengikuti ujian (blokir massal / jendela Belum Mengerjakan) (.pb-ikut).
+   Sengaja berbeda dari blokir manual ("Rubi & Emas", merah) dan blokir terlalu cepat ("Safir & Emas", biru).
+   Kartu ungu malam berbingkai emas-sampanye, medali ametis berikon kalender silang, cahaya latar ungu lembut,
+   kilau judul dan tombol emas.
+   Hanya gaya (CSS); dimuat SETELAH blokir-bahaya.css. Dihapus cukup dengan melepas tag <link> berkas ini
+   (pop up kembali bertema rubi).
+   ============================================================================ */
+@property --pbi-sudut { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* ---- Latar: malam biru + cahaya safir & sampanye yang bergeser pelan ---- */
+body .pb-backdrop.pb-ikut {
+  background: radial-gradient(90% 70% at 50% 38%, rgba(55, 18, 84, .93), rgba(14, 4, 22, .98));
+}
+body .pb-backdrop.pb-ikut::before {
+  background:
+    radial-gradient(42% 36% at 20% 22%, rgba(174, 70, 255, .38), transparent 70%),
+    radial-gradient(42% 36% at 82% 80%, rgba(149, 40, 235, .3), transparent 70%),
+    radial-gradient(28% 24% at 80% 16%, rgba(226, 190, 112, .16), transparent 70%);
+}
+body .pb-backdrop.pb-ikut::after { /* berkas cahaya merah dimatikan: diganti sapuan cahaya biru-sampanye yang tenang */
+  width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; mix-blend-mode: screen;
+  background: conic-gradient(from 0deg,
+    rgba(182, 90, 255, 0) 0deg, rgba(191, 110, 255, .5) 14deg, rgba(246, 226, 173, .32) 22deg, rgba(182, 90, 255, 0) 52deg,
+    rgba(182, 90, 255, 0) 180deg, rgba(191, 110, 255, .5) 194deg, rgba(246, 226, 173, .32) 202deg, rgba(182, 90, 255, 0) 232deg, rgba(182, 90, 255, 0) 360deg);
+  filter: blur(18px); animation: pbb-lampu 28s linear infinite, pbi-denyut 6s ease-in-out infinite;
+}
+
+/* ---- Kartu ---- */
+body .pb-backdrop.pb-ikut .pb-card {
+  color: #f8eeff;
+  background:
+    radial-gradient(110% 52% at 50% 0%, rgba(182, 90, 255, .26), transparent 62%),
+    radial-gradient(90% 40% at 50% 100%, rgba(226, 190, 112, .1), transparent 70%),
+    linear-gradient(168deg, #3c145c 0%, #2c0d44 52%, #180626 100%) padding-box,
+    conic-gradient(from var(--pbi-sudut), #5a1d8a, #f6e2ad, #bf6eff, #c99a45, #360f55, #e3c27a, #5a1d8a) border-box;
+  box-shadow: 0 34px 80px -16px rgba(0, 0, 0, .82), 0 0 56px rgba(178, 80, 255, .26), inset 0 1px 0 rgba(231, 200, 255, .16);
+  animation: pb-naik .7s cubic-bezier(.2, .9, .3, 1.1) both, pbi-bingkai 12s linear infinite, pbi-napas 6s ease-in-out 1s infinite;
+}
+body .pb-backdrop.pb-ikut .pb-card::before { border-color: rgba(204, 140, 255, .26); }
+body .pb-backdrop.pb-ikut .pb-card::after { background: linear-gradient(90deg, transparent, #e2bcff, transparent); }
+
+/* ornamen sudut & partikel: emas + biru (bukan merah) */
+body .pb-backdrop.pb-ikut .pb-sudut { border-color: #e6c882; }
+body .pb-backdrop.pb-ikut .pb-partikel i:nth-child(2n) { background: #cd8dff; box-shadow: 0 0 8px 1px rgba(196, 120, 255, .85); }
+body .pb-backdrop.pb-ikut .pb-partikel i:nth-child(9) { background: #e2bcff; box-shadow: 0 0 8px 1px rgba(213, 160, 255, .75); }
+
+/* ---- Medali safir berbingkai emas, berisi jam pasir ---- */
+body .pb-backdrop.pb-ikut .pb-ikon {
+  background: radial-gradient(circle at 32% 24%, #d49dff 0%, #973ae0 42%, #5f1a96 78%, #390c5c 100%);
+  box-shadow: 0 0 0 3px #190826, 0 0 0 5.5px #e8cd8c, 0 0 0 9px rgba(174, 70, 255, .22), 0 0 44px rgba(178, 80, 255, .6), inset 0 -9px 16px rgba(36, 6, 60, .6), inset 0 4px 9px rgba(235, 210, 255, .5);
+  animation: pbb-muncul-ikon .8s cubic-bezier(.2, .9, .3, 1.2) .15s both, pbi-napas-ikon 5s ease-in-out 1s infinite;
+}
+body .pb-backdrop.pb-ikut .pb-ikon::before { border-color: rgba(200, 130, 255, .7); }
+body .pb-backdrop.pb-ikut .pb-ikon::after { border-color: rgba(232, 205, 140, .55); }
+
+
+/* ---- Teks ---- */
+body .pb-backdrop.pb-ikut .pb-lencana {
+  color: #efdbff; background: linear-gradient(180deg, rgba(182, 90, 255, .34), rgba(97, 30, 150, .42)); border-color: rgba(209, 150, 255, .6);
+  box-shadow: 0 0 16px rgba(178, 80, 255, .3), inset 0 1px 0 rgba(240, 220, 255, .16);
+}
+body .pb-backdrop.pb-ikut .pb-lencana::before { background: #cd8dff; box-shadow: 0 0 8px rgba(205, 141, 255, .95); }
+body .pb-backdrop.pb-ikut .pb-judul {
+  background: linear-gradient(100deg, #efdbff 0%, #ffffff 30%, #f6e2ad 50%, #ffffff 70%, #efdbff 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #efdbff;
+  filter: drop-shadow(0 2px 14px rgba(178, 80, 255, .5));
+}
+body .pb-backdrop.pb-ikut .pb-pesan { color: rgba(245, 232, 255, .84); }
+body .pb-backdrop.pb-ikut .pb-pesan strong { color: #fff1c9; }
+body .pb-backdrop.pb-ikut .pb-garis::before, body .pb-backdrop.pb-ikut .pb-garis::after { background: linear-gradient(90deg, transparent, rgba(226, 190, 112, .85)); }
+body .pb-backdrop.pb-ikut .pb-garis i { background: linear-gradient(135deg, #fff1c9, #d7b068); box-shadow: 0 0 8px rgba(226, 190, 112, .8); }
+
+body .pb-backdrop.pb-ikut .pb-alasan {
+  background: linear-gradient(180deg, rgba(182, 90, 255, .16), rgba(182, 90, 255, .05));
+  border-color: rgba(204, 140, 255, .34); border-left-color: #e2be70; box-shadow: inset 0 0 26px rgba(48, 8, 80, .4);
+}
+body .pb-backdrop.pb-ikut .pb-alasan small { color: #e8cd8c; }
+body .pb-backdrop.pb-ikut .pb-alasan p { color: #faf4ff; }
+body .pb-backdrop.pb-ikut .pb-meta { color: rgba(245, 232, 255, .6); border-top-color: rgba(204, 140, 255, .26); }
+body .pb-backdrop.pb-ikut .pb-meta i { color: #e8cd8c; }
+
+/* ---- Tombol: badan emas-sampanye, teks biru malam ---- */
+body .pb-backdrop.pb-ikut .pb-aksi .pb-kembali {
+  color: #2b0c44; text-shadow: 0 1px 0 rgba(255, 245, 215, .55);
+  background:
+    linear-gradient(180deg, #fbeabb 0%, #e2be70 48%, #b98a35 100%) padding-box,
+    linear-gradient(180deg, #fff6d9 0%, #d7b068 45%, #f4dba0 100%) border-box;
+  box-shadow: 0 14px 26px -12px rgba(226, 190, 112, .75), 0 2px 0 rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -10px 16px rgba(120, 78, 10, .28);
+}
+body .pb-backdrop.pb-ikut .pb-aksi .pb-kembali:hover { box-shadow: 0 18px 30px -12px rgba(240, 205, 130, .95), 0 2px 0 rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -10px 16px rgba(120, 78, 10, .22); }
+body .pb-backdrop.pb-ikut .pb-aksi .pb-kembali:focus-visible { box-shadow: 0 16px 34px -10px rgba(240, 205, 130, .95), 0 2px 0 rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -10px 16px rgba(120, 78, 10, .22); }
+
+/* ---- Animasi khusus tema ini ---- */
+@keyframes pbi-bingkai { to { --pbi-sudut: 360deg; } }
+@keyframes pbi-denyut { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+@keyframes pbi-napas { 0%, 100% { box-shadow: 0 34px 80px -16px rgba(0, 0, 0, .82), 0 0 40px rgba(178, 80, 255, .18), inset 0 1px 0 rgba(231, 200, 255, .16); } 50% { box-shadow: 0 34px 80px -16px rgba(0, 0, 0, .82), 0 0 80px rgba(182, 90, 255, .42), inset 0 1px 0 rgba(231, 200, 255, .16); } }
+@keyframes pbi-napas-ikon { 0%, 100% { box-shadow: 0 0 0 3px #190826, 0 0 0 5.5px #e8cd8c, 0 0 0 9px rgba(174, 70, 255, .18), 0 0 34px rgba(178, 80, 255, .5), inset 0 -9px 16px rgba(36, 6, 60, .6), inset 0 4px 9px rgba(235, 210, 255, .5); } 50% { box-shadow: 0 0 0 3px #190826, 0 0 0 5.5px #f3dca0, 0 0 0 11px rgba(182, 90, 255, .28), 0 0 56px rgba(187, 100, 255, .75), inset 0 -9px 16px rgba(36, 6, 60, .6), inset 0 4px 9px rgba(235, 210, 255, .5); } }
+
+@media (prefers-reduced-motion: reduce) {
+  body .pb-backdrop.pb-ikut .pb-card, body .pb-backdrop.pb-ikut .pb-ikon, body .pb-backdrop.pb-ikut::after,
+}
+
+/* ikon kalender silang di medali */
+.pb-kal { width: 70px; height: 70px; overflow: visible; filter: drop-shadow(0 2px 4px rgba(30, 6, 60, .6)) drop-shadow(0 0 6px rgba(255, 236, 190, .5)); }
+.pb-kal-badan { fill: rgba(255, 255, 255, .07); }
+.pb-kal-badan, .pb-kal-garis, .pb-kal-silang { stroke: url(#pbi-grad); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pb-kal-garis { fill: none; }
+.pb-kal-silang { fill: none; stroke-width: 6.5; stroke-dasharray: 60; stroke-dashoffset: 60; animation: pbi-gambar .7s cubic-bezier(.5, 0, .2, 1) 1.1s forwards; }
+@keyframes pbi-gambar { to { stroke-dashoffset: 0; } }
+@media (max-width: 420px) { .pb-kal { width: 62px; height: 62px; } }
+@media (prefers-reduced-motion: reduce) { .pb-kal-silang { animation: none !important; stroke-dashoffset: 0; } }

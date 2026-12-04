@@ -60,6 +60,8 @@ const BelumUjian = (function () {
     return true;
   }
 
+  // Lingkup tindakan massal = kelas + kata pencarian yang sedang aktif (supaya label tidak menyesatkan)
+  const lingkup = () => (S.kelas ? 'kelas ' + S.kelas : 'semua kelas') + (norm(S.cari) ? ' · pencarian "' + String(S.cari).trim() + '"' : '');
   const tersaring = () => {
     const q = norm(S.cari);
     return S.daftar.filter(s => (!S.kelas || kelasDari(s) === S.kelas) && (!q || norm(s.nama).indexOf(q) >= 0));
@@ -102,8 +104,8 @@ const BelumUjian = (function () {
         <select id="bu-kelas" title="Filter kelas" onchange="BelumUjian.kelasUbah(this.value)">${pilihan}</select>
       </div>
       <div class="bu-massal">
-        <button type="button" class="bu-btn-besar bu-blokir-semua" ${bebas.length ? '' : 'disabled'} onclick="BelumUjian.blokirSemua()"><i class="fa-solid fa-user-lock"></i><span>Blokir Semua yang Belum Mengerjakan<small>${bebas.length} akun${S.kelas ? ' · kelas ' + esc(S.kelas) : ''}</small></span></button>
-        <button type="button" class="bu-btn-besar bu-buka-semua" ${diblok.length ? '' : 'disabled'} onclick="BelumUjian.bukaSemua()"><i class="fa-solid fa-lock-open"></i><span>Buka Semua Blokir<small>${diblokTanda.length} akun${diblok.length > diblokTanda.length ? ' (+' + (diblok.length - diblokTanda.length) + ' blokir lain tetap)' : ''}${S.kelas ? ' · kelas ' + esc(S.kelas) : ''}</small></span></button>
+        <button type="button" class="bu-btn-besar bu-blokir-semua" ${bebas.length ? '' : 'disabled'} onclick="BelumUjian.blokirSemua()"><i class="fa-solid fa-user-lock"></i><span>Blokir Semua yang Belum Mengerjakan<small>${bebas.length} akun · ${esc(lingkup())}</small></span></button>
+        <button type="button" class="bu-btn-besar bu-buka-semua" ${diblok.length ? '' : 'disabled'} onclick="BelumUjian.bukaSemua()"><i class="fa-solid fa-lock-open"></i><span>Buka Semua Blokir<small>${diblokTanda.length} akun${diblok.length > diblokTanda.length ? ' (+' + (diblok.length - diblokTanda.length) + ' blokir lain tetap)' : ''} · ${esc(lingkup())}</small></span></button>
       </div>
       ${tampil.length ? `<ul class="bu-daftar">${baris}</ul>` : `<div class="bu-kosong"><i class="fa-solid fa-champagne-glasses"></i><b>${S.daftar.length ? 'Tidak ada siswa yang cocok dengan filter.' : 'Semua siswa sudah mengerjakan ujian ini.'}</b><span>${S.daftar.length ? 'Ubah kelas atau kata pencarian.' : 'Tidak ada yang perlu diblokir.'}</span></div>`}`;
   }
@@ -164,7 +166,7 @@ const BelumUjian = (function () {
   const blokirSemua = () => jalankan(async () => {
     const target = tersaring().filter(s => !s.blokir);
     if (!target.length) { toast('Tidak ada akun yang bisa diblokir.', 'error'); return; }
-    const label = S.kelas ? `kelas ${S.kelas}` : 'semua kelas';
+    const label = lingkup();
     const alasan = await Dialog.input({
       judul: 'Blokir Semua yang Belum Mengerjakan?', tipe: 'danger', ikon: 'fa-user-lock',
       pesan: `**${target.length} siswa** di ${label} belum mengerjakan **${S.judul}**. Akun mereka akan diblokir sampai blokirnya dibuka.`,
@@ -184,15 +186,16 @@ const BelumUjian = (function () {
     const target = terblokir.filter(s => s.blokirUjianId === S.ujianId);
     const lain = terblokir.filter(s => s.blokirUjianId !== S.ujianId);
     if (!terblokir.length) { toast('Tidak ada blokir untuk dibuka.', 'error'); return; }
-    const label = S.kelas ? `kelas ${S.kelas}` : 'semua kelas';
-    const catatLain = lain.length ? `\n\n**${lain.length} akun** diblokir dengan cara lain (manual, sebab lain, atau karena ujian lain) dan **tidak ikut dibuka**. Buka satu per satu lewat tombol Buka Blokir bila perlu.` : '';
+    const label = lingkup();
+    const ringkas = `**${target.length} akun** akan dibuka, **${lain.length} akun** diblokir dengan cara lain (manual, sebab lain, atau ujian lain) tidak ikut dibuka.`;
+    const catatLain = lain.length ? '\n\nBuka satu per satu lewat tombol Buka Blokir di baris masing-masing bila perlu.' : '';
     if (!target.length) {
-      await Dialog.info({ judul: 'Tidak Ada Blokir untuk Dibuka', tipe: 'info', pesan: `Di ${label} tidak ada akun yang diblokir lewat jendela ini.${catatLain}` });
+      await Dialog.info({ judul: 'Tidak Ada Blokir untuk Dibuka', tipe: 'info', pesan: `Di ${label} tidak ada akun yang diblokir lewat jendela ini.\n\n${ringkas}${catatLain}` });
       return;
     }
     if (!(await Dialog.konfirmasi({
       judul: 'Buka Semua Blokir?', tipe: 'success', ikon: 'fa-lock-open',
-      pesan: `Blokir **${target.length} akun** di ${label} yang diblokir karena belum mengerjakan **${S.judul}** akan dibuka.${catatLain}`,
+      pesan: `Lingkup: ${label} · ujian **${S.judul}**.\n\n${ringkas}${catatLain}`,
       daftar: target.map(s => `${s.nama} (${kelasDari(s)})${s.blokirAlasan ? ' — ' + s.blokirAlasan : ''}`),
       teksYa: `Buka ${target.length} Blokir`
     }))) return;

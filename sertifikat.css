@@ -1,0 +1,119 @@
+/* ============================================================================
+   SERTIFIKAT (v43z180) — gaya menu Sertifikat di Portal Guru (#tab-sertifikat) dan Portal Siswa (#sw-screen .sg-s-*).
+   Hanya dipakai berkas baru sertifikat.js; tidak mengubah gaya menu lain.
+   ============================================================================ */
+#guru-portal #sidebar-guru .nav-tab[data-tab="tab-sertifikat"] { --ic1: #f6c453; --ic2: #b7791f; }
+#tab-sertifikat .sg-kosong { padding: 1.6rem 1rem; text-align: center; color: #6c757d; font-size: .9rem; line-height: 1.6; }
+#tab-sertifikat .sg-atas { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+#tab-sertifikat .sg-aktif { display: flex; align-items: center; gap: .8rem; }
+#tab-sertifikat .sg-aktif b { display: block; font-size: .95rem; color: #0f2a52; }
+#tab-sertifikat .sg-aktif small { display: block; color: #6c757d; font-size: .78rem; max-width: 460px; line-height: 1.45; }
+#tab-sertifikat .sg-aksi-atas { display: flex; gap: .6rem; flex-wrap: wrap; }
+#tab-sertifikat .sg-sakelar { position: relative; display: inline-block; width: 52px; height: 30px; flex: 0 0 auto; cursor: pointer; }
+#tab-sertifikat .sg-sakelar.kecil { width: 42px; height: 24px; }
+#tab-sertifikat .sg-sakelar input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+#tab-sertifikat .sg-geser { position: absolute; inset: 0; border-radius: 999px; background: #c9d1de; transition: background .2s; }
+#tab-sertifikat .sg-geser::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.3); transition: transform .2s; }
+#tab-sertifikat .sg-sakelar.kecil .sg-geser::after { width: 18px; height: 18px; }
+#tab-sertifikat .sg-sakelar input:checked + .sg-geser { background: linear-gradient(135deg, #17874f, #34c079); }
+#tab-sertifikat .sg-sakelar input:checked + .sg-geser::after { transform: translateX(22px); }
+#tab-sertifikat .sg-sakelar.kecil input:checked + .sg-geser::after { transform: translateX(18px); }
+#tab-sertifikat .sg-primer, .sert-modal .sg-primer { border: 0; cursor: pointer; border-radius: 10px; padding: .55rem 1.05rem; font-weight: 700; font-size: .86rem; color: #fff; background: linear-gradient(135deg, #14284b, #1f5fa8); box-shadow: 0 8px 16px -10px rgba(20,40,75,.8); display: inline-flex; align-items: center; gap: .45rem; }
+#tab-sertifikat .sg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin: 0 0 1rem; }
+#tab-sertifikat .sg-stat { position: relative; overflow: hidden; background: #fff; border: 1px solid #e3e8ef; border-radius: 16px; padding: .85rem 1rem; box-shadow: 0 4px 14px -8px rgba(18,42,82,.25); }
+#tab-sertifikat .sg-stat::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--st, #2563eb); }
+#tab-sertifikat .sg-stat b { display: block; font-size: 1.7rem; line-height: 1.2; font-weight: 800; color: #0f2a52; }
+#tab-sertifikat .sg-stat span { font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5b7396; }
+#tab-sertifikat .sg-stat small { display: block; margin-top: .15rem; color: #6c757d; font-size: .74rem; }
+#tab-sertifikat .sg-chips { display: flex; flex-wrap: wrap; gap: .55rem; margin: 0 0 1rem; }
+#tab-sertifikat .sg-chip { border: 1px solid #d5deec; background: #fff; color: #1d3557; border-radius: 999px; padding: .45rem 1rem; font-size: .84rem; font-weight: 700; cursor: pointer; }
+#tab-sertifikat .sg-chip.on { background: linear-gradient(135deg, #14284b, #1f5fa8); color: #fff; border-color: transparent; }
+#tab-sertifikat .sg-info { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border-radius: 12px; background: #fff8e6; border: 1px solid #ecd48c; color: #5c4510; font-size: .84rem; line-height: 1.55; margin-bottom: .9rem; }
+#tab-sertifikat .sg-info i { margin-top: .2rem; color: #b7791f; }
+#tab-sertifikat .sg-filter { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; }
+#tab-sertifikat .sg-filter select, #tab-sertifikat .sg-filter input { flex: 1 1 200px; min-width: 0; }
+#tab-sertifikat .sg-tabel-bungkus { overflow-x: auto; border: 1px solid #e3e8ef; border-radius: 12px; }
+#tab-sertifikat .sg-tabel { width: 100%; border-collapse: collapse; font-size: .84rem; }
+#tab-sertifikat .sg-tabel th { background: #f3f6fb; color: #33445f; text-align: left; padding: .55rem .7rem; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+#tab-sertifikat .sg-tabel td { padding: .5rem .7rem; border-top: 1px solid #edf0f5; vertical-align: middle; }
+#tab-sertifikat .sg-aksi-sel { white-space: nowrap; }
+#tab-sertifikat .sg-aksi-sel button { padding: .3rem .6rem; }
+#tab-sertifikat .sg-lencana { display: inline-block; padding: .1rem .6rem; border-radius: 999px; background: #fff4d6; color: #8a5a00; font-weight: 700; font-size: .74rem; white-space: nowrap; }
+#tab-sertifikat .sg-lencana.sg-abu { background: #eef1f6; color: #7b8798; }
+#tab-sertifikat .sg-kecil { font-size: .76rem; color: #6c757d; line-height: 1.5; margin: .35rem 0; }
+#tab-sertifikat .sg-kartu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; }
+#tab-sertifikat .sg-kartu { border: 1px solid #e3e8ef; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px -8px rgba(18,42,82,.25); }
+#tab-sertifikat .sg-kartu.mati { opacity: .55; }
+#tab-sertifikat .sg-mini { background: #eef1f6; line-height: 0; }
+#tab-sertifikat .sg-mini canvas { width: 100%; height: auto; display: block; }
+#tab-sertifikat .sg-kartu-isi { padding: .8rem .95rem 1rem; display: grid; gap: .5rem; }
+#tab-sertifikat .sg-kartu-h { display: flex; align-items: center; gap: .6rem; }
+#tab-sertifikat .sg-kartu-h b { font-size: 1rem; color: #0f2a52; }
+#tab-sertifikat .sg-nama { flex: 1 1 auto; min-width: 0; font-weight: 700; }
+#tab-sertifikat .sg-baris { display: flex; gap: .6rem; flex-wrap: wrap; align-items: flex-end; }
+#tab-sertifikat .sg-baris label { flex: 1 1 140px; display: grid; gap: .2rem; font-size: .76rem; font-weight: 700; color: #5b7396; }
+#tab-sertifikat .sg-bahaya { color: #c0334a; }
+#tab-sertifikat .sg-tombol-bawah { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: space-between; margin-top: 1rem; }
+#tab-sertifikat .sg-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.4rem; }
+#tab-sertifikat .sg-h { margin: .2rem 0 .6rem; font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #5b7396; }
+#tab-sertifikat .sg-blok { display: grid; gap: .25rem; margin: 0 0 .65rem; font-size: .78rem; font-weight: 700; color: #33445f; }
+#tab-sertifikat .sg-blok input { font-weight: 400; }
+#tab-sertifikat .sg-cek { display: flex; gap: .5rem; align-items: flex-start; margin: .3rem 0; font-size: .84rem; line-height: 1.45; cursor: pointer; }
+#tab-sertifikat .sg-cek input { width: auto; margin-top: .22rem; flex: 0 0 auto; }
+#tab-sertifikat .sg-daftar-cek { max-height: 220px; overflow: auto; border: 1px solid #e3e8ef; border-radius: 10px; padding: .4rem .7rem; background: #fbfcfe; }
+#tab-sertifikat .sg-ttd-kotak { min-height: 130px; border: 2px dashed #c8d2e2; border-radius: 12px; display: grid; place-items: center; background: #fff; margin-bottom: .6rem; color: #8a96a8; font-size: .84rem; padding: .5rem; }
+#tab-sertifikat .sg-ttd-kotak img { max-width: 100%; max-height: 120px; }
+#tab-sertifikat .sg-unggah { position: relative; display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; overflow: hidden; border: 1px solid #d5deec; border-radius: 10px; padding: .5rem .9rem; font-weight: 600; font-size: .86rem; background: #fff; color: #1d3557; }
+#tab-sertifikat .sg-unggah input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+#tab-sertifikat .sg-cap-kotak { border: 1px solid #e3e8ef; border-radius: 12px; background: #fff; display: grid; place-items: center; padding: .8rem; margin: .5rem 0; }
+#tab-sertifikat .sg-cap-kotak canvas { max-width: 220px; max-height: 220px; width: auto; height: auto; }
+/* jendela pratinjau & pilih penerima & papan tanda tangan */
+.sert-modal { position: fixed; inset: 0; z-index: 2147482000; background: rgba(8,16,32,.72); display: grid; place-items: center; padding: 14px; }
+.sert-modal-isi { width: min(1120px, 100%); max-height: 94vh; overflow: auto; background: #fff; border-radius: 18px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); display: flex; flex-direction: column; }
+.sert-modal-isi.kecil { width: min(560px, 100%); }
+.sert-modal-kepala { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .8rem 1rem; border-bottom: 1px solid #edf0f5; color: #0f2a52; }
+.sert-x { border: 0; width: 34px; height: 34px; border-radius: 50%; background: #eef1f6; cursor: pointer; font-size: 1rem; color: #33445f; }
+.sert-modal-kanvas { padding: .8rem; background: #eef1f6; text-align: center; }
+.sert-besar { max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 10px 30px -12px rgba(0,0,0,.5); }
+.sert-muat { padding: 3rem 1rem; color: #6c757d; font-size: .9rem; }
+.sert-modal-aksi { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; padding: .8rem 1rem; border-top: 1px solid #edf0f5; }
+.sg-pilih-daftar { max-height: 52vh; overflow: auto; margin: .4rem 1rem; display: grid; gap: .1rem; }
+.sg-pilih-daftar label { display: flex; align-items: center; gap: .55rem; padding: .35rem .3rem; border-bottom: 1px solid #f0f2f6; font-size: .88rem; cursor: pointer; }
+.sg-pilih-daftar input { width: auto; }
+.sg-pilih-daftar small { color: #6c757d; margin-left: auto; }
+.sg-pad-bungkus { margin: .4rem 1rem; border: 2px dashed #c8d2e2; border-radius: 12px; background: #fff; line-height: 0; }
+.sg-pad-bungkus canvas { width: 100%; height: auto; display: block; border-radius: 10px; cursor: crosshair; }
+/* portal siswa */
+#sw-screen .sg-s-muat { padding: 2rem 1rem; text-align: center; color: #6c757d; }
+#sw-screen .sg-s-kosong { padding: 2rem 1.2rem; text-align: center; display: grid; gap: .4rem; justify-items: center; color: #44505e; }
+#sw-screen .sg-s-kosong i { font-size: 2.4rem; color: #c9a24a; }
+#sw-screen .sg-s-kosong b { font-size: 1.05rem; color: #14284b; }
+#sw-screen .sg-s-kosong p { max-width: 520px; margin: 0; font-size: .88rem; line-height: 1.65; }
+#sw-screen .sg-s-info { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .9rem 1.1rem; border-radius: 16px; background: linear-gradient(135deg, #fff8e0, #fdecb5); border: 1px solid #e8cf80; color: #5c4510; }
+#sw-screen .sg-s-info > i { font-size: 1.6rem; color: #b7791f; }
+#sw-screen .sg-s-info > div { flex: 1 1 200px; display: grid; }
+#sw-screen .sg-s-info b { color: #14284b; }
+#sw-screen .sg-s-info span { font-size: .84rem; }
+#sw-screen .sg-s-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+#sw-screen .sg-s-kartu { padding: 0; overflow: hidden; display: grid; }
+#sw-screen .sg-s-mini { background: #eef1f6; line-height: 0; }
+#sw-screen .sg-s-mini canvas { width: 100%; height: auto; display: block; }
+#sw-screen .sg-s-isi { padding: .8rem 1rem 1rem; display: grid; gap: .35rem; }
+#sw-screen .sg-s-isi b { color: #14284b; font-size: 1rem; }
+#sw-screen .sg-s-isi small { color: #6c757d; font-size: .76rem; }
+#sw-screen .sg-s-aksi { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .3rem; }
+#sw-screen .sg-s-aksi .sw-btn { flex: 1 1 auto; justify-content: center; }
+#sw-screen .sg-s-primer { background: #14284b; color: #fff; border-color: #14284b; }
+@media (max-width: 640px) {
+  #tab-sertifikat .sg-kartu-grid { grid-template-columns: minmax(0, 1fr); }
+  #tab-sertifikat .sg-aksi-atas { width: 100%; }
+  #tab-sertifikat .sg-aksi-atas > button { flex: 1 1 auto; justify-content: center; }
+  #sw-screen .sg-s-grid { grid-template-columns: minmax(0, 1fr); }
+  .sert-modal { padding: 6px; }
+}
+/* v43z181 — panel desain per kategori */
+#tab-sertifikat .sg-desain { border: 1px solid #e3e8ef; border-radius: 12px; padding: .65rem .7rem; background: #fbfcfe; display: grid; gap: .5rem; }
+#tab-sertifikat .sg-desain-h { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5b7396; }
+#tab-sertifikat .sg-desain-h i { color: #b7791f; margin-right: .3rem; }
+#tab-sertifikat .sg-baris label input[type="text"], #tab-sertifikat .sg-baris label select { width: 100%; }
+#tab-sertifikat .sg-warna input[type="color"] { width: 100%; height: 38px; padding: 2px; border-radius: 8px; border: 1px solid #d5deec; background: #fff; cursor: pointer; }

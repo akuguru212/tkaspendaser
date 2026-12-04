@@ -2732,6 +2732,11 @@ async function api(action, payload) {
 // perlu deploy Google Apps Script terlebih dahulu.
 // ============================================================================
 // Alasan bawaan blokir massal (harus sama dengan ALASAN_TIDAK_IKUT di Code.gs); guru boleh menggantinya saat memblokir.
+// Alasan blokir yang DITAMPILKAN KE SISWA: tanpa lama pengerjaan / batas minimal waktu (juga untuk data blokir versi lama).
+function alasanBlokirSiswa_(alasan) {
+  if (typeof PopupBlokir !== 'undefined' && PopupBlokir.bersih) return PopupBlokir.bersih(alasan);
+  return String(alasan || '').replace(/\s*\([^()]*(batas\s+minimal|selesai\s+dalam)[^()]*\)/gi, '').replace(/\s+$/, '');
+}
 const ALASAN_TIDAK_IKUT = 'Belum pernah mengikuti ujian';
 function pesanGagalMassal_(error) {
   return /Aksi tidak dikenal/i.test(String(error)) ? 'Code.gs di server belum diperbarui. Deploy ulang Code.gs (New version) dulu.' : 'Gagal: ' + error;
@@ -2979,11 +2984,16 @@ const LocalBackend = (function () {
       if (aktif.indexOf(normKelas_(kelas)) >= 0) return { ok: true };
       return { ok: false, error: 'Token ujian ini belum diaktifkan untuk kelas ' + (kelas.trim() || 'Anda') + '. Tunggu jadwal dari guru/pengawas.' };
     }
+  function jenisBlokirLokal_(s) { // 'tidak_ikut' | 'cepat' | '' (blokir manual) -> menentukan tema pop up siswa
+    const m = String(s.blokir_massal || '').toLowerCase(), al = String(s.blokir_alasan || '');
+    if (m === 'ya' || m.indexOf('ujian:') === 0 || al === ALASAN_TIDAK_IKUT) return 'tidak_ikut';
+    return /^\s*Terdeteksi mengerjakan soal tidak serius/i.test(al) ? 'cepat' : '';
+  }
   function infoBlokirLokal(s) {
-    return { aktif: !!s && String(s.blokir || '').toLowerCase() === 'ya', alasan: (s && s.blokir_alasan) || '', sejak: (s && s.blokir_sejak) || '' };
+    return { aktif: !!s && String(s.blokir || '').toLowerCase() === 'ya', alasan: alasanBlokirSiswa_((s && s.blokir_alasan) || ''), jenis: s ? jenisBlokirLokal_(s) : '', sejak: (s && s.blokir_sejak) || '' };
   }
   function pesanBlokirLokal(b) {
-    return 'Akun Anda sedang diblokir oleh guru, jadi belum bisa mengikuti ujian.' + (b.alasan ? ' Alasan: ' + b.alasan + '.' : '') + ' Hubungi guru untuk membuka blokir.';
+    return 'Akun Anda sedang diblokir oleh guru, jadi belum bisa mengikuti ujian.' + (b.alasan ? ' Alasan: ' + alasanBlokirSiswa_(b.alasan) + '.' : '') + ' Hubungi guru untuk membuka blokir.';
   }
 
   // ==========================================================================
@@ -3085,9 +3095,11 @@ const LocalBackend = (function () {
         if (role === 'siswa') {
           const siswa = D.siswa.find(s => String(s.username).trim().toLowerCase() === username.toLowerCase() && String(s.password).trim() === password.trim());
           if (!siswa) return { ok: false, error: 'Username atau password siswa salah.' };
+          // Akun dinonaktifkan sementara (tidak pernah ikut ujian): tolak saat login (sama seperti server).
+          if (String(siswa.nonaktif || '').toLowerCase() === 'ya') return { ok: false, nonaktif: true, nama: siswa.nama, error: 'Akun Anda dinonaktifkan sementara. Silakan hubungi guru untuk mengaktifkannya kembali.' };
           // Akun diblokir: tolak saat login (sama seperti server), alasan guru ditampilkan di form login.
           const blokirLogin = infoBlokirLokal(siswa);
-          if (blokirLogin.aktif) return { ok: false, blokir: true, blokirInfo: blokirLogin, nama: siswa.nama, error: 'Akun Anda sedang diblokir oleh guru, sehingga tidak dapat masuk.' + (String(blokirLogin.alasan || '').trim() ? ' Alasan: ' + String(blokirLogin.alasan).trim() + '.' : '') + ' Silakan hubungi guru untuk membuka blokir.' };
+          if (blokirLogin.aktif) return { ok: false, blokir: true, blokirInfo: Object.assign({}, blokirLogin, { alasan: alasanBlokirSiswa_(blokirLogin.alasan) }), nama: siswa.nama, error: 'Akun Anda sedang diblokir oleh guru, sehingga tidak dapat masuk.' + (alasanBlokirSiswa_(blokirLogin.alasan).trim() ? ' Alasan: ' + alasanBlokirSiswa_(blokirLogin.alasan).trim() + '.' : '') + ' Silakan hubungi guru untuk membuka blokir.' };
           const lockAktif = D.config.deviceLockAktif !== false; // default Aktif (perilaku lama) kecuali sudah pernah dimatikan
           const now = new Date();
           const lastPing = siswa.last_ping ? new Date(siswa.last_ping) : null;
@@ -3394,7 +3406,7 @@ const LocalBackend = (function () {
         if (!data.siswaId || !siswaMap[data.siswaId]) return { ok: false, error: 'Akun siswa tidak dikenali.' };
         const ujianMap = {}; D.ujian.forEach(x => { ujianMap[x.id] = x; });
         const sesiFinal = D.sesi.filter(s => s.status === 'selesai' && s.nilai !== '' && s.nilai !== null && s.nilai !== undefined && !isNaN(Number(s.nilai)));
-        return clone({ ok: true, riwayat: ptSusunRiwayat_(D.sesi, ujianMap, siswaMap, data.siswaId), lb: ptHitungLeaderboard_(sesiFinal, ujianMap, siswaMap, data.siswaId) });
+        return clone({ ok: true, riwayat: ptSusunRiwayat_(D.sesi, ujianMap, siswaMap, data.siswaId), lb: ptHitungLeaderboard_(sesiFinal.filter(s => { try { return !(JSON.parse((D.config || {}).lbKecuali || '[]') || []).some(x => x.k === 'id:' + s.siswa_id); } catch (e) { return true; } }), ujianMap, siswaMap, data.siswaId) });
       }
       // ANALISIS MATERI (per topik) -- setara actionGetAnalisisMateri_ di Code.gs (bentuk data sama persis).
       case 'getAnalisisMateri': {
@@ -3623,6 +3635,7 @@ const LocalBackend = (function () {
           nisn: String(s.nisn || ''), jenis_kelamin: s.jenis_kelamin || '', tempat_lahir: s.tempat_lahir || '', tanggal_lahir: s.tanggal_lahir || '',
           online: !!s.device_id, deviceId: s.device_id || '', lastPing: s.last_ping || '',
           blokir: infoBlokirLokal(s).aktif, blokirAlasan: s.blokir_alasan || '', blokirSejak: s.blokir_sejak || '',
+          nonaktif: String(s.nonaktif || '').toLowerCase() === 'ya',
           blokirMassal: infoBlokirLokal(s).aktif && String(s.blokir_massal || '').indexOf('ujian:') !== 0 && (s.blokir_massal === 'ya' || s.blokir_alasan === ALASAN_TIDAK_IKUT),
           blokirBelumUjian: infoBlokirLokal(s).aktif && String(s.blokir_massal || '').indexOf('ujian:') === 0,
           blokirUjianId: infoBlokirLokal(s).aktif && String(s.blokir_massal || '').indexOf('ujian:') === 0 ? String(s.blokir_massal).slice(6) : '',
@@ -3658,6 +3671,24 @@ const LocalBackend = (function () {
         const pilih = new Set(JSON.parse(data.siswaIds || '[]').map(String));
         const target = D.siswa.filter(s => pilih.has(String(s.id)) && s.blokir === 'ya' && String(s.blokir_massal || '').indexOf('ujian:') !== 0 && (s.blokir_massal === 'ya' || s.blokir_alasan === ALASAN_TIDAK_IKUT));
         target.forEach(s => { s.blokir = ''; s.blokir_alasan = ''; s.blokir_sejak = ''; s.blokir_massal = ''; });
+        simpan();
+        return { ok: true, count: target.length };
+      }
+      case 'nonaktifkanTidakIkut': {
+        const kelas = String(data.kelas || '').trim();
+        const pernah = new Set(D.sesi.map(x => String(x.siswa_id)));
+        let target = D.siswa.filter(s => (!kelas || String(s.kelas || '').trim() === kelas) && !pernah.has(String(s.id)) && String(s.nonaktif || '').toLowerCase() !== 'ya');
+        if (!data.siswaIds) return { ok: true, data: target.map(s => ({ id: s.id, nama: s.nama, kelas: s.kelas })) };
+        const pilih = new Set(JSON.parse(data.siswaIds).map(String));
+        target = target.filter(s => pilih.has(String(s.id)));
+        target.forEach(s => { s.nonaktif = 'ya'; });
+        simpan();
+        return { ok: true, count: target.length };
+      }
+      case 'aktifkanSiswa': {
+        const pilih = new Set(JSON.parse(data.siswaIds || '[]').map(String));
+        const target = D.siswa.filter(s => pilih.has(String(s.id)) && String(s.nonaktif || '').toLowerCase() === 'ya');
+        target.forEach(s => { s.nonaktif = ''; });
         simpan();
         return { ok: true, count: target.length };
       }
@@ -3799,6 +3830,43 @@ const LocalBackend = (function () {
       case 'getBranding': {
         const c = D.config || {};
         return { ok: true, branding: { namaAplikasi: c.namaAplikasi || '', logoUrl: c.logoUrl || '' } };
+      }
+      case 'getLbKecuali': {
+        let arr = []; try { arr = JSON.parse((D.config || {}).lbKecuali || '[]') || []; } catch (e) { arr = []; }
+        return { ok: true, data: arr };
+      }
+      case 'simpanLbKecuali': {
+        let arr; try { arr = JSON.parse(String(data.isi || '[]')); } catch (e) { return { ok: false, error: 'Data tidak sah.' }; }
+        if (!Array.isArray(arr)) return { ok: false, error: 'Data tidak sah.' };
+        D.config = D.config || {}; D.config.lbKecuali = JSON.stringify(arr.filter(x => x && /^id:/.test(String(x.k || '')))); simpan();
+        return { ok: true };
+      }
+      case 'getSertifikatGuru': {
+        const x = ((D.config || {}).sert || {})[String(data.guruId || '')] || {};
+        return { ok: true, pengaturan: x.set || '', gambar: x.img || '', penerima: x.pen || '' };
+      }
+      case 'simpanSertifikat': {
+        const id = String(data.guruId || ''); if (!id) return { ok: false, error: 'Guru tidak dikenali.' };
+        try { JSON.parse(String(data.isi || '')); } catch (e) { return { ok: false, error: 'Data sertifikat tidak sah.' }; }
+        D.config.sert = D.config.sert || {}; const x = D.config.sert[id] = D.config.sert[id] || {};
+        const peta = { pengaturan: 'set', gambar: 'img', penerima: 'pen' }; if (!peta[data.bagian]) return { ok: false, error: 'Bagian tidak dikenal.' };
+        x[peta[data.bagian]] = String(data.isi); simpan();
+        return { ok: true };
+      }
+      case 'getSertifikatSaya': {
+        if (!data.siswaId) return { ok: false, error: 'Akun siswa tidak dikenali.' };
+        try { if ((JSON.parse((D.config || {}).lbKecuali || '[]') || []).some(x => x.k === 'id:' + data.siswaId)) return { ok: true, data: [], aktif: [] }; } catch (e) { /* abaikan */ }
+        const hasil = [], aktif = [], sert = (D.config || {}).sert || {};
+        Object.keys(sert).forEach(gid => {
+          let set, pen; try { set = JSON.parse(sert[gid].set || 'null'); } catch (e) { return; }
+          if (!set || !set.aktif) return;
+          try { pen = JSON.parse(sert[gid].pen || '[]'); } catch (e) { pen = []; }
+          aktif.push({ kelas: String(set.kelas || '9'), nilaiLulus: Number(set.nilaiLulus) || 0 });
+          const milik = pen.filter(p => String(p.s) === String(data.siswaId)); if (!milik.length) return;
+          let img = {}; try { img = JSON.parse(sert[gid].img || '{}'); } catch (e) { img = {}; }
+          hasil.push({ guruId: gid, set, ttd: String(img.ttd || ''), penerima: milik });
+        });
+        return { ok: true, data: hasil, aktif };
       }
       case 'cekToken': {
         const sBlokirCek = data.siswaId ? D.siswa.find(x => x.id === data.siswaId) : null;
@@ -3957,7 +4025,7 @@ const LocalBackend = (function () {
         if (data.cepat) { sesi.cepat_json = String(data.cepat).slice(0, 3000); simpan(); }
         if (kenaBlokir) {
           const menitPakai = Math.max(0, Math.round(pakaiSub / 6000) / 10), teks = pakaiSub < 60000 ? Math.max(1, Math.round(pakaiSub / 1000)) + ' detik' : String(menitPakai).replace('.', ',') + ' menit';
-          const alasanOto = 'Terdeteksi mengerjakan soal tidak serius atau asal jawab (' + String(ujSub.judul || 'ujian') + ' selesai dalam ' + teks + '; batas minimal ' + minSub + ' menit)';
+          const alasanOto = 'Terdeteksi mengerjakan soal tidak serius atau asal jawab pada ' + String(ujSub.judul || 'ujian') + '.'; // dilihat siswa: tanpa lama pengerjaan & batas minimal (rincian untuk guru ada di cepat_json)
           let oc = null; try { oc = sesi.cepat_json ? JSON.parse(sesi.cepat_json) : null; } catch (e) { oc = null; }
           if (!oc || typeof oc !== 'object') oc = { v: 1, w: 0, t: 0, r: 0, n: 0, k: 0, m: 0, d: 0, a: [], no: [] };
           oc.t = 1; oc.b = 1; oc.m = menitPakai; oc.d = durSub;
@@ -3967,7 +4035,7 @@ const LocalBackend = (function () {
           const sejakOto = new Date().toISOString();
           if (sSub) { sSub.blokir = 'ya'; sSub.blokir_alasan = alasanOto; sSub.blokir_sejak = sejakOto; sSub.blokir_massal = ''; }
           simpan();
-          return { ok: true, nilai: hasil.nilai, lulus: hasil.lulus, blokirOtomatis: true, blokirInfo: { aktif: true, alasan: alasanOto, sejak: sejakOto } };
+          return { ok: true, nilai: hasil.nilai, lulus: hasil.lulus, blokirOtomatis: true, blokirInfo: { aktif: true, alasan: alasanOto, jenis: 'cepat', sejak: sejakOto } };
         }
         return { ok: true, nilai: hasil.nilai, lulus: hasil.lulus, detail: hasil.detail, buktiOrek: modeBuktiSub };
       }
@@ -4153,6 +4221,13 @@ const Auth = {
     try {
       const res = await api('login', { role: state.role, username, password, deviceId: state.deviceId });
       if (!res.ok) {
+        // Akun dinonaktifkan sementara: login ditolak, pesan tampil sebagai dialog di halaman login.
+        if (res.nonaktif && typeof Dialog !== 'undefined') {
+          errEl.textContent = '';
+          document.getElementById('login-password').value = '';
+          await Dialog.info({ judul: 'Akun Dinonaktifkan Sementara', tipe: 'info', ikon: 'fa-user-clock', pesan: `Akun${res.nama ? ' **' + res.nama + '**' : ''} sedang dinonaktifkan sementara karena belum pernah mengikuti ujian. Silakan hubungi guru untuk mengaktifkannya kembali.` });
+          return;
+        }
         // Akun diblokir: login ditolak (tidak ada sesi/dashboard), tetapi alasan guru tampil sebagai pop up di halaman login.
         if (res.blokir && res.blokirInfo && typeof PopupBlokir !== 'undefined') {
           errEl.textContent = '';
@@ -7604,7 +7679,7 @@ const Guru = {
         <td class="sw-nama">${escapeHtml_(s.nama)}</td>
         <td class="sw-nisn">${escapeHtml_(s.nisn || '')}</td>
         <td class="sw-kelas"><span class="sw-kelas-pil">${escapeHtml_(s.kelas)}</span></td>
-        <td class="sw-status"><span class="badge sw-st sw-st-${st} ${kelasBadge}" title="${s.lastPing ? 'Aktif terakhir: ' + escapeHtml_(formatSudahBerapaLama(s.lastPing)) : 'Belum ada aktivitas tercatat'}">${labelLogin}</span>${s.online && s.lastPing ? `<div class="sw-waktu">${escapeHtml_(formatSudahBerapaLama(s.lastPing))}</div>` : ''}${s.blokir ? `<div class="sw-blokir-info"><span class="badge no sw-st sw-st-blokir ab-pemicu" role="button" tabindex="0" aria-label="Lihat alasan blokir ${escapeHtml_(s.nama)}" data-ab-alasan="${encodeURIComponent(s.blokirAlasan || '')}" data-ab-sejak="${encodeURIComponent(s.blokirSejak ? formatSudahBerapaLama(s.blokirSejak) : '')}"><i class="fa-solid fa-ban"></i> Diblokir</span></div>` : ''}</td>
+        <td class="sw-status"><span class="badge sw-st sw-st-${st} ${kelasBadge}" title="${s.lastPing ? 'Aktif terakhir: ' + escapeHtml_(formatSudahBerapaLama(s.lastPing)) : 'Belum ada aktivitas tercatat'}">${labelLogin}</span>${s.online && s.lastPing ? `<div class="sw-waktu">${escapeHtml_(formatSudahBerapaLama(s.lastPing))}</div>` : ''}${s.blokir ? `<div class="sw-blokir-info"><span class="badge no sw-st sw-st-blokir ab-pemicu" role="button" tabindex="0" aria-label="Lihat alasan blokir ${escapeHtml_(s.nama)}" data-ab-alasan="${encodeURIComponent(s.blokirAlasan || '')}" data-ab-sejak="${encodeURIComponent(s.blokirSejak ? formatSudahBerapaLama(s.blokirSejak) : '')}"><i class="fa-solid fa-ban"></i> Diblokir</span></div>` : ''}${s.nonaktif ? `<div class="sw-blokir-info"><span class="badge warn" title="Akun dinonaktifkan sementara (tidak pernah ikut ujian); tidak dihitung di Rekap Keikutsertaan"><i class="fa-solid fa-user-clock"></i> Nonaktif</span></div>` : ''}</td>
         <td class="aksi">
           ${s.blokir
             ? `<button class="ok small" onclick="Guru.bukaBlokirSiswa('${s.id}')"><i class="fa-solid fa-lock-open"></i> Buka Blokir</button>`
@@ -7814,6 +7889,58 @@ const Guru = {
       if (alasanMassal === null) return; // dibatalkan
       const res = await api('blokirTidakIkut', { kelas, alasan: String(alasanMassal).trim() || ALASAN_TIDAK_IKUT, siswaIds: JSON.stringify(cek.data.map(s => s.id)) });
       if (res.ok) { toast(`${res.count} akun siswa diblokir.`, 'success'); Guru.muatDaftarSiswa(); }
+      else toast(pesanGagalMassal_(res.error), 'error');
+    } finally { if (tombol) tombol.disabled = false; }
+  },
+
+  // Nonaktifkan sementara akun siswa yang SAMA SEKALI tidak pernah ikut ujian (sesuai Filter Kelas): tidak bisa login dan
+  // tidak dihitung di Rekap Keikutsertaan. Datanya tidak dihapus; bisa diaktifkan kembali.
+  async nonaktifkanTidakIkut() {
+    const kelas = document.getElementById('filter-kelas-siswa')?.value || '';
+    const label = kelas ? `kelas ${kelas}` : 'semua kelas';
+    const tombol = document.getElementById('btn-nonaktif-tidak-ikut');
+    if (tombol) { if (tombol.disabled) return; tombol.disabled = true; }
+    try {
+      const cek = await api('nonaktifkanTidakIkut', { kelas });
+      if (!cek.ok) { toast(pesanGagalMassal_(cek.error), 'error'); return; }
+      if (!cek.data.length) {
+        await Dialog.info({ judul: 'Tidak Ada yang Dinonaktifkan', tipe: 'info', pesan: `Di **${label}** tidak ada siswa (yang belum dinonaktifkan) yang sama sekali belum pernah mengikuti ujian.` });
+        return;
+      }
+      if (!(await Dialog.konfirmasi({
+        judul: 'Nonaktifkan Akun Sementara?', tipe: 'danger', ikon: 'fa-user-clock',
+        pesan: `**${cek.data.length} siswa** di ${label} belum pernah mengikuti ujian apa pun. Akun mereka akan **dinonaktifkan sementara**: tidak bisa login dan **tidak muncul di Rekap Keikutsertaan**. Data siswa tidak dihapus dan bisa diaktifkan kembali kapan saja.`,
+        daftar: cek.data.map(s => `${s.nama} (${s.kelas || '-'})`).sort((a, b) => a.localeCompare(b, 'id')),
+        teksYa: `Nonaktifkan ${cek.data.length} Akun`
+      }))) return;
+      const res = await api('nonaktifkanTidakIkut', { kelas, siswaIds: JSON.stringify(cek.data.map(s => s.id)) });
+      if (res.ok) { toast(`${res.count} akun siswa dinonaktifkan sementara.`, 'success'); Guru.muatDaftarSiswa(); }
+      else toast(pesanGagalMassal_(res.error), 'error');
+    } finally { if (tombol) tombol.disabled = false; }
+  },
+
+  // Aktifkan kembali akun yang dinonaktifkan (sesuai Filter Kelas).
+  async aktifkanSiswaNonaktif() {
+    const kelas = document.getElementById('filter-kelas-siswa')?.value || '';
+    const label = kelas ? `kelas ${kelas}` : 'semua kelas';
+    const tombol = document.getElementById('btn-aktifkan-nonaktif');
+    if (tombol) { if (tombol.disabled) return; tombol.disabled = true; }
+    try {
+      const daftar = await api('getDaftarSiswa', {});
+      if (!daftar.ok) { toast('Gagal memuat data siswa: ' + daftar.error, 'error'); return; }
+      const target = daftar.data.filter(s => s.nonaktif && (!kelas || String(s.kelas || '').trim() === kelas.trim()));
+      if (!target.length) {
+        await Dialog.info({ judul: 'Tidak Ada Akun Nonaktif', tipe: 'info', pesan: `Di **${label}** tidak ada akun yang sedang dinonaktifkan.` });
+        return;
+      }
+      if (!(await Dialog.konfirmasi({
+        judul: 'Aktifkan Kembali Akun?', tipe: 'success', ikon: 'fa-user-check',
+        pesan: `**${target.length} akun** di ${label} akan diaktifkan kembali: bisa login lagi dan kembali dihitung di Rekap Keikutsertaan.`,
+        daftar: target.map(s => `${s.nama} (${s.kelas || '-'})`).sort((a, b) => a.localeCompare(b, 'id')),
+        teksYa: `Aktifkan ${target.length} Akun`
+      }))) return;
+      const res = await api('aktifkanSiswa', { siswaIds: JSON.stringify(target.map(s => s.id)) });
+      if (res.ok) { toast(`${res.count} akun diaktifkan kembali.`, 'success'); Guru.muatDaftarSiswa(); }
       else toast(pesanGagalMassal_(res.error), 'error');
     } finally { if (tombol) tombol.disabled = false; }
   },
@@ -8883,13 +9010,13 @@ const Siswa = {
     if (banner) {
       banner.classList.toggle('hidden', !aktif);
       const teks = document.getElementById('siswa-blokir-alasan');
-      if (teks) teks.textContent = aktif ? (b.alasan ? 'Alasan: ' + b.alasan : 'Hubungi guru untuk membuka blokir.') : '';
+      if (teks) teks.textContent = aktif ? (b.alasan ? 'Alasan: ' + alasanBlokirSiswa_(b.alasan) : 'Hubungi guru untuk membuka blokir.') : '';
     }
     if (input) input.disabled = aktif;
     if (tombol) tombol.disabled = aktif;
     if (aktif) document.getElementById('konfirmasi-ujian')?.classList.add('hidden');
     if (state.user) {
-      state.user.blokir = { aktif, alasan: (b && b.alasan) || '', sejak: (b && b.sejak) || '' };
+      state.user.blokir = { aktif, alasan: (b && b.alasan) || '', jenis: (b && b.jenis) || '', sejak: (b && b.sejak) || '' };
       try { sessionStorage.setItem('cbt_user', JSON.stringify(state.user)); } catch (e) { /* abaikan */ }
     }
   },
@@ -10099,8 +10226,8 @@ const KumpulUI = {
     if (KumpulUI._el('kumpul-btn-ya').disabled) return;
     if (KumpulUI.akanDiblokir_()) {
       const lanjut = await Dialog.konfirmasi({
-        judul: 'Akun Akan Diblokir Permanen', tipe: 'danger', ikon: 'fa-user-lock',
-        pesan: 'Jika jawaban dikumpulkan sekarang, **akun Anda akan diblokir permanen** karena terdeteksi mengerjakan dengan tidak teliti dan tidak serius.',
+        judul: 'Periksa Kembali Jawaban Anda', tipe: 'danger', ikon: 'fa-user-lock',
+        pesan: 'Pastikan Anda sudah membaca setiap soal dengan teliti sebelum mengumpulkan. Pengumpulan jawaban yang terindikasi **tidak serius atau asal jawab** dapat berakibat **akun Anda diblokir**.',
         teksBatal: 'Kembali Mengerjakan', teksYa: 'Tetap Kumpulkan'
       });
       if (!lanjut) { KumpulUI.tutup(); return; } // kembali ke soal
