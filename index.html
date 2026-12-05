@@ -1572,6 +1572,29 @@
         </div>
       </div>
 
+      <div class="pg-grup"><span>Pemeliharaan</span></div>
+
+      <div class="panel pg-panel na-panel" id="panel-nonaktif-aplikasi">
+        <div class="pg-kepala">
+          <span class="pg-ikon"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+          <div><h3>Nonaktifkan Aplikasi Sementara</h3><p>Hentikan akses seluruh siswa selama aplikasi diperbarui. Guru tetap bisa login.</p></div>
+        </div>
+        <details class="pg-lipat">
+          <summary><span class="pg-lipat-ikon"><i class="fa-solid fa-circle-info"></i></span>Penjelasan lengkap<span class="pg-lipat-hint">Klik untuk membuka</span></summary>
+          <p>Saat <strong>dinonaktifkan</strong>, semua siswa tidak dapat login dan akan melihat pop up <em>“Aplikasi sedang dinonaktifkan sementara untuk keperluan pembaruan sistem”</em>. Siswa yang sedang berada di portal diminta keluar. Siswa yang <strong>sedang mengerjakan ujian tidak diputus</strong> agar jawabannya aman; pop up muncul setelah ujiannya selesai. Akun guru tidak terpengaruh. Gunakan untuk memperbarui file aplikasi atau menempel ulang <code>Code.gs</code>, lalu aktifkan kembali.</p>
+        </details>
+        <div class="na-status" id="na-status">Memuat status...</div>
+        <div class="field">
+          <label for="na-catatan">Catatan untuk siswa <span style="opacity:.6;font-weight:400">(opsional, tampil di pop up)</span></label>
+          <textarea id="na-catatan" placeholder="Contoh: Layanan diperkirakan kembali aktif pukul 15.00 WIB."></textarea>
+          <span class="na-hitung" id="na-hitung">0 / 300</span>
+        </div>
+        <div class="na-tombol">
+          <button type="button" id="na-btn-saklar" class="na-btn-mati"><i class="fa-solid fa-screwdriver-wrench"></i> Nonaktifkan Aplikasi Sementara</button>
+          <button type="button" id="na-btn-pratinjau" class="secondary"><i class="fa-solid fa-eye"></i> Pratinjau Pop Up</button>
+        </div>
+      </div>
+
       <div class="pg-grup"><span>Data &amp; Cadangan</span></div>
 
       <div class="panel pg-panel">
@@ -2385,8 +2408,8 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=128"></script>
-<script src="anbk.js?v=69"></script>
+<script src="app.js?v=130"></script>
+<script src="anbk.js?v=70"></script>
 <script src="peringatan-cepat.js?v=4"></script>
 <script src="survei.js?v=35"></script>
 <script src="kunci-ujian.js?v=12"></script>
@@ -2420,6 +2443,7 @@
 <script src="ujian-modal.js?v=1"></script>
 <script src="proses-mewah.js?v=3"></script>
 <script src="notif-mewah.js?v=1"></script>
+<script src="nonaktif-aplikasi.js?v=2"></script>
 <script src="muat-popup.js?v=2"></script>
 <script src="alasan-blokir.js?v=1"></script>
 <script src="belum-ujian.js?v=4"></script>

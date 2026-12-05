@@ -1,3 +1,12 @@
+# v43z187 — Nonaktifkan aplikasi sementara (mode pemeliharaan) di Pengaturan
+
+- **Pengaturan > Pemeliharaan > Nonaktifkan Aplikasi Sementara:** saklar untuk guru. Saat dinonaktifkan, **semua siswa tidak bisa login** dan melihat pop up mewah (tema biru malam & emas, dua roda gigi berputar) dengan kata-kata formal: *"Mohon maaf atas ketidaknyamanannya. Saat ini aplikasi sedang dinonaktifkan sementara untuk keperluan pembaruan sistem."* Guru tetap bisa login.
+- **Catatan untuk siswa** (opsional, maks. 300 karakter) ikut tampil di pop up, mis. perkiraan jam selesai. Tombol **Pratinjau Pop Up** menampilkan tampilannya tanpa memengaruhi siswa.
+- **Siswa yang sedang di portal** diminta keluar lewat pop up (lewat ping, maksimal ~1 menit). **Siswa yang sedang mengerjakan ujian tidak diputus** supaya jawabannya aman; pop up muncul setelah ujiannya selesai. Memasukkan token ujian juga ditolak selama aplikasi nonaktif.
+- Pop up punya tombol **Periksa Kembali** dan memeriksa otomatis tiap 30 detik; menutup sendiri begitu aplikasi diaktifkan kembali.
+- Disimpan di sheet **Config** (`app_nonaktif`, `app_nonaktif_pesan`); tidak perlu kolom/sheet baru. Aksi baru: `getStatusAplikasi` (publik) dan `simpanStatusAplikasi` (guru).
+- **Baru:** `nonaktif-aplikasi.js`. **Diubah:** `Code.gs`, `app.js` (`?v=129`; Mode Lokal + login/ping), `anbk.js` (`?v=70`), `proses-mewah.js`, `index.html`, `sw.js` (`spendaser-v2-hp216`), `README.md`. **Perlu tempel ulang `Code.gs` di Mode Server dan deploy versi baru.**
+
 # v43z186 — Lanjutan penanda "terlalu cepat": rata-rata kelas siswa, Excel/PDF Rekap, sertifikat terbit, daya pembeda
 
 - **Portal Siswa:** rata-rata kelas pada riwayat tidak lagi menghitung nilai yang ditandai (terlalu cepat & masih diblokir).

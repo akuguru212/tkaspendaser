@@ -328,6 +328,7 @@
     setTokenKelas: ['Menyimpan Token Kelas', 'Pengaturan token sedang disimpan', 'fa-key', 300],
     setTampilTokenUjian: ['Menyimpan Pengaturan', 'Pengaturan token sedang disimpan', 'fa-key', 300],
     setAntiCurangUjian: ['Menyimpan Pengaturan', 'Pengaturan anti-curang sedang disimpan', 'fa-shield-halved', 300],
+    simpanStatusAplikasi: ['Menyimpan Pengaturan', 'Status aplikasi sedang diperbarui', 'fa-screwdriver-wrench', 300],
     simpanPengaturanLock: ['Menyimpan Pengaturan', 'Pengaturan kunci perangkat sedang disimpan', 'fa-lock', 300],
     simpanTema: ['Menyimpan Tema', 'Tampilan sedang disimpan', 'fa-palette', 300],
     simpanBranding: ['Menyimpan Identitas Sekolah', 'Data sedang disimpan', 'fa-school', 300],

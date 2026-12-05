@@ -2325,6 +2325,12 @@ function pesanUntukNilai_(nilai, pesanNilaiRaw) {
   return bawaan ? bawaan.pesan : '';
 }
 
+// Teks baku pop up "aplikasi dinonaktifkan sementara" (sama dengan PESAN_APP_NONAKTIF_ di Code.gs) + catatan guru (opsional).
+function pesanAppNonaktif_(catatan) {
+  const dasar = 'Mohon maaf atas ketidaknyamanannya. Saat ini aplikasi sedang dinonaktifkan sementara untuk keperluan pembaruan sistem. Silakan mencoba kembali beberapa saat lagi.';
+  const c = String(catatan || '').trim();
+  return c ? dasar + ' ' + c : dasar;
+}
 function escapeHtml_(str) {
   return String(str == null ? '' : str)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -3124,6 +3130,8 @@ const LocalBackend = (function () {
           return { ok: true, user: { id: guru.id, nama: guru.nama, username: guru.username, role: 'guru' } };
         }
         if (role === 'siswa') {
+          // Aplikasi dinonaktifkan sementara (pemeliharaan): semua siswa ditolak login (sama seperti server).
+          if (D.config.appNonaktif) return { ok: false, maintenance: true, pesan: pesanAppNonaktif_(D.config.appNonaktifCatatan), catatan: String(D.config.appNonaktifCatatan || ''), error: pesanAppNonaktif_(D.config.appNonaktifCatatan) };
           const siswa = D.siswa.find(s => String(s.username).trim().toLowerCase() === username.toLowerCase() && String(s.password).trim() === password.trim());
           if (!siswa) return { ok: false, error: 'Username atau password siswa salah.' };
           // Akun dinonaktifkan sementara (tidak pernah ikut ujian): tolak saat login (sama seperti server).
@@ -3163,7 +3171,15 @@ const LocalBackend = (function () {
           }
         }
         const ujPing = data.ujianId ? D.ujian.find(u => u.id === data.ujianId) : null;
-        return { ok: true, blokir: blokirPing, antiCurang: ujPing ? antiCurangUjian_(ujPing) : null };
+        const maintenancePing = (data.role === 'siswa' && D.config.appNonaktif) ? { pesan: pesanAppNonaktif_(D.config.appNonaktifCatatan), catatan: String(D.config.appNonaktifCatatan || '') } : null;
+        return { ok: true, blokir: blokirPing, antiCurang: ujPing ? antiCurangUjian_(ujPing) : null, maintenance: maintenancePing };
+      }
+      case 'getStatusAplikasi': return { ok: true, nonaktif: !!D.config.appNonaktif, pesan: pesanAppNonaktif_(D.config.appNonaktifCatatan), catatan: String(D.config.appNonaktifCatatan || '') };
+      case 'simpanStatusAplikasi': {
+        D.config.appNonaktif = data.nonaktif === true || String(data.nonaktif).toLowerCase() === 'true' || String(data.nonaktif) === '1';
+        D.config.appNonaktifCatatan = String(data.catatan == null ? '' : data.catatan).replace(/\s+/g, ' ').trim().slice(0, 300);
+        simpan();
+        return { ok: true, nonaktif: D.config.appNonaktif, pesan: pesanAppNonaktif_(D.config.appNonaktifCatatan), catatan: D.config.appNonaktifCatatan };
       }
       case 'getPengaturanTokenSiswa': return { ok: true, aktif: D.config.tampilTokenSiswa !== false };
       case 'simpanPengaturanTokenSiswa': {
@@ -3905,6 +3921,7 @@ const LocalBackend = (function () {
         return { ok: true, data: hasil, aktif };
       }
       case 'cekToken': {
+        if (data.siswaId && D.config.appNonaktif) return { ok: false, maintenance: true, pesan: pesanAppNonaktif_(D.config.appNonaktifCatatan), catatan: String(D.config.appNonaktifCatatan || ''), error: pesanAppNonaktif_(D.config.appNonaktifCatatan) };
         const sBlokirCek = data.siswaId ? D.siswa.find(x => x.id === data.siswaId) : null;
         if (sBlokirCek && infoBlokirLokal(sBlokirCek).aktif) return { ok: false, error: pesanBlokirLokal(infoBlokirLokal(sBlokirCek)) };
         const ujian = pilihUjianByToken_(D.ujian, data.token);
@@ -4257,6 +4274,13 @@ const Auth = {
     try {
       const res = await api('login', { role: state.role, username, password, deviceId: state.deviceId });
       if (!res.ok) {
+        // Aplikasi dinonaktifkan sementara (pemeliharaan): pop up mewah di halaman login.
+        if (res.maintenance && typeof NonaktifApp !== 'undefined') {
+          errEl.textContent = '';
+          document.getElementById('login-password').value = '';
+          NonaktifApp.tampil({ catatan: res.catatan, sesi: false });
+          return;
+        }
         // Akun dinonaktifkan sementara: login ditolak, pesan tampil sebagai dialog di halaman login.
         if (res.nonaktif && typeof Dialog !== 'undefined') {
           errEl.textContent = '';
@@ -4549,7 +4573,7 @@ const UI = {
     if (tabId === 'tab-pemantauan') Guru.muatPilihanUjianUntukSelect('pilih-ujian-pemantauan');
     if (tabId === 'tab-login') { Guru.muatStatusLogin(); Guru.muatPengaturanLockDevice(); }
     if (tabId === 'tab-siswa') Guru.muatDaftarSiswa();
-    if (tabId === 'tab-pengaturan') { Guru.muatFormTema(); Guru.muatFormAkun(); Guru.muatFormBranding(); tampilkanBadgeMode(); }
+    if (tabId === 'tab-pengaturan') { Guru.muatFormTema(); Guru.muatFormAkun(); Guru.muatFormBranding(); tampilkanBadgeMode(); if (typeof NonaktifApp !== 'undefined') NonaktifApp.muatPanel(); }
     UI.mulaiAutoRefreshGuru(tabId);
     UI.tutupMenuMobile('guru');
   },
@@ -9040,6 +9064,9 @@ const Siswa = {
           else AntiCheat.aktifkan();
         } catch (e) { /* abaikan */ }
       }
+      // Aplikasi dinonaktifkan sementara: siswa yang sedang di portal diminta keluar lewat pop up mewah.
+      // Siswa yang SEDANG mengerjakan ujian tidak diputus (jawaban aman); pop up muncul begitu ujiannya selesai.
+      if (res && res.ok && res.maintenance && !dalamUjian && typeof NonaktifApp !== 'undefined') NonaktifApp.tampil({ catatan: res.maintenance.catatan, sesi: true });
       // Status Blokir Akun ikut dibawa tiap ping, jadi portal berubah otomatis saat guru memblokir/membuka blokir.
       if (res && res.ok && res.blokir) {
         const sebelumnya = !!(state.user && state.user.blokir && state.user.blokir.aktif);
@@ -9079,6 +9106,7 @@ const Siswa = {
     errEl.textContent = '';
     if (!token) return;
     const res = await api('cekToken', { token, siswaId: state.user && state.user.id });
+    if (!res.ok && res.maintenance && typeof NonaktifApp !== 'undefined') { NonaktifApp.tampil({ catatan: res.catatan, sesi: true }); return; }
     if (!res.ok) { errEl.textContent = res.error; document.getElementById('konfirmasi-ujian').classList.add('hidden'); return; }
     state.ujian = res.ujian;
     document.getElementById('konf-judul-ujian').textContent = res.ujian.judul;

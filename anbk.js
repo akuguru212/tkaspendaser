@@ -247,6 +247,7 @@ const Anbk = (function () {
     btn.classList.add('is-disabled'); const lama = btn.textContent; btn.textContent = 'Memeriksa...';
     try {
       const res = await api('cekToken', { token, siswaId: state.user && state.user.id });
+      if (!res.ok && res.maintenance && typeof NonaktifApp !== 'undefined') { NonaktifApp.tampil({ catatan: res.catatan, sesi: true }); return; }
       if (!res.ok) { err.textContent = res.error || 'Token salah.'; return; }
       state.ujian = res.ujian; tampilKonfirmasiTes(res.ujian);
     } finally { btn.classList.remove('is-disabled'); btn.textContent = lama; }
