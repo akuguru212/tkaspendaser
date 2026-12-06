@@ -442,7 +442,7 @@ const PortalSiswa = (function () {
   // ---------------- SERTIFIKAT (v43z180) ----------------
   // Isi halaman dikelola sertifikat.js; portal hanya menyediakan kerangka halaman.
   function vSertifikat(isi) {
-    isi.innerHTML = `<div class="sw-konten" style="display:grid;gap:1rem">${judulHalaman('Sertifikat penghargaan untuk siswa kelas 9 yang lulus semua latihan. Tersedia setelah diaktifkan oleh gurumu; unduh sebagai PDF.')}<div id="sw-sertifikat"></div></div>`;
+    isi.innerHTML = `<div class="sw-konten" style="display:grid;gap:1rem">${judulHalaman('Sertifikat penghargaan untuk siswa kelas 9 berdasarkan hasil ujian asli Literasi dan Numerasi (bukan latihan). Tersedia setelah diaktifkan oleh gurumu; unduh sebagai PDF.')}<div id="sw-sertifikat"></div></div>`;
     if (typeof Sertifikat !== 'undefined') Sertifikat.pasangSiswa($('sw-sertifikat'));
     else $('sw-sertifikat').innerHTML = '<div class="sw-card sw-kosong"><i class="fa-solid fa-triangle-exclamation"></i>Menu Sertifikat belum termuat. Muat ulang halaman.</div>';
   }

@@ -30,6 +30,9 @@
 #tab-sertifikat .sg-chip.on { background: linear-gradient(135deg, #14284b, #1f5fa8); color: #fff; border-color: transparent; }
 #tab-sertifikat .sg-info { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border-radius: 12px; background: #fff8e6; border: 1px solid #ecd48c; color: #5c4510; font-size: .84rem; line-height: 1.55; margin-bottom: .9rem; }
 #tab-sertifikat .sg-info i { margin-top: .2rem; color: #b7791f; }
+#tab-sertifikat .sg-info.sg-peringatan { background: #fff1e6; border-color: #f0b27a; color: #6b3410; }
+#tab-sertifikat .sg-info.sg-peringatan i { color: #d9480f; }
+#tab-sertifikat .sg-info.sg-peringatan ul { margin: .35rem 0 0 1.1rem; padding: 0; }
 #tab-sertifikat .sg-filter { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; }
 #tab-sertifikat .sg-filter select, #tab-sertifikat .sg-filter input { flex: 1 1 200px; min-width: 0; }
 #tab-sertifikat .sg-tabel-bungkus { overflow-x: auto; border: 1px solid #e3e8ef; border-radius: 12px; }

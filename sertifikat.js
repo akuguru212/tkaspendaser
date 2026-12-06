@@ -1,18 +1,23 @@
 /* ============================================================================
-   SERTIFIKAT SISWA KELAS 9 (v43z180) — menu "Sertifikat" di Portal Guru dan Portal Siswa
+   SERTIFIKAT SISWA KELAS 9 (v43z180, diperbaiki v43z188) — menu "Sertifikat" di Portal Guru dan Portal Siswa
+   SUMBER NILAI (v43z188): nilai di sertifikat adalah hasil UJIAN ASLI Literasi dan Numerasi (rekap nilai ujian di server),
+   BUKAN riwayat latihan siswa. Sumbernya sama dengan menu Leaderboard: getDaftarUjian + getRekapNilai. Ujian yang judulnya
+   (atau kategorinya) memuat kata Literasi / Numerasi dikelompokkan menjadi "Tes 1", "Tes 2", ... (pengaturan "Atur Tes" di
+   Leaderboard ikut dipakai bila ada di browser ini). Bila satu ujian dikerjakan lebih dari sekali, dipakai nilai TERTINGGI.
+   Sesi yang diblokir / ditandai terlalu cepat tidak dihitung.
    ALUR
    1. Guru membuka Portal Guru > Sertifikat, mengisi PENANDATANGAN (nama, NIP PPPK, jabatan, kota, tanggal, TTD gambar/unggah,
       cap guru otomatis) dan memilih KATEGORI. Tiap kategori punya desain mewah sendiri.
-   2. Halaman menghitung siswa yang BERHAK = siswa kelas 9 (awalan kelas bisa diubah) yang LULUS SEMUA paket latihan
-      (nilai terbaik tiap paket >= nilai lulus). Semua kategori hanya mengambil dari siswa yang lulus semua latihan.
+   2. Halaman menghitung siswa yang BERHAK = siswa kelas 9 (awalan kelas bisa diubah) yang LULUS SEMUA ujian Literasi & Numerasi
+      yang dihitung (nilai terbaik tiap ujian >= nilai lulus). Kategori lain mengambil dari siswa yang lulus semua ujian.
    3. Guru menekan "Terbitkan ke Siswa" (menyimpan daftar penerima) dan mengaktifkan sakelar "Aktif untuk siswa".
       Siswa baru bisa melihat/mengunduh sertifikatnya setelah guru mengaktifkan.
    4. Siswa membuka Portal Siswa > Sertifikat: pratinjau + unduh PDF. Guru juga bisa mengunduh PDF per siswa atau ZIP semuanya.
-   KATEGORI BAWAAN: Rata-rata Nilai Tertinggi, Siswa Terajin, Peningkatan Nilai Terbesar, Nilai Sempurna, Peserta Latihan.
-   Guru bisa menambah KATEGORI KHUSUS (nama + keterangan + desain + pilih penerima sendiri dari siswa yang lulus).
-   DATA: nilai latihan dihitung di perangkat siswa (indikatif). Sertifikat ini apresiasi program latihan, bukan nilai resmi.
-   Server: aksi getSertifikatGuru, simpanSertifikat, getSertifikatSaya (Code.gs). Mesin gambar: sertifikat-gambar.js.
-   Dimuat SETELAH latihan-guru.js dan sertifikat-gambar.js.
+   KATEGORI BAWAAN: Rata-rata Nilai Tertinggi, Nilai Literasi Tertinggi, Nilai Numerasi Tertinggi, Peningkatan Nilai Terbesar,
+   Nilai Sempurna, Peserta Literasi & Numerasi. Guru bisa menambah KATEGORI KHUSUS (nama + keterangan + desain + pilih penerima).
+   Server: aksi getSertifikatGuru, simpanSertifikat, getSertifikatSaya (Code.gs). Sejak v43z189 simpanSertifikat (bagian penerima) memverifikasi
+   ulang nilai tiap penerima terhadap sheet sesi (sertVerifikasi_). Mesin gambar: sertifikat-gambar.js.
+   Dimuat SETELAH latihan-guru.js, leaderboard-kecuali.js dan sertifikat-gambar.js.
    ============================================================================ */
 'use strict';
 const Sertifikat = (function () {
@@ -23,14 +28,15 @@ const Sertifikat = (function () {
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const fmt = (n) => r2(n).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   const BULAN_ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-  const KATEGORI_BERPERINGKAT = { rata: 1, rajin: 1, maju: 1 };
+  const KATEGORI_BERPERINGKAT = { rata: 1, literasi: 1, numerasi: 1, maju: 1 };
 
   const KATEGORI_BAWAAN = [
     { id: 'rata', nama: 'Rata-rata Nilai Tertinggi', tipe: 'rata', gaya: 'kerajaan', palet: 'navy', jumlah: 3, aktif: true, deskripsi: '', syarat: 'lulus' },
-    { id: 'rajin', nama: 'Siswa Terajin', tipe: 'rajin', gaya: 'deco', palet: 'zamrud', jumlah: 3, aktif: true, deskripsi: '', syarat: 'lulus' },
-    { id: 'peserta', nama: 'Peserta Latihan TKA', tipe: 'peserta', gaya: 'gelombang', palet: 'safir', jumlah: 0, aktif: true, deskripsi: '', syarat: 'selesai' },
+    { id: 'literasi', nama: 'Nilai Literasi Tertinggi', tipe: 'literasi', gaya: 'deco', palet: 'zamrud', jumlah: 3, aktif: true, deskripsi: '', syarat: 'lulus' },
+    { id: 'numerasi', nama: 'Nilai Numerasi Tertinggi', tipe: 'numerasi', gaya: 'cincin', palet: 'ametis', jumlah: 3, aktif: true, deskripsi: '', syarat: 'lulus' },
+    { id: 'peserta', nama: 'Peserta Literasi & Numerasi', tipe: 'peserta', gaya: 'gelombang', palet: 'safir', jumlah: 0, aktif: true, deskripsi: '', syarat: 'selesai' },
     { id: 'maju', nama: 'Peningkatan Nilai Terbesar', tipe: 'maju', gaya: 'damask', palet: 'rubi', jumlah: 3, aktif: true, deskripsi: '', syarat: 'lulus' },
-    { id: 'sempurna', nama: 'Nilai Sempurna', tipe: 'sempurna', gaya: 'sinar', palet: 'malam', jumlah: 0, aktif: true, deskripsi: '', syarat: 'lulus' }
+    { id: 'sempurna', nama: 'Nilai Sempurna', tipe: 'sempurna', gaya: 'kerajaan', palet: 'malam', jumlah: 0, aktif: true, deskripsi: '', syarat: 'lulus' }
   ];
   const HURUF = { klasik: 'Klasik (Playfair + Great Vibes)', anggun: 'Anggun (Cinzel + Pinyon Script)', modern: 'Modern (Montserrat + Playfair)' };
   const HIASAN = { medali: 'Medali + pita + laurel', segel: 'Segel emas bulat', tanpa: 'Tanpa medali (garis hias)' };
@@ -44,16 +50,17 @@ const Sertifikat = (function () {
   }
 
   const KETERANGAN_TIPE = {
-    rata: 'Peringkat berdasarkan rata-rata nilai terbaik di semua paket latihan.',
-    rajin: 'Peringkat berdasarkan jumlah percobaan latihan terbanyak (lalu jumlah hari berlatih).',
-    maju: 'Peringkat berdasarkan kenaikan nilai terbesar (nilai terbaik dikurangi nilai percobaan pertama).',
-    sempurna: 'Semua siswa yang pernah meraih nilai 100 pada paket latihan.',
-    peserta: 'Semua peserta yang telah menyelesaikan seluruh paket latihan TKA (syarat bisa diubah: lulus atau cukup menyelesaikan).',
+    rata: 'Peringkat berdasarkan rata-rata nilai ujian asli Literasi dan Numerasi (nilai terbaik tiap ujian; nilai sama: yang lebih cepat mengerjakan).',
+    literasi: 'Peringkat berdasarkan nilai ujian asli Literasi (rata-rata bila ada beberapa tes).',
+    numerasi: 'Peringkat berdasarkan nilai ujian asli Numerasi (rata-rata bila ada beberapa tes).',
+    maju: 'Peringkat berdasarkan kenaikan nilai terbesar dari tes pertama hingga tes terakhir yang diikuti (butuh minimal 2 tes).',
+    sempurna: 'Semua siswa yang pernah meraih nilai 100 pada ujian asli Literasi atau Numerasi.',
+    peserta: 'Semua peserta yang telah mengikuti seluruh ujian Literasi dan Numerasi (syarat bisa diubah: lulus atau cukup mengikuti).',
     kustom: 'Kategori khusus: Anda memilih penerimanya sendiri.'
   };
 
   // ---------------- keadaan ----------------
-  const R = { guruId: null, set: null, gambar: { ttd: '' }, penerima: [], ujian: [], siswa: [], riwayat: [], dimuat: false, memuat: false, waktu: 0, tab: 'penerima', filterKat: '', cari: '', hasil: null, galat: '' };
+  const R = { guruId: null, set: null, gambar: { ttd: '' }, penerima: [], ujian: [], siswa: [], rekap: {}, dimuat: false, memuat: false, waktu: 0, tab: 'penerima', filterKat: '', cari: '', hasil: null, galat: '' };
   const S = { data: null, memuat: false, galat: '', waktu: 0, el: null };
 
   // ---------------- tanggal & teks ----------------
@@ -64,7 +71,7 @@ const Sertifikat = (function () {
     return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   }
   function nomorBaru(set, urut) {
-    const d = new Date(); return String(urut).padStart(3, '0') + '/' + (set.awalan || 'SERT-LAT') + '/' + BULAN_ROMAWI[d.getMonth()] + '/' + d.getFullYear();
+    const d = new Date(); return String(urut).padStart(3, '0') + '/' + (set.awalan || 'SERT-LITNUM') + '/' + BULAN_ROMAWI[d.getMonth()] + '/' + d.getFullYear();
   }
   function namaBerkasAman(s) { return String(s || '').replace(/[^\w\s.-]+/g, '').trim().replace(/\s+/g, '_').slice(0, 60) || 'berkas'; }
   const klon = (o) => JSON.parse(JSON.stringify(o));
@@ -73,10 +80,10 @@ const Sertifikat = (function () {
   function setBawaan() {
     const u = (typeof state !== 'undefined' && state.user) || {};
     return {
-      aktif: false, kelas: '9', nilaiLulus: 60, pakaiLulusPaket: true, paketKecuali: [],
-      program: 'Latihan Soal TKA', tp: tahunPelajaran(), sekolah: 'SMP Negeri 2 Seririt', kop2: '', kota: 'Seririt', tanggal: hariIni(),
+      versi: 2, aturTes: {}, aktif: false, kelas: '9', nilaiLulus: 60, pakaiLulusPaket: true, paketKecuali: [],
+      program: 'Ujian Literasi dan Numerasi', tp: tahunPelajaran(), sekolah: 'SMP Negeri 2 Seririt', kop2: '', kota: 'Seririt', tanggal: hariIni(),
       guruNama: u.nama || '', guruNip: '', labelNip: 'NIP PPPK', jabatan: 'Guru Mata Pelajaran', logo: true,
-      cap: { tampil: true, bentuk: 'bulat', warna: 'biru' }, awalan: 'SERT-LAT', nomorTerakhir: 0, terbit: '', kategori: klon(KATEGORI_BAWAAN).map(lengkapiKat)
+      cap: { tampil: true, bentuk: 'bulat', warna: 'biru' }, awalan: 'SERT-LITNUM', nomorTerakhir: 0, terbit: '', kategori: klon(KATEGORI_BAWAAN).map(lengkapiKat)
     };
   }
   function gabungSet(tersimpan) {
@@ -84,7 +91,19 @@ const Sertifikat = (function () {
     const o = Object.assign({}, b, tersimpan); o.cap = Object.assign({}, b.cap, tersimpan.cap || {});
     o.paketKecuali = Array.isArray(o.paketKecuali) ? o.paketKecuali : [];
     const ada = Array.isArray(tersimpan.kategori) ? tersimpan.kategori : null;
-    o.kategori = (ada ? ada.filter((k) => k && k.id) : b.kategori).map(lengkapiKat);
+    let kat = (ada ? ada.filter((k) => k && k.id) : b.kategori).map(lengkapiKat);
+    // MIGRASI v43z188: pengaturan lama (berbasis latihan) -> berbasis ujian asli Literasi & Numerasi
+    if (!(Number(tersimpan.versi) >= 2)) {
+      o.versi = 2; o.paketKecuali = []; // id paket latihan lama tidak relevan lagi
+      if (o.program === 'Latihan Soal TKA') o.program = 'Ujian Literasi dan Numerasi';
+      if (o.awalan === 'SERT-LAT' && !(Number(o.nomorTerakhir) > 0)) o.awalan = 'SERT-LITNUM';
+      if (ada) {
+        kat = kat.filter((k) => k.tipe !== 'rajin'); // "Siswa Terajin" (jumlah percobaan latihan) tidak berlaku untuk ujian asli
+        kat.forEach((k) => { if (k.tipe === 'peserta' && k.nama === 'Peserta Latihan TKA') k.nama = 'Peserta Literasi & Numerasi'; });
+        ['literasi', 'numerasi'].forEach((t) => { if (!kat.some((k) => k.tipe === t)) { const bw = b.kategori.find((k) => k.tipe === t); if (bw) { const i = kat.findIndex((k) => k.tipe === (t === 'numerasi' ? 'literasi' : 'rata')); kat.splice(i >= 0 ? i + 1 : kat.length, 0, klon(bw)); } } });
+      }
+    }
+    o.kategori = kat;
     return o;
   }
   const bacaJson = (s, cadangan) => { try { const v = JSON.parse(s); return v == null ? cadangan : v; } catch (e) { return cadangan; } };
@@ -97,56 +116,123 @@ const Sertifikat = (function () {
   }
   // Siswa yang akunnya SEDANG diblokir otomatis karena mengerjakan terlalu cepat tidak mendapat sertifikat; kembali setelah blokir dibuka.
   function blokirTerlaluCepat(s) { return !!(s && s.blokir && /^\s*Terdeteksi mengerjakan soal tidak serius/i.test(String(s.blokirAlasan || ''))); }
+  // ---- pengelompokan ujian -> Tes 1, Tes 2, ... (aturan sama dengan Leaderboard) ----
+  function jenisDari(teks) {
+    const t = norm(teks), a = t.indexOf('literasi'), b = t.indexOf('numerasi');
+    if (a < 0 && b < 0) return '';
+    if (a >= 0 && b >= 0) return a < b ? 'literasi' : 'numerasi';
+    return a >= 0 ? 'literasi' : 'numerasi';
+  }
+  function labelTes(judul) {
+    let t = String(judul || '').replace(/literasi|numerasi/gi, ' ');
+    t = t.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^[\s\-–—:|\/,_.]+|[\s\-–—:|\/,_.]+$/g, '').trim();
+    t = t.replace(/[+&]?\s*\b(survei\s+karakter|survei|sulingjar)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^[\s+&\-–—:|\/,_.]+|[\s+&\-–—:|\/,_.]+$/g, '').trim();
+    const m = t.match(/^\(?\s*(\d+)\s*\)?$/); if (m) return 'Rerata Litnum ' + m[1];
+    return t || 'Tes';
+  }
+  // pengaturan manual "Atur Tes" milik Leaderboard (tersimpan di browser ini) ikut dihormati agar sertifikat sejalan dengan Leaderboard
+  function aturLokal() { try { return JSON.parse(localStorage.getItem('cbt_leaderboard_atur_v1:' + ((typeof state !== 'undefined' && state.user && state.user.id) || '')) || '{}') || {}; } catch (e) { return {}; } }
+  // pengelompokan tes yang dipakai: pengaturan Leaderboard di browser ini bila ada; bila tidak (mis. browser/perangkat lain) pakai salinan yang tersimpan di server (R.set.aturTes)
+  function aturLeaderboard() { const l = aturLokal(); if (Object.keys(l).length) return l; return (R.set && R.set.aturTes && typeof R.set.aturTes === 'object') ? R.set.aturTes : {}; }
+  // salinan ringkas (hanya jenis/tes) yang ikut disimpan ke server bersama pengaturan sertifikat
+  function salinAturTes() {
+    const a = aturLeaderboard(), o = {}, milik = R.idUjian || null;
+    Object.keys(a).forEach((id) => { if (milik && !milik[id]) return; const v = a[id] || {}, r = {}; if (v.jenis) r.jenis = String(v.jenis); if (v.tes) r.tes = String(v.tes); if (r.jenis || r.tes) o[id] = r; });
+    return o;
+  }
+  function susunUjian(daftar) {
+    const atur = aturLeaderboard(), out = [];
+    (daftar || []).forEach((u) => {
+      const ov = atur[u.id] || {}; if (ov.jenis === 'abaikan') return;
+      const jenis = ov.jenis || jenisDari(u.judul) || jenisDari(u.kategori); if (jenis !== 'literasi' && jenis !== 'numerasi') return;
+      const label = ov.tes ? 'Tes ' + ov.tes : labelTes(u.judul), key = ov.tes ? 'n:' + ov.tes : 'a:' + norm(label);
+      const lat = String(u.latihan == null ? '' : u.latihan).trim().toLowerCase(); // Ujian.latihan = ujian yang SAMA dijadikan bahan latihan; nilai ujian aslinya (sheet sesi) tetap yang dipakai
+      out.push({ id: String(u.id), judul: String(u.judul || ''), jenis, tes: key, tesLabel: label, nilaiLulus: Number(u.nilai_lulus) || 0, waktu: Date.parse(u.mulai) || 0, dijadikanLatihan: lat === '1' || lat === 'true' || lat === 'ya', miripLatihan: /\b(latihan|uji ?coba|simulasi|try ?out|percobaan)\b/i.test(String(u.judul || '')) });
+    });
+    const semuaAngka = out.every((x) => /\d/.test(x.tesLabel)), angka = (x) => { const m = String(x.tesLabel).match(/\d+/); return m ? parseFloat(m[0]) : 0; };
+    const awal = {}; out.forEach((x) => { if (x.waktu && (!awal[x.tes] || x.waktu < awal[x.tes])) awal[x.tes] = x.waktu; });
+    out.sort((a, b) => {
+      if (a.tes !== b.tes) return semuaAngka ? ((angka(a) - angka(b)) || String(a.tesLabel).localeCompare(String(b.tesLabel), 'id')) : (((awal[a.tes] || 0) - (awal[b.tes] || 0)) || String(a.tesLabel).localeCompare(String(b.tesLabel), 'id'));
+      return (a.jenis === b.jenis ? 0 : (a.jenis === 'literasi' ? -1 : 1)) || String(a.judul).localeCompare(String(b.judul), 'id', { numeric: true });
+    });
+    return out;
+  }
+  // nilai TERBAIK tiap siswa pada tiap ujian (sesi selesai, bukan diblokir/ditandai terlalu cepat); seri nilai -> yang lebih cepat
+  function nilaiTerbaik(paket) {
+    const best = {};
+    paket.forEach((u) => (R.rekap[u.id] || []).forEach((r) => {
+      if (String(r.status) !== 'selesai' || r.ditandai || !r.siswaId) return;
+      if (r.nilai === '' || r.nilai == null) return; const n = Number(r.nilai); if (isNaN(n)) return;
+      let d = (Date.parse(r.selesai) - Date.parse(r.mulai)) / 1000; if (!isFinite(d) || d < 0) d = null;
+      const k = String(r.siswaId) + '|' + u.id, b = best[k];
+      if (!b || n > b.n || (n === b.n && d != null && (b.d == null || d < b.d))) best[k] = { n, d };
+    }));
+    return best;
+  }
   function hitungSemua() {
     const set = R.set, paket = R.ujian.filter((u) => set.paketKecuali.indexOf(u.id) < 0);
     const ambang = (u) => (set.pakaiLulusPaket && Number(u.nilaiLulus) > 0) ? Number(u.nilaiLulus) : Number(set.nilaiLulus) || 0;
     // siswa yang dikecualikan dari Leaderboard (curang / tidak jujur) otomatis TIDAK mendapat sertifikat apa pun
     const kc = (typeof LbKecuali !== 'undefined') ? LbKecuali.kunciSet() : new Set();
     const sesuai = R.siswa.filter((s) => !s.nonaktif && sesuaiKelas(s.kelas, set)), target = sesuai.filter((s) => !kc.has('id:' + s.id) && !blokirTerlaluCepat(s)), nKecuali = sesuai.length - target.length;
-    const per = {}; R.riwayat.forEach((r) => { (per[r.siswaId + '|' + r.ujianId] = per[r.siswaId + '|' + r.ujianId] || []).push(r); });
+    const best = nilaiTerbaik(paket), rata = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const tesKeys = []; paket.forEach((u) => { if (tesKeys.indexOf(u.tes) < 0) tesKeys.push(u.tes); });
     const semua = target.map((s) => {
-      let lulusSemua = paket.length > 0, selesaiSemua = paket.length > 0, jumlahLulus = 0, jumlahBest = 0, totalCoba = 0, sempurna = 0, naikJml = 0, naikN = 0; const hari = {};
+      let lulusSemua = paket.length > 0, selesaiSemua = paket.length > 0, sempurna = 0; const L = [], N = [], W = [], akhirTes = [];
       paket.forEach((u) => {
-        const l = (per[s.id + '|' + u.id] || []).slice().sort((a, b) => String(a.waktu).localeCompare(String(b.waktu)));
-        totalCoba += l.length; l.forEach((x) => { if (x.waktu) hari[String(x.waktu).slice(0, 10)] = 1; });
-        if (!l.length) { lulusSemua = false; selesaiSemua = false; return; }
-        const best = Math.max.apply(null, l.map((x) => Number(x.nilai) || 0)); jumlahBest += best;
-        if (best >= ambang(u)) jumlahLulus++; else lulusSemua = false;
-        if (best >= 100) sempurna++;
-        if (l.length >= 2) { naikJml += best - (Number(l[0].nilai) || 0); naikN++; }
+        const b = best[s.id + '|' + u.id]; if (!b) { lulusSemua = false; selesaiSemua = false; return; }
+        (u.jenis === 'literasi' ? L : N).push(b.n); W.push(b.d);
+        if (b.n < ambang(u)) lulusSemua = false;
+        if (b.n >= 100) sempurna++;
       });
-      return { s, lulus: lulusSemua, selesai: selesaiSemua, jumlahLulus, rata: paket.length ? jumlahBest / paket.length : 0, totalCoba, hari: Object.keys(hari).length, sempurna, naik: naikN ? naikJml / naikN : 0, adaNaik: naikN > 0 };
+      tesKeys.forEach((tk) => { // nilai akhir tiap tes = rata-rata Literasi & Numerasi tes itu (urut tes)
+        const v = paket.filter((u) => u.tes === tk && best[s.id + '|' + u.id]).map((u) => best[s.id + '|' + u.id].n); if (v.length) akhirTes.push(rata(v));
+      });
+      const lit = rata(L), num = rata(N), ada = []; if (lit != null) ada.push(lit); if (num != null) ada.push(num);
+      const akhir = ada.length ? rata(ada) : 0, wkt = (W.length && W.every((v) => v != null)) ? rata(W) : null;
+      const naik = akhirTes.length >= 2 ? akhirTes[akhirTes.length - 1] - akhirTes[0] : 0;
+      return { s, lulus: lulusSemua, selesai: selesaiSemua, rata: akhir, lit, num, wkt, jumlahTes: akhirTes.length, sempurna, naik, adaNaik: akhirTes.length >= 2 };
     });
-    const lulusAll = semua.filter((x) => x.lulus), selesaiAll = semua.filter((x) => x.selesai); const lulus = lulusAll;
+    const lulusAll = semua.filter((x) => x.lulus), selesaiAll = semua.filter((x) => x.selesai);
     const penerima = []; const nomorLama = {}; R.penerima.forEach((p) => { nomorLama[p.s + '|' + p.c] = p.no; });
-    const tambah = (k, x, r, m) => penerima.push({ s: String(x.s.id), n: String(x.s.nama || ''), k: String(x.s.kelas || ''), nisn: String(x.s.nisn || ''), c: k.id, r: r || 0, m: r2(m), e: [paket.length, x.totalCoba, r2(x.naik), x.sempurna, x.hari], no: nomorLama[x.s.id + '|' + k.id] || '' });
+    const tambah = (k, x, r, m) => penerima.push({ s: String(x.s.id), n: String(x.s.nama || ''), k: String(x.s.kelas || ''), nisn: String(x.s.nisn || ''), c: k.id, r: r || 0, m: r2(m), li: x.lit == null ? null : r2(x.lit), nu: x.num == null ? null : r2(x.num), e: [paket.length, x.jumlahTes, r2(x.naik), x.sempurna, 0], no: nomorLama[x.s.id + '|' + k.id] || '' });
     const peringkat = (k, daftar, urut, sama, nilai) => {
-      const maks = Math.max(1, Number(k.jumlah) || 3); const s = daftar.slice().sort(urut); let rank = 0;
-      s.forEach((x, i) => { if (i === 0 || !sama(s[i - 1], x)) rank = i + 1; if (rank <= maks) tambah(k, x, rank, nilai(x)); });
+      const maks = Math.max(1, Number(k.jumlah) || 3); const d = daftar.slice().sort(urut); let rank = 0;
+      d.forEach((x, i) => { if (i === 0 || !sama(d[i - 1], x)) rank = i + 1; if (rank <= maks) tambah(k, x, rank, nilai(x)); });
     };
+    const wk = (w) => (w == null || isNaN(w)) ? Infinity : Math.round(w), cmpW = (a, b) => { const x = wk(a.wkt), y = wk(b.wkt); return x === y ? 0 : (x < y ? -1 : 1); };
+    const nm = (a, b) => String(a.s.nama).localeCompare(String(b.s.nama), 'id');
     set.kategori.filter((k) => k.aktif).forEach((k) => {
-      const lulus = k.syarat === 'selesai' ? selesaiAll : lulusAll;
-      const nm = (a, b) => String(a.s.nama).localeCompare(String(b.s.nama), 'id');
-      if (k.tipe === 'rata') peringkat(k, lulus, (a, b) => (r2(b.rata) - r2(a.rata)) || (a.totalCoba - b.totalCoba) || nm(a, b), (a, b) => r2(a.rata) === r2(b.rata) && a.totalCoba === b.totalCoba, (x) => x.rata);
-      else if (k.tipe === 'rajin') peringkat(k, lulus, (a, b) => (b.totalCoba - a.totalCoba) || (b.hari - a.hari) || (r2(b.rata) - r2(a.rata)) || nm(a, b), (a, b) => a.totalCoba === b.totalCoba && a.hari === b.hari && r2(a.rata) === r2(b.rata), (x) => x.totalCoba);
-      else if (k.tipe === 'maju') peringkat(k, lulus.filter((x) => x.adaNaik && r2(x.naik) > 0), (a, b) => (r2(b.naik) - r2(a.naik)) || (r2(b.rata) - r2(a.rata)) || nm(a, b), (a, b) => r2(a.naik) === r2(b.naik) && r2(a.rata) === r2(b.rata), (x) => x.naik);
-      else if (k.tipe === 'sempurna') lulus.filter((x) => x.sempurna > 0).sort(nm).forEach((x) => tambah(k, x, 0, x.sempurna));
-      else if (k.tipe === 'peserta') lulus.slice().sort(nm).forEach((x) => tambah(k, x, 0, x.rata));
-      else if (k.tipe === 'kustom') { const pilih = {}; (k.penerima || []).forEach((id) => { pilih[id] = 1; }); lulus.filter((x) => pilih[x.s.id]).sort(nm).forEach((x) => tambah(k, x, 0, x.rata)); }
+      const dasar = k.syarat === 'selesai' ? selesaiAll : lulusAll;
+      if (k.tipe === 'rata') peringkat(k, dasar, (a, b) => (r2(b.rata) - r2(a.rata)) || cmpW(a, b) || nm(a, b), (a, b) => r2(a.rata) === r2(b.rata) && cmpW(a, b) === 0, (x) => x.rata);
+      else if (k.tipe === 'literasi') peringkat(k, dasar.filter((x) => x.lit != null), (a, b) => (r2(b.lit) - r2(a.lit)) || cmpW(a, b) || nm(a, b), (a, b) => r2(a.lit) === r2(b.lit) && cmpW(a, b) === 0, (x) => x.lit);
+      else if (k.tipe === 'numerasi') peringkat(k, dasar.filter((x) => x.num != null), (a, b) => (r2(b.num) - r2(a.num)) || cmpW(a, b) || nm(a, b), (a, b) => r2(a.num) === r2(b.num) && cmpW(a, b) === 0, (x) => x.num);
+      else if (k.tipe === 'maju') peringkat(k, dasar.filter((x) => x.adaNaik && r2(x.naik) > 0), (a, b) => (r2(b.naik) - r2(a.naik)) || (r2(b.rata) - r2(a.rata)) || nm(a, b), (a, b) => r2(a.naik) === r2(b.naik) && r2(a.rata) === r2(b.rata), (x) => x.naik);
+      else if (k.tipe === 'sempurna') dasar.filter((x) => x.sempurna > 0).sort(nm).forEach((x) => tambah(k, x, 0, x.sempurna));
+      else if (k.tipe === 'peserta') dasar.slice().sort(nm).forEach((x) => tambah(k, x, 0, x.rata));
+      else if (k.tipe === 'kustom') { const pilih = {}; (k.penerima || []).forEach((id) => { pilih[id] = 1; }); dasar.filter((x) => pilih[x.s.id]).sort(nm).forEach((x) => tambah(k, x, 0, x.rata)); }
     });
-    return { paket, target, semua, lulus: lulusAll, selesai: selesaiAll, penerima, nKecuali };
+    const ambangPeta = {}, tesPeta = {}; paket.forEach((u) => { ambangPeta[u.id] = ambang(u); tesPeta[u.id] = u.tes; });
+    // ujian yang patut dicek guru: judul mirip latihan/uji coba, atau BELUM ada satu pun nilai (membuat semua siswa gagal "lulus semua ujian")
+    const adaNilai = {}; Object.keys(best).forEach((k) => { adaNilai[k.slice(k.indexOf('|') + 1)] = true; });
+    const cek = []; paket.forEach((u) => { const a = []; if (u.miripLatihan) a.push('judulnya mirip latihan/uji coba'); if (!adaNilai[u.id]) a.push('belum ada siswa yang menyelesaikannya'); if (a.length) cek.push({ id: u.id, judul: u.judul, alasan: a.join(' dan ') }); });
+    return { cek, paket, tes: tesKeys.length, urutTes: tesKeys, ambang: ambangPeta, tesPeta, target, semua, lulus: lulusAll, selesai: selesaiAll, penerima, nKecuali };
   }
 
   // ---------------- kalimat & data gambar ----------------
   function kalimat(k, a, set) {
-    const prog = (set.program || 'Latihan Soal') + ' Tahun Pelajaran ' + (set.tp || '');
-    const np = a.e ? a.e[0] : 0;
+    const prog = (set.program || 'Ujian Literasi dan Numerasi') + ' Tahun Pelajaran ' + (set.tp || '');
+    const nu = a.e ? a.e[0] : 0;
+    const rinci = (a.li != null && a.nu != null) ? ' (Literasi ' + fmt(a.li) + ' dan Numerasi ' + fmt(a.nu) + ')' : '';
     switch (k.tipe) {
-      case 'rata': return 'atas prestasinya meraih Peringkat ke-' + a.r + ' dalam kategori ' + k.nama + ', dengan nilai rata-rata ' + fmt(a.m) + ' dari ' + np + ' paket latihan pada program ' + prog + '.';
-      case 'rajin': return 'atas ketekunannya sebagai Siswa Terajin Peringkat ke-' + a.r + ', dengan ' + a.e[1] + ' kali percobaan latihan dalam ' + a.e[4] + ' hari berlatih pada program ' + prog + '.';
-      case 'maju': return 'atas peningkatan nilai terbesar Peringkat ke-' + a.r + ', dengan rata-rata kenaikan ' + fmt(a.m) + ' poin dari percobaan pertama hingga nilai terbaik pada program ' + prog + '.';
-      case 'sempurna': return 'yang berhasil meraih nilai sempurna 100 pada ' + a.e[3] + ' paket latihan dalam program ' + prog + '.';
-      case 'peserta': return 'yang telah menyelesaikan seluruh ' + np + ' paket latihan' + (k.syarat === 'lulus' ? ' dengan nilai lulus' : '') + ', dengan rata-rata nilai ' + fmt(a.m) + ', pada program ' + prog + '.';
+      case 'rata': return 'atas prestasinya meraih Peringkat ke-' + a.r + ' dalam kategori ' + k.nama + ', dengan nilai rata-rata ' + fmt(a.m) + rinci + ' pada program ' + prog + '.';
+      case 'literasi': return 'atas prestasinya meraih Peringkat ke-' + a.r + ' dalam kategori ' + k.nama + ', dengan nilai Literasi ' + fmt(a.m) + ' pada program ' + prog + '.';
+      case 'numerasi': return 'atas prestasinya meraih Peringkat ke-' + a.r + ' dalam kategori ' + k.nama + ', dengan nilai Numerasi ' + fmt(a.m) + ' pada program ' + prog + '.';
+      case 'maju': return 'atas peningkatan nilai terbesar Peringkat ke-' + a.r + ', dengan kenaikan ' + fmt(a.m) + ' poin dari tes pertama hingga tes terakhir pada program ' + prog + '.';
+      case 'sempurna': return 'yang berhasil meraih nilai sempurna 100 pada ' + a.e[3] + ' ujian Literasi/Numerasi dalam program ' + prog + '.';
+      case 'peserta': return 'yang telah mengikuti seluruh ' + nu + ' ujian Literasi dan Numerasi' + (k.syarat === 'lulus' ? ' dengan nilai lulus' : '') + ', dengan rata-rata nilai ' + fmt(a.m) + rinci + ', pada program ' + prog + '.';
       default: return 'atas ' + (k.deskripsi || 'prestasi dan dedikasinya') + ' pada program ' + prog + '.';
     }
   }
@@ -158,7 +244,7 @@ const Sertifikat = (function () {
       ttd: ttd || '', cap: { tampil: set.cap.tampil !== false, bentuk: set.cap.bentuk, warna: set.cap.warna, teksSekolah: String(set.sekolah || '').toUpperCase() }, logo: set.logo !== false
     };
   }
-  const contohAward = (k) => ({ s: 'x', n: 'Nama Siswa Contoh', k: '9A', nisn: '0012345678', c: k.id, r: KATEGORI_BERPERINGKAT[k.tipe] ? 1 : 0, m: k.tipe === 'rajin' ? 24 : 92.5, e: [5, 24, 8.5, 2, 9], no: '001/' + (R.set && R.set.awalan || 'SERT-LAT') + '/' + BULAN_ROMAWI[new Date().getMonth()] + '/' + new Date().getFullYear() });
+  const contohAward = (k) => ({ s: 'x', n: 'Nama Siswa Contoh', k: '9A', nisn: '0012345678', c: k.id, r: KATEGORI_BERPERINGKAT[k.tipe] ? 1 : 0, m: k.tipe === 'maju' ? 8.5 : 92.5, li: 90, nu: 95, e: [4, 2, 8.5, 2, 0], no: '001/' + (R.set && R.set.awalan || 'SERT-LITNUM') + '/' + BULAN_ROMAWI[new Date().getMonth()] + '/' + new Date().getFullYear() });
 
   // ---------------- PDF / ZIP ----------------
   async function kanvasKe(data, skala) { const c = document.createElement('canvas'); await G().render(c, data, { skala: skala || 1 }); return c; }
@@ -205,14 +291,31 @@ const Sertifikat = (function () {
   // ============================================================================
   //  PORTAL GURU
   // ============================================================================
+  async function muatRekap(ujian, popup) {
+    const baru = {}; let i = 0, selesaiN = 0; const gagal = [];
+    const kerja = async () => {
+      while (i < ujian.length) {
+        const u = ujian[i++]; let r = null;
+        try { r = await api('getRekapNilai', { ujianId: u.id }); } catch (e) { r = null; }
+        if (popup && ujian.length > 1 && window.MuatPopup) MuatPopup.kemajuan(popup, 'Memuat nilai ujian ' + Math.min(++selesaiN, ujian.length) + '/' + ujian.length, 'Memuat Sertifikat', 'fa-award');
+        if (r && r.ok) baru[u.id] = r.data || []; else if (R.rekap[u.id]) baru[u.id] = R.rekap[u.id]; else gagal.push(u.judul);
+      }
+    };
+    await Promise.all([kerja(), kerja(), kerja(), kerja()]);
+    // jangan menghitung dari data sebagian: siswa bisa salah dianggap belum mengerjakan
+    if (gagal.length) throw new Error('Nilai ujian gagal dimuat (' + gagal.slice(0, 3).join(', ') + (gagal.length > 3 ? ', ...' : '') + '). Tekan Segarkan untuk mencoba lagi.');
+    R.rekap = baru;
+  }
   async function muatDasar() {
-    const [rl, rs, rg] = await Promise.all([api('getRekapLatihan', { guruId: state.user.id }), api('getDaftarSiswa', {}), api('getSertifikatGuru', { guruId: state.user.id }), (typeof LbKecuali !== 'undefined' ? LbKecuali.muat() : null)]);
-    if (!rl || !rl.ok) throw new Error((rl && rl.error) || 'Gagal memuat paket latihan.');
+    const [dl, rs, rg] = await Promise.all([api('getDaftarUjian', { guruId: state.user.id }), api('getDaftarSiswa', {}), api('getSertifikatGuru', { guruId: state.user.id }), (typeof LbKecuali !== 'undefined' ? LbKecuali.muat() : null)]);
+    if (!dl || !dl.ok) throw new Error((dl && dl.error) || 'Gagal memuat daftar ujian.');
     if (!rs || !rs.ok) throw new Error((rs && rs.error) || 'Gagal memuat daftar siswa.');
     if (!rg || !rg.ok) throw new Error((rg && /tidak dikenal/i.test(rg.error || '')) ? 'Menu Sertifikat belum aktif di server. Tempel ulang Code.gs di Apps Script lalu deploy versi baru.' : ((rg && rg.error) || 'Gagal memuat pengaturan sertifikat.'));
-    R.ujian = (rl.ujian || []).slice().sort((a, b) => String(a.judul).localeCompare(String(b.judul), 'id', { numeric: true }));
-    R.riwayat = rl.riwayat || []; R.siswa = rs.data || [];
-    R.set = gabungSet(bacaJson(rg.pengaturan, null)); R.gambar = Object.assign({ ttd: '' }, bacaJson(rg.gambar, {})); R.penerima = bacaJson(rg.penerima, []);
+    R.idUjian = {}; (dl.data || []).forEach((u) => { R.idUjian[String(u.id)] = 1; });
+    R.set = gabungSet(bacaJson(rg.pengaturan, null)); R.ujian = susunUjian(dl.data || []); R.siswa = rs.data || [];
+    const popup = window.MuatPopup ? MuatPopup.mulai('Memuat Sertifikat', 'Mengambil nilai ujian Literasi dan Numerasi', 'fa-award') : null;
+    try { await muatRekap(R.ujian, popup); } finally { if (popup) MuatPopup.akhiri(popup); }
+    R.gambar = Object.assign({ ttd: '' }, bacaJson(rg.gambar, {})); R.penerima = bacaJson(rg.penerima, []);
     if (!Array.isArray(R.penerima)) R.penerima = [];
   }
   async function muat(tombol) {
@@ -230,12 +333,56 @@ const Sertifikat = (function () {
   }
   const buka = () => { if (!R.dimuat || Date.now() - R.waktu > 90000) muat(); else render(); };
 
-  async function simpanBagian(bagian, isi) {
-    const res = await api('simpanSertifikat', { guruId: state.user.id, bagian, isi: typeof isi === 'string' ? isi : JSON.stringify(isi) });
+  async function simpanBagian(bagian, isi, konteks) {
+    const body = { guruId: state.user.id, bagian, isi: typeof isi === 'string' ? isi : JSON.stringify(isi) };
+    if (konteks) body.konteks = JSON.stringify(konteks); // dipakai server untuk memverifikasi nilai penerima (lihat sertVerifikasi_ di Code.gs)
+    const res = await api('simpanSertifikat', body);
+    R.galatSimpan = (res && res.error) || '';
     if (!res || !res.ok) { toast((res && res.error) || 'Gagal menyimpan.', 'error'); return false; }
     return true;
   }
-  const simpanSet = () => simpanBagian('pengaturan', R.set);
+  const simpanSet = () => { R.set.aturTes = salinAturTes(); return simpanBagian('pengaturan', R.set); };
+
+  // ---- banding hasil hitung terbaru vs sertifikat yang SUDAH TERBIT (sertifikat siswa adalah salinan saat terbit) ----
+  const nilaiBanding = (v) => (v == null || v === '') ? null : r2(v);
+  function bandingTerbit(h) {
+    const terbit = {}, baru = {}; R.penerima.forEach((p) => { terbit[p.s + '|' + p.c] = p; }); h.penerima.forEach((p) => { baru[p.s + '|' + p.c] = p; });
+    const katAda = {}; R.set.kategori.forEach((k) => { katAda[k.id] = k; });
+    const nama = (p) => String(p.n || '?'), out = { baru: [], hilang: [], berubah: [], lama: 0, pernah: R.penerima.length > 0 };
+    Object.keys(baru).forEach((k) => {
+      const b = baru[k], t = terbit[k];
+      if (!t) { out.baru.push(b); return; }
+      if (t.li === undefined && t.nu === undefined) out.lama++; // format lama (berbasis latihan): belum membawa nilai Literasi/Numerasi
+      if (nilaiBanding(t.m) !== nilaiBanding(b.m) || (t.r || 0) !== (b.r || 0) || nilaiBanding(t.li) !== nilaiBanding(b.li) || nilaiBanding(t.nu) !== nilaiBanding(b.nu)) out.berubah.push(b);
+    });
+    Object.keys(terbit).forEach((k) => { if (!baru[k]) out.hilang.push(terbit[k]); });
+    out.total = out.baru.length + out.hilang.length + out.berubah.length; out.nama = nama;
+    return out;
+  }
+  function htmlPeringatan(h) {
+    const set = R.set, d = bandingTerbit(h), cuplik = (a) => { const u = []; a.forEach((p) => { const n = d.nama(p); if (u.indexOf(n) < 0) u.push(n); }); return u.slice(0, 5).map(esc).join(', ') + (u.length > 5 ? ' dan ' + (u.length - 5) + ' lainnya' : ''); };
+    if (!d.pernah) return (set.aktif && h.penerima.length) ? '<div class="sg-info sg-peringatan"><i class="fa-solid fa-triangle-exclamation"></i><div><b>Sertifikat belum diterbitkan.</b> Sakelar <b>Aktif untuk siswa</b> sudah menyala, tetapi siswa belum melihat apa pun sampai Anda menekan <b>Terbitkan ke Siswa</b> (' + h.penerima.length + ' sertifikat siap).</div></div>' : '';
+    if (!d.total) return '';
+    const baris = [];
+    if (d.lama) baris.push('<b>' + d.lama + '</b> sertifikat masih berformat lama (berbasis latihan), belum memuat nilai ujian asli.');
+    if (d.berubah.length) baris.push('<b>' + d.berubah.length + '</b> sertifikat nilainya/peringkatnya berubah: ' + cuplik(d.berubah) + '.');
+    if (d.baru.length) baris.push('<b>' + d.baru.length + '</b> sertifikat baru belum terbit: ' + cuplik(d.baru) + '.');
+    if (d.hilang.length) baris.push('<b>' + d.hilang.length + '</b> sertifikat yang sudah terbit tidak lagi memenuhi syarat: ' + cuplik(d.hilang) + '.');
+    return '<div class="sg-info sg-peringatan"><i class="fa-solid fa-triangle-exclamation"></i><div><b>Data terbaru berbeda dari sertifikat yang sudah diterbitkan.</b> Siswa masih melihat sertifikat lama sampai Anda menekan <b>Terbitkan ke Siswa</b> lagi.<ul>' + baris.map((x) => '<li>' + x + '</li>').join('') + '</ul></div></div>';
+  }
+
+  function htmlPeringatanUjian(h) {
+    if (!h.cek.length) return '';
+    return '<div class="sg-info sg-peringatan"><i class="fa-solid fa-triangle-exclamation"></i><div><b>Periksa ujian yang dihitung.</b> Sertifikat hanya memakai nilai <b>ujian asli</b>, tetapi ' + h.cek.length + ' ujian berikut patut dicek: <ul>' +
+      h.cek.map((x) => '<li><b>' + esc(x.judul) + '</b>: ' + esc(x.alasan) + '.</li>').join('') + '</ul>Ujian yang belum dikerjakan siapa pun membuat <b>tidak ada siswa yang lulus semua ujian</b>. Bila ujian itu bukan bagian dari penilaian, kecualikan dari perhitungan. <button type="button" class="secondary" onclick="Sertifikat.kecualikanCek()" style="margin-top:.4rem"><i class="fa-solid fa-ban"></i> Kecualikan ujian di atas</button></div></div>';
+  }
+  async function kecualikanCek() {
+    const h = hitungSemua(); if (!h.cek.length) return;
+    const ya = await Dialog.konfirmasi({ judul: 'Kecualikan ' + h.cek.length + ' ujian?', tipe: 'info', ikon: 'fa-ban', pesan: 'Ujian berikut tidak akan dihitung untuk sertifikat:\n\n' + h.cek.map((x) => '- ' + x.judul).join('\n') + '\n\nAnda bisa mengaktifkannya lagi di tab Syarat & Teks.', teksYa: 'Kecualikan' });
+    if (!ya) return;
+    h.cek.forEach((x) => { if (R.set.paketKecuali.indexOf(x.id) < 0) R.set.paketKecuali.push(x.id); });
+    if (await simpanSet()) { toast('Ujian dikecualikan dari perhitungan sertifikat.', 'success'); render(); }
+  }
 
   // ---------- tampilan ----------
   function statHtml(label, nilai, kecil, warna) { return '<div class="sg-stat" style="--st:' + warna + '"><span>' + esc(label) + '</span><b>' + esc(nilai) + '</b><small>' + esc(kecil) + '</small></div>'; }
@@ -247,8 +394,9 @@ const Sertifikat = (function () {
     c.innerHTML =
       '<div class="panel sg-atas"><div class="sg-aktif"><label class="sg-sakelar"><input type="checkbox" id="sg-aktif" ' + (set.aktif ? 'checked' : '') + ' onchange="Sertifikat.aturAktif(this.checked)"><span class="sg-geser"></span></label><div><b>Aktif untuk siswa</b><small>' + (set.aktif ? 'Siswa yang berhak dapat melihat dan mengunduh sertifikatnya di Portal Siswa.' : 'Nonaktif — menu Sertifikat siswa kosong sampai Anda mengaktifkan.') + '</small></div></div>' +
       '<div class="sg-aksi-atas"><button type="button" class="secondary btn-segarkan" id="sg-segarkan" onclick="Sertifikat.muat(this)"><i class="fa-solid fa-rotate"></i> Segarkan</button><button type="button" class="sg-primer" onclick="Sertifikat.terbitkan()"><i class="fa-solid fa-paper-plane"></i> Terbitkan ke Siswa</button></div></div>' +
-      '<div class="sg-stats">' + statHtml('Paket latihan dihitung', h.paket.length, R.ujian.length - h.paket.length ? (R.ujian.length - h.paket.length) + ' paket dikecualikan' : 'semua paket latihan Anda', '#2563eb') +
-      statHtml('Siswa kelas ' + (set.kelas || '9'), h.target.length, 'akun aktif', '#7c3aed') + statHtml('Lulus semua latihan', h.lulus.length, h.selesai.length + ' siswa menyelesaikan semua paket', '#198754') +
+      htmlPeringatanUjian(h) + htmlPeringatan(h) +
+      '<div class="sg-stats">' + statHtml('Ujian asli dihitung', h.paket.length, h.tes + ' tes' + (R.ujian.length - h.paket.length ? ' · ' + (R.ujian.length - h.paket.length) + ' ujian dikecualikan' : ' · semua ujian Literasi & Numerasi'), '#2563eb') +
+      statHtml('Siswa kelas ' + (set.kelas || '9'), h.target.length, 'akun aktif', '#7c3aed') + statHtml('Lulus semua ujian', h.lulus.length, h.selesai.length + ' siswa mengikuti semua ujian', '#198754') +
       statHtml('Sertifikat disiapkan', h.penerima.length, 'terbit terakhir: ' + terbit, '#d97706') + '</div>' +
       '<div class="sg-chips">' + tabs.map((t) => '<button type="button" class="sg-chip' + (R.tab === t[0] ? ' on' : '') + '" onclick="Sertifikat.ganti(\'' + t[0] + '\')"><i class="fa-solid ' + t[2] + '"></i> ' + t[1] + '</button>').join('') + '</div>' +
       '<div class="panel sg-panel" id="sg-badan"></div>';
@@ -264,17 +412,18 @@ const Sertifikat = (function () {
   }
   function htmlPenerima(h) {
     const set = R.set;
-    if (!R.ujian.length) return '<div class="sg-kosong">Belum ada paket latihan. Jadikan ujian sebagai latihan lewat <b>Kelola Ujian &gt; Jadikan Latihan Siswa</b>, lalu siswa kelas 9 mengerjakannya.</div>';
+    if (!R.ujian.length) return '<div class="sg-kosong">Belum ada ujian Literasi/Numerasi. Buat ujian yang judulnya memuat kata <b>Literasi</b> atau <b>Numerasi</b> di <b>Kelola Ujian</b> (pengelompokan sama dengan menu Leaderboard), lalu siswa kelas 9 mengerjakannya. Nilai sertifikat diambil dari <b>hasil ujian asli</b>, bukan dari latihan.</div>';
     const d = daftarTersaring(h);
     const opsi = '<option value="">Semua kategori</option>' + set.kategori.filter((k) => k.aktif).map((k) => '<option value="' + esc(k.id) + '"' + (R.filterKat === k.id ? ' selected' : '') + '>' + esc(k.nama) + ' (' + h.penerima.filter((p) => p.c === k.id).length + ')</option>').join('');
     const baris = d.slice(0, 400).map((x, i) => '<tr><td>' + (i + 1) + '</td><td><b>' + esc(x.a.n) + '</b></td><td>' + esc(x.a.k) + '</td><td>' + esc(x.k.nama) + '</td><td>' + (x.a.r ? '<span class="sg-lencana">Peringkat ' + x.a.r + '</span>' : '<span class="sg-lencana sg-abu">—</span>') + '</td><td>' + esc(ringkasNilai(x.k, x.a)) + '</td><td class="sg-aksi-sel"><button type="button" class="secondary" onclick="Sertifikat.pratinjau(' + h.penerima.indexOf(x.a) + ')"><i class="fa-solid fa-eye"></i> Lihat</button> <button type="button" class="secondary" onclick="Sertifikat.pdfGuru(' + h.penerima.indexOf(x.a) + ')"><i class="fa-solid fa-file-pdf"></i> PDF</button></td></tr>').join('');
     const belum = h.target.length - h.lulus.length;
-    return '<div class="sg-info"><i class="fa-solid fa-circle-info"></i><div>Berhak = siswa kelas <b>' + esc(set.kelas) + '</b> yang <b>lulus semua ' + h.paket.length + ' paket latihan</b> (nilai terbaik ≥ nilai lulus); kategori Peserta Latihan TKA secara bawaan cukup <b>menyelesaikan semua paket</b> (syarat tiap kategori bisa diubah). ' + (belum > 0 ? '<b>' + belum + '</b> siswa belum lulus semua paket. ' : '') + (h.nKecuali > 0 ? '<b>' + h.nKecuali + '</b> siswa <b>dikecualikan dari Leaderboard</b> (curang/tidak jujur) sehingga otomatis tidak mendapat sertifikat. ' : '') + 'Daftar di bawah dihitung dari data terbaru; tekan <b>Terbitkan ke Siswa</b> agar siswa melihat hasil ini.</div></div>' +
+    return '<div class="sg-info"><i class="fa-solid fa-circle-info"></i><div>Nilai diambil dari <b>hasil ujian asli Literasi dan Numerasi</b> (nilai tertinggi tiap ujian), <b>bukan</b> dari latihan siswa. Berhak = siswa kelas <b>' + esc(set.kelas) + '</b> yang <b>lulus semua ' + h.paket.length + ' ujian</b> (' + h.tes + ' tes; nilai terbaik ≥ nilai lulus); kategori Peserta Literasi &amp; Numerasi secara bawaan cukup <b>mengikuti semua ujian</b> (syarat tiap kategori bisa diubah). ' + (belum > 0 ? '<b>' + belum + '</b> siswa belum lulus semua ujian. ' : '') + (h.nKecuali > 0 ? '<b>' + h.nKecuali + '</b> siswa <b>dikecualikan dari Leaderboard / diblokir terlalu cepat</b> sehingga otomatis tidak mendapat sertifikat. ' : '') + 'Daftar di bawah dihitung dari data terbaru; tekan <b>Terbitkan ke Siswa</b> agar siswa melihat hasil ini.</div></div>' +
       '<div class="sg-filter"><select onchange="Sertifikat.pilihKat(this.value)">' + opsi + '</select><input type="search" placeholder="🔍 Cari nama / kelas..." value="' + esc(R.cari) + '" oninput="Sertifikat.cariNama(this.value)"><button type="button" class="secondary" onclick="Sertifikat.zipGuru()"><i class="fa-solid fa-file-zipper"></i> Unduh ZIP' + (R.filterKat ? ' (kategori ini)' : ' (semua)') + '</button></div>' +
       (d.length ? '<div class="sg-tabel-bungkus"><table class="sg-tabel"><thead><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Kategori</th><th>Peringkat</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>' + baris + '</tbody></table></div>' + (d.length > 400 ? '<p class="sg-kecil">Menampilkan 400 baris pertama dari ' + d.length + '. Gunakan filter untuk mempersempit.</p>' : '') : '<div class="sg-kosong">Belum ada siswa yang memenuhi syarat' + (R.filterKat || R.cari ? ' untuk filter ini' : '') + '.</div>');
   }
   function ringkasNilai(k, a) {
-    switch (k.tipe) { case 'rata': return 'Rata-rata ' + fmt(a.m) + ' · ' + a.e[1] + ' percobaan'; case 'rajin': return a.e[1] + ' percobaan · ' + a.e[4] + ' hari berlatih'; case 'maju': return 'Naik ' + fmt(a.m) + ' poin'; case 'sempurna': return a.e[3] + ' paket bernilai 100'; case 'peserta': return 'Rata-rata ' + fmt(a.m); default: return 'Dipilih guru'; }
+    const lu = (a.li != null && a.nu != null) ? ' · Lit ' + fmt(a.li) + ' · Num ' + fmt(a.nu) : '';
+    switch (k.tipe) { case 'rata': return 'Rata-rata ' + fmt(a.m) + lu; case 'literasi': return 'Nilai Literasi ' + fmt(a.m); case 'numerasi': return 'Nilai Numerasi ' + fmt(a.m); case 'maju': return 'Naik ' + fmt(a.m) + ' poin (' + a.e[1] + ' tes)'; case 'sempurna': return a.e[3] + ' ujian bernilai 100'; case 'peserta': return 'Rata-rata ' + fmt(a.m) + lu; default: return 'Dipilih guru'; }
   }
   function pilihKat(v) { R.filterKat = v; render(); }
   function cariNama(v) { R.cari = v; clearTimeout(cariNama.t); cariNama.t = setTimeout(() => { const f = document.activeElement && document.activeElement.type === 'search'; render(); if (f) { const i = document.querySelector('#sg-badan input[type=search]'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } } }, 250); }
@@ -295,7 +444,7 @@ const Sertifikat = (function () {
       '<div class="sg-baris"><label>Gaya bingkai<select onchange="' + u('gaya') + '">' + opsi(G().GAYA, k.gaya) + '</select></label><label>Palet warna<select onchange="' + u('palet') + '">' + opsi(G().PALET, k.palet) + '<option value="kustom"' + (k.palet === 'kustom' ? ' selected' : '') + '>🎨 Warna sendiri…</option></select></label></div>' +
       (k.palet === 'kustom' ? '<div class="sg-baris sg-warna"><label>Utama<input type="color" value="' + esc(c.utama) + '" onchange="Sertifikat.ubahKat(' + i + ',\'kustom.utama\',this.value)"></label><label>Aksen logam<input type="color" value="' + esc(c.aksen) + '" onchange="Sertifikat.ubahKat(' + i + ',\'kustom.aksen\',this.value)"></label><label>Kertas<input type="color" value="' + esc(c.kertas) + '" onchange="Sertifikat.ubahKat(' + i + ',\'kustom.kertas\',this.value)"></label><label class="sg-cek"><input type="checkbox" ' + (c.gelap ? 'checked' : '') + ' onchange="Sertifikat.ubahKat(' + i + ',\'kustom.gelap\',this.checked)"> Latar gelap</label></div>' : '') +
       '<div class="sg-baris"><label>Huruf<select onchange="' + u('huruf') + '">' + opsi(HURUF, k.huruf) + '</select></label><label>Hiasan penghargaan<select onchange="' + u('medali') + '">' + opsi(HIASAN, k.medali) + '</select></label></div>' +
-      '<div class="sg-baris"><label>Judul<input type="text" maxlength="30" value="' + esc(k.judul) + '" onchange="' + u('judul') + '"></label><label>Syarat penerima<select onchange="' + u('syarat') + '"><option value="lulus"' + (k.syarat === 'lulus' ? ' selected' : '') + '>Lulus semua latihan</option><option value="selesai"' + (k.syarat === 'selesai' ? ' selected' : '') + '>Menyelesaikan semua latihan</option></select></label></div></div>';
+      '<div class="sg-baris"><label>Judul<input type="text" maxlength="30" value="' + esc(k.judul) + '" onchange="' + u('judul') + '"></label><label>Syarat penerima<select onchange="' + u('syarat') + '"><option value="lulus"' + (k.syarat === 'lulus' ? ' selected' : '') + '>Lulus semua ujian</option><option value="selesai"' + (k.syarat === 'selesai' ? ' selected' : '') + '>Mengikuti semua ujian</option></select></label></div></div>';
   }
   function htmlKategori() {
         const kartu = R.set.kategori.map((k, i) => {
@@ -349,7 +498,7 @@ const Sertifikat = (function () {
     const k = R.set.kategori[i]; const lulus = (k.syarat === 'selesai' ? R.hasil.selesai : R.hasil.lulus).slice().sort((a, b) => String(a.s.nama).localeCompare(String(b.s.nama), 'id')); const pilih = {}; (k.penerima || []).forEach((id) => { pilih[id] = 1; });
     tutupModal(); const m = document.createElement('div'); m.id = 'sert-modal'; m.className = 'sert-modal';
     m.innerHTML = '<div class="sert-modal-isi kecil" role="dialog" aria-modal="true"><div class="sert-modal-kepala"><b>Penerima — ' + esc(k.nama) + '</b><button type="button" class="sert-x" aria-label="Tutup" onclick="Sertifikat.tutupModal()"><i class="fa-solid fa-xmark"></i></button></div><p class="sg-kecil" style="margin:.2rem 1rem">Hanya siswa yang memenuhi syarat kategori ini yang bisa dipilih (' + lulus.length + ' siswa).</p><div class="sg-pilih-daftar">' +
-      (lulus.length ? lulus.map((x) => '<label><input type="checkbox" value="' + esc(x.s.id) + '" ' + (pilih[x.s.id] ? 'checked' : '') + '> ' + esc(x.s.nama) + ' <small>' + esc(x.s.kelas) + '</small></label>').join('') : '<div class="sg-kosong">Belum ada siswa yang lulus semua latihan.</div>') +
+      (lulus.length ? lulus.map((x) => '<label><input type="checkbox" value="' + esc(x.s.id) + '" ' + (pilih[x.s.id] ? 'checked' : '') + '> ' + esc(x.s.nama) + ' <small>' + esc(x.s.kelas) + '</small></label>').join('') : '<div class="sg-kosong">Belum ada siswa yang lulus semua ujian.</div>') +
       '</div><div class="sert-modal-aksi"><button type="button" class="sg-primer" id="sg-pilih-ok"><i class="fa-solid fa-check"></i> Simpan pilihan</button></div></div>';
     m.addEventListener('click', (e) => { if (e.target === m) tutupModal(); }); document.body.appendChild(m); document.body.style.overflow = 'hidden';
     $('sg-pilih-ok').onclick = () => { k.penerima = Array.prototype.slice.call(m.querySelectorAll('input:checked')).map((x) => x.value); tutupModal(); render(); };
@@ -441,11 +590,11 @@ const Sertifikat = (function () {
   // ---- tab Syarat & Teks ----
   function htmlAturan() {
     const s = R.set, h = R.hasil;
-    const paket = R.ujian.map((u) => '<label class="sg-cek"><input type="checkbox" class="sg-paket" value="' + esc(u.id) + '" ' + (s.paketKecuali.indexOf(u.id) < 0 ? 'checked' : '') + '> ' + esc(typeof Latihan !== 'undefined' && Latihan.judulBersih ? Latihan.judulBersih(u.judul) : u.judul) + (Number(u.nilaiLulus) > 0 ? ' <small>(lulus ≥ ' + u.nilaiLulus + ')</small>' : '') + '</label>').join('') || '<div class="sg-kosong">Belum ada paket latihan.</div>';
+    const paket = R.ujian.map((u) => '<label class="sg-cek"><input type="checkbox" class="sg-paket" value="' + esc(u.id) + '" ' + (s.paketKecuali.indexOf(u.id) < 0 ? 'checked' : '') + '> ' + esc(u.tesLabel) + ' — <b>' + (u.jenis === 'literasi' ? 'Literasi' : 'Numerasi') + '</b>: ' + esc(u.judul) + (Number(u.nilaiLulus) > 0 ? ' <small>(lulus ≥ ' + u.nilaiLulus + ')</small>' : '') + (u.miripLatihan ? ' <small style="color:#b45309">(judul mirip latihan: pastikan ini ujian asli)</small>' : '') + (u.dijadikanLatihan ? ' <small>(juga dijadikan latihan siswa; yang dipakai tetap nilai ujian aslinya)</small>' : '') + '</label>').join('') || '<div class="sg-kosong">Belum ada ujian Literasi/Numerasi.</div>';
     return '<div class="sg-form-grid"><div><h4 class="sg-h">Syarat penerima</h4>' +
-      fl('kelas', 'Awalan kelas yang berhak (pisahkan koma)', s.kelas, { maks: 40, ph: '9' }) + fl('nilaiLulus', 'Nilai lulus minimal tiap paket', s.nilaiLulus, { tipe: 'number', maks: 3 }) +
-      '<label class="sg-cek"><input type="checkbox" id="sg-f-pakaiLulusPaket" ' + (s.pakaiLulusPaket ? 'checked' : '') + '> Pakai nilai lulus yang diatur pada tiap paket (bila ada), selain itu pakai nilai di atas</label>' +
-      '<h4 class="sg-h">Paket latihan yang dihitung</h4><div class="sg-daftar-cek">' + paket + '</div><p class="sg-kecil">Hanya siswa yang lulus <b>semua paket yang dicentang</b> yang mendapat sertifikat.</p></div><div>' +
+      fl('kelas', 'Awalan kelas yang berhak (pisahkan koma)', s.kelas, { maks: 40, ph: '9' }) + fl('nilaiLulus', 'Nilai lulus minimal tiap ujian', s.nilaiLulus, { tipe: 'number', maks: 3 }) +
+      '<label class="sg-cek"><input type="checkbox" id="sg-f-pakaiLulusPaket" ' + (s.pakaiLulusPaket ? 'checked' : '') + '> Pakai nilai lulus (KKM) yang diatur pada tiap ujian (bila ada), selain itu pakai nilai di atas</label>' +
+      '<h4 class="sg-h">Ujian Literasi &amp; Numerasi yang dihitung</h4><div class="sg-daftar-cek">' + paket + '</div><p class="sg-kecil">Hanya siswa yang lulus <b>semua ujian yang dicentang</b> yang mendapat sertifikat. Nilai diambil dari hasil ujian asli.</p></div><div>' +
       '<h4 class="sg-h">Teks pada sertifikat</h4>' + fl('sekolah', 'Nama sekolah', s.sekolah, { maks: 80 }) + fl('kop2', 'Baris kop (kosong = otomatis)', s.kop2, { maks: 90, ph: 'Program ' + s.program + ' Kelas ' + (s.kelas.split(',')[0] || '9') }) + fl('program', 'Nama program', s.program, { maks: 60 }) + fl('tp', 'Tahun pelajaran', s.tp, { maks: 12 }) + fl('awalan', 'Awalan nomor sertifikat', s.awalan, { maks: 20 }) +
       '<label class="sg-cek"><input type="checkbox" id="sg-f-logo" ' + (s.logo !== false ? 'checked' : '') + '> Tampilkan logo Tut Wuri Handayani &amp; sekolah</label>' +
       '<div class="sg-baris"><button type="button" class="sg-primer" onclick="Sertifikat.simpanAturan()"><i class="fa-solid fa-floppy-disk"></i> Simpan</button></div></div></div>';
@@ -454,7 +603,7 @@ const Sertifikat = (function () {
     const s = R.set, v = (id) => { const e = $('sg-f-' + id); return e ? e.value.trim() : ''; };
     s.kelas = v('kelas') || '9'; s.nilaiLulus = Math.max(0, Math.min(100, Number(v('nilaiLulus')) || 0)); s.pakaiLulusPaket = !!$('sg-f-pakaiLulusPaket').checked;
     s.paketKecuali = Array.prototype.slice.call(document.querySelectorAll('#sg-badan .sg-paket:not(:checked)')).map((x) => x.value);
-    s.sekolah = v('sekolah') || 'SMP Negeri 2 Seririt'; s.kop2 = v('kop2'); s.program = v('program') || 'Latihan Soal'; s.tp = v('tp') || tahunPelajaran(); s.awalan = v('awalan') || 'SERT-LAT'; s.logo = !!$('sg-f-logo').checked;
+    s.sekolah = v('sekolah') || 'SMP Negeri 2 Seririt'; s.kop2 = v('kop2'); s.program = v('program') || 'Ujian Literasi dan Numerasi'; s.tp = v('tp') || tahunPelajaran(); s.awalan = v('awalan') || 'SERT-LITNUM'; s.logo = !!$('sg-f-logo').checked;
     if (!(await simpanSet())) return; toast('Syarat & teks disimpan.', 'success'); render();
   }
 
@@ -474,7 +623,13 @@ const Sertifikat = (function () {
     const ya = await Dialog.konfirmasi({ judul: 'Terbitkan sertifikat?', tipe: 'info', ikon: 'fa-paper-plane', pesan: '**' + h.penerima.length + ' sertifikat** untuk **' + new Set(h.penerima.map((p) => p.s)).size + ' siswa** akan diterbitkan.' + (tanpaTtd ? '\n\n⚠ Tanda tangan belum diisi.' : '') + (tanpaNip ? '\n\n⚠ NIP belum diisi.' : '') + (s.aktif ? '' : '\n\nSiswa baru dapat melihatnya setelah sakelar **Aktif untuk siswa** dinyalakan.') + '\n\nMenerbitkan ulang akan memperbarui daftar penerima (nomor sertifikat yang sudah ada tetap).', teksYa: 'Ya, Terbitkan' });
     if (!ya) return;
     let urut = Number(s.nomorTerakhir) || 0; h.penerima.forEach((p) => { if (!p.no) p.no = nomorBaru(s, ++urut); });
-    if (!(await simpanBagian('penerima', h.penerima))) return;
+    const konteks = { paket: h.paket.map((u) => u.id), jenis: {}, tipe: {}, syarat: {}, kelas: String(s.kelas || '9'), kebijakan: { pakai: !!s.pakaiLulusPaket, nilai: Number(s.nilaiLulus) || 0 }, ambang: h.ambang, tes: h.tesPeta, urutTes: h.urutTes };
+    h.paket.forEach((u) => { konteks.jenis[u.id] = u.jenis; }); s.kategori.forEach((k) => { konteks.tipe[k.id] = k.tipe; konteks.syarat[k.id] = k.syarat === 'selesai' ? 'selesai' : 'lulus'; });
+    if (!(await simpanBagian('penerima', h.penerima, konteks))) {
+      // server menolak karena nilainya tidak cocok (mis. ada siswa yang baru selesai ujian): muat ulang otomatis agar guru tidak perlu menebak
+      if (String(R.galatSimpan).indexOf('Verifikasi nilai gagal') === 0) { R.memuat = false; await muat(); toast('Data nilai diperbarui dari server. Periksa daftar penerima, lalu terbitkan lagi.', 'error'); }
+      return;
+    }
     s.nomorTerakhir = urut; s.terbit = new Date().toISOString(); if (!(await simpanSet())) return;
     R.penerima = h.penerima; toast('Sertifikat diterbitkan (' + h.penerima.length + ').', 'success'); render();
   }
@@ -505,7 +660,7 @@ const Sertifikat = (function () {
     const daftar = daftarSiswa();
     if (!daftar.length) {
       const aktif = (S.data && S.data.aktif) || [];
-      el.innerHTML = '<div class="sw-card sg-s-kosong"><i class="fa-solid fa-award"></i><b>Belum ada sertifikat untukmu</b><p>' + (aktif.length ? 'Sertifikat tersedia untuk siswa kelas <b>' + esc(aktif[0].kelas || '9') + '</b> yang <b>lulus semua paket latihan</b> (nilai terbaik tiap paket minimal <b>' + esc(aktif[0].nilaiLulus || 60) + '</b>). Terus berlatih di menu <b>Latihan</b>, ya!' : 'Fitur sertifikat belum diaktifkan oleh gurumu. Setelah aktif, siswa kelas 9 yang lulus semua latihan dapat mengunduh sertifikatnya di sini.') + '</p></div>';
+      el.innerHTML = '<div class="sw-card sg-s-kosong"><i class="fa-solid fa-award"></i><b>Belum ada sertifikat untukmu</b><p>' + (aktif.length ? 'Sertifikat tersedia untuk siswa kelas <b>' + esc(aktif[0].kelas || '9') + '</b> yang <b>lulus semua ujian Literasi dan Numerasi</b> (nilai terbaik tiap ujian minimal <b>' + esc(aktif[0].nilaiLulus || 60) + '</b>). Nilainya diambil dari hasil ujian asli, bukan dari latihan. Kerjakan ujian dengan sungguh-sungguh, ya!' : 'Fitur sertifikat belum diaktifkan oleh gurumu. Setelah aktif, siswa kelas 9 yang lulus semua ujian Literasi dan Numerasi dapat mengunduh sertifikatnya di sini.') + '</p></div>';
       return;
     }
     el.innerHTML = '<div class="sg-s-info"><i class="fa-solid fa-champagne-glasses"></i><div><b>Selamat! Kamu mendapat ' + daftar.length + ' sertifikat.</b><span>Unduh PDF-nya untuk disimpan atau dicetak.</span></div>' + (daftar.length > 1 ? '<button type="button" class="sw-btn" onclick="Sertifikat.unduhSemuaSiswa()"><i class="fa-solid fa-file-zipper"></i> Unduh semua (ZIP)</button>' : '') + '</div><div class="sg-s-grid">' +
@@ -530,5 +685,5 @@ const Sertifikat = (function () {
   const _gantiTab = UI.gantiTabGuru;
   UI.gantiTabGuru = function (tabId) { _gantiTab.call(UI, tabId); if (tabId === 'tab-sertifikat') buka(); };
 
-  return { buka, muat, ganti, aturAktif, terbitkan, pilihKat, cariNama, pratinjau, pdfGuru, zipGuru, ubahKat, tambahKat, hapusKat, lihatKat, simpanKategori, pilihPenerima, segarCap, simpanTtd, lihatContoh, bukaPad, unggahTtd, hapusTtd, simpanAturan, tutupModal, pasangSiswa, cekMenuSiswa, acakKat, gandakanKat, lihatSiswa, pdfSiswa, unduhSemuaSiswa, kalimat, hitungSemua };
+  return { buka, muat, ganti, aturAktif, terbitkan, kecualikanCek, pilihKat, cariNama, pratinjau, pdfGuru, zipGuru, ubahKat, tambahKat, hapusKat, lihatKat, simpanKategori, pilihPenerima, segarCap, simpanTtd, lihatContoh, bukaPad, unggahTtd, hapusTtd, simpanAturan, tutupModal, pasangSiswa, cekMenuSiswa, acakKat, gandakanKat, lihatSiswa, pdfSiswa, unduhSemuaSiswa, kalimat, hitungSemua };
 })();
